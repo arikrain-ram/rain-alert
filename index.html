@@ -173,7 +173,7 @@
 
   <header>
     <div>
-      <h1>בוסתן הגליל · תחזית 14 יום <span style="font-size:0.7rem;color:var(--muted);font-weight:500">v4.2</span></h1>
+      <h1>בוסתן הגליל · תחזית 14 יום <span style="font-size:0.7rem;color:var(--muted);font-weight:500">v4.3</span></h1>
       <div class="sub" id="lastUpdated">טוען נתונים חיים...</div>
     </div>
     <button class="refresh-btn" onclick="loadAllData()">↻ רענן</button>
@@ -238,7 +238,7 @@
     <span>הסכמת מודלים: <i class="dot" style="background:var(--green)"></i>מסכימים · <i class="dot" style="background:var(--yellow)"></i>פער בכמות · <i class="dot" style="background:var(--red)"></i>חלוקים אם ירד</span>
   </div>
 
-  <div class="status-bar" id="appVersion">גרסה 4.2 · 29/11/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.3 · 29/11/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · 32.94°N, 35.09°E</div>
 
 <script>
@@ -279,7 +279,7 @@
   // ---------- icons ----------
   function moonIcon(size = 20) {
     return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
-      <path d="M14.5 3.5a8.5 8.5 0 1 0 6 13.5A7 7 0 0 1 14.5 3.5z" fill="#fde68a"/></svg>`;
+      <path d="M14.5 3.5a8.5 8.5 0 1 0 6 13.5A7 7 0 0 1 14.5 3.5z" fill="#f1f5f9"/></svg>`;
   }
   function cloudIcon(size = 20) {
     return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
@@ -288,7 +288,7 @@
   function partlyIcon(isDay, size = 20) {
     const back = isDay
       ? `<circle cx="8" cy="8" r="4.5" fill="#facc15"/><g stroke="#facc15" stroke-width="1.6" stroke-linecap="round"><line x1="8" y1="1" x2="8" y2="2.2"/><line x1="1" y1="8" x2="2.2" y2="8"/><line x1="3" y1="3" x2="3.9" y2="3.9"/><line x1="13" y1="3" x2="12.1" y2="3.9"/></g>`
-      : `<path d="M9 2.5a6 6 0 1 0 4.5 9.6A5 5 0 0 1 9 2.5z" fill="#fde68a"/>`;
+      : `<path d="M9 2.5a6 6 0 1 0 4.5 9.6A5 5 0 0 1 9 2.5z" fill="#f1f5f9"/>`;
     return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">${back}
       <path d="M8.5 20h10a4 4 0 0 0 .4-7.98A5.4 5.4 0 0 0 8.3 13.3 3.4 3.4 0 0 0 8.5 20z" fill="#94a3b8" stroke="#0f172a" stroke-width="0.8"/></svg>`;
   }
@@ -315,7 +315,7 @@
   function cloudRainIcon(color, hasThunder, size = 22) {
     const bolt = hasThunder
       ? `<polygon points="13,13 9,19 12,19 11,24 16,17 13,17" fill="#ffffff" stroke="#0f172a" stroke-width="0.6"/>`
-      : `<g stroke="${color}" stroke-width="1.8" stroke-linecap="round">
+      : `<g stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round">
            <line x1="8" y1="17" x2="7" y2="21"/><line x1="12" y1="17" x2="11" y2="21"/><line x1="16" y1="17" x2="15" y2="21"/>
          </g>`;
     return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
@@ -374,7 +374,7 @@
     const size = isHourly ? 16 : 20;
     const rainy = thunder || mm >= threshMin || (isRainCode(code) && mm > 0);
     if (!rainy) return { icon: skyIcon(code, isDay, size), text: '0' };
-    let color = '#22c55e';
+    let color = '#94a3b8';
     if (isHourly) { if (mm >= 4) color = '#ef4444'; else if (mm >= 1.5) color = '#eab308'; }
     else { if (mm >= 20) color = '#ef4444'; else if (mm >= 10) color = '#eab308'; }
     const rounded = mm < 1 ? mm.toFixed(1) : (isHourly ? mm.toFixed(1).replace(/\.0$/, '') : Math.round(mm));
