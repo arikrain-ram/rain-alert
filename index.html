@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>תחזית בוסתן הגליל</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-sub: #162032;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --yellow: #eab308;
+      --red: #ef4444;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 10px 8px 28px;
+      max-width: 480px;
+      margin: 0 auto;
+      -webkit-tap-highlight-color: transparent;
+    }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 6px 4px 10px; }
+    h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.2px; }
+    .sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    .refresh-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--accent);
+      padding: 6px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+    .refresh-btn:active { transform: scale(0.96); }
+
+    /* Alert banner */
+    #alertBanner {
+      display: none; background: #14532d; border: 1px solid var(--green); color: #dcfce7;
+      border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; font-size: 0.92rem; font-weight: 700;
+      position: relative;
+    }
+    #alertBanner.show { display: block; animation: pulse 1.2s ease 3; }
+    #alertBanner .close { position: absolute; left: 8px; top: 6px; background: none; border: none; color: #dcfce7; font-size: 1.1rem; cursor: pointer; }
+    @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(34,197,94,.6); } 50% { box-shadow: 0 0 0 8px rgba(34,197,94,0); } }
+
+    /* Break card */
+    .break-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; margin-bottom: 8px;
+    }
+    .bc-title { font-size: 0.8rem; color: var(--muted); font-weight: 600; margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .bc-now { font-size: 0.98rem; font-weight: 700; margin-bottom: 6px; }
+    .bc-now.wet { color: var(--accent); }
+    .bc-now.dry { color: var(--green); }
+    .bc-now.none { color: var(--muted); font-weight: 600; }
+    .bc-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 7px 8px; border-radius: 8px; background: var(--card-sub); margin-bottom: 4px; font-size: 0.88rem;
+    }
+    .bc-item.active { border: 1px solid var(--green); }
+    .bc-range { font-weight: 700; }
+    .bc-meta { color: var(--muted); font-size: 0.78rem; text-align: left; }
+    .conf-high { color: var(--green); }
+    .conf-mid { color: var(--yellow); }
+    .conf-low { color: var(--red); }
+    .bc-settings {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px;
+      font-size: 0.78rem; color: var(--muted);
+    }
+    .bc-settings select, .bc-settings button {
+      background: var(--card-sub); color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 4px 6px; font-size: 0.78rem;
+    }
+    .bc-settings button { color: var(--accent); font-weight: 600; cursor: pointer; }
+    .bc-note { font-size: 0.7rem; color: var(--muted); margin-top: 6px; }
+
+    /* Station panel */
+    .st-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+    .st-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .st-head button { background: none; border: none; color: var(--accent); font-size: 0.78rem; cursor: pointer; }
+    .st-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 6px; margin-top: 8px; text-align: center; }
+    .st-grid div { background: var(--card-sub); border-radius: 8px; padding: 6px 2px; }
+    .st-grid b { display: block; font-size: 1.05rem; direction: ltr; }
+    .st-grid span { font-size: 0.68rem; color: var(--muted); }
+    .st-rain-now b { color: var(--accent); }
+    .st-form { display: none; margin-top: 8px; gap: 6px; flex-direction: column; font-size: 0.78rem; color: var(--muted); }
+    .st-form.show { display: flex; }
+    .st-form input { background: var(--card-sub); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 8px; font-size: 16px; direction: ltr; }
+    .st-form button { background: var(--accent); color: #0f172a; border: none; border-radius: 6px; padding: 8px; font-weight: 700; font-size: 0.85rem; }
+    .st-msg { font-size: 0.75rem; color: var(--muted); margin-top: 6px; }
+    .agree { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-left: 2px; flex-shrink: 0; }
+
+    .tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--card);
+      padding: 4px; border-radius: 10px; margin-bottom: 8px; border: 1px solid var(--border);
+    }
+    .tab {
+      background: transparent; border: none; color: var(--muted); padding: 8px 4px; border-radius: 7px;
+      font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.15s ease;
+    }
+    .tab.active { background: var(--accent); color: #0f172a; }
+    .hint-bar { text-align: center; font-size: 0.75rem; color: var(--accent); margin-bottom: 8px; opacity: 0.9; }
+    .table-wrap { background: var(--card); border-radius: 12px; border: 1px solid var(--border); overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    th {
+      background: var(--card-sub); color: var(--muted); font-size: 0.76rem; font-weight: 600;
+      padding: 9px 2px; text-align: center; border-bottom: 1px solid var(--border);
+    }
+    th:first-child { width: 25%; text-align: right; padding-right: 10px; }
+    th:nth-child(2) { width: 17%; }
+    th:nth-child(3) { width: 29%; }
+    th:nth-child(4) { width: 29%; }
+    tr.day-row { cursor: pointer; transition: background 0.12s ease; }
+    tr.day-row:active { background: rgba(56, 189, 248, 0.14); }
+    tr.day-row td { padding: 8px 2px; border-bottom: 1px solid rgba(51, 65, 85, 0.55); font-size: 0.88rem; vertical-align: middle; }
+    tr.day-row.today { background: rgba(56, 189, 248, 0.08); }
+    tr.day-row.open { background: rgba(56, 189, 248, 0.15); }
+    tr.day-row.open td { border-bottom: none; }
+    .date-cell { text-align: right; padding-right: 6px; font-weight: 600; white-space: nowrap; display: flex; align-items: center; gap: 3px; }
+    .chevron { font-size: 0.65rem; color: var(--accent); display: inline-block; transition: transform 0.2s ease; width: 10px; }
+    tr.day-row.open .chevron { transform: rotate(-90deg); }
+    .date-day { color: var(--text); }
+    .date-num { color: var(--muted); font-size: 0.78rem; }
+    .temp-cell { text-align: center; direction: ltr; font-size: 0.82rem; }
+    .t-max { font-weight: 700; color: #fdba74; }
+    .t-min { color: #93c5fd; }
+    .metric-cell { display: flex; align-items: center; justify-content: center; gap: 4px; font-weight: 600; direction: ltr; }
+    .val-main { font-size: 0.9rem; }
+    .prob { display: block; font-size: 0.68rem; color: var(--muted); font-weight: 500; line-height: 1; }
+    .val-peak { font-weight: 800; }
+    .peak-red { color: var(--red); }
+    .peak-yellow { color: var(--yellow); }
+    .icon-box { width: 24px; height: 22px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+    tr.hourly-row td { padding: 0; border-bottom: 1px solid var(--border); background: #131c2e; }
+    .hourly-box { padding: 8px 6px 10px; border-top: 1px dashed rgba(56, 189, 248, 0.35); }
+    .hourly-header {
+      display: grid; grid-template-columns: 16% 14% 25% 29% 16%; text-align: center;
+      font-size: 0.7rem; color: var(--muted); padding: 0 4px 5px;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.5); margin-bottom: 4px;
+    }
+    .h-item {
+      display: grid; grid-template-columns: 16% 14% 25% 29% 16%; align-items: center;
+      padding: 5px 4px; font-size: 0.8rem; border-bottom: 1px solid rgba(51, 65, 85, 0.28); text-align: center;
+    }
+    .h-item:last-child { border-bottom: none; }
+    .h-time { font-weight: 700; color: var(--text); direction: ltr; }
+    .h-temp { color: #cbd5e1; font-size: 0.78rem; direction: ltr; }
+    .h-rain, .h-wind { display: flex; align-items: center; justify-content: center; gap: 4px; direction: ltr; font-weight: 600; }
+    .h-dir { font-size: 0.72rem; color: var(--muted); }
+    .no-hourly { text-align: center; padding: 12px 8px; font-size: 0.78rem; color: var(--muted); }
+
+    .status-bar { text-align: center; font-size: 0.72rem; color: var(--muted); margin-top: 8px; }
+    .legend {
+      display: flex; flex-direction: column; gap: 3px; font-size: 0.72rem; color: var(--muted);
+      margin-top: 8px; padding: 6px 10px; background: var(--card); border-radius: 8px; border: 1px solid var(--border);
+    }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-left: 4px; }
+    .loader { text-align: center; padding: 36px 12px; color: var(--muted); font-size: 0.9rem; }
+    bdi { unicode-bidi: isolate; direction: ltr; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <h1>בוסתן הגליל · תחזית 14 יום</h1>
+      <div class="sub" id="lastUpdated">טוען נתונים חיים...</div>
+    </div>
+    <button class="refresh-btn" onclick="loadAllData()">↻ רענן</button>
+  </header>
+
+  <div id="alertBanner"><button class="close" onclick="hideBanner()">✕</button><div id="alertText"></div></div>
+
+  <div class="break-card" id="breakCard">
+    <div class="bc-title"><span>הפוגות גשם · 24 שעות קרובות</span><span id="bcClock"></span></div>
+    <div id="breakBody"><div class="bc-now none">מחשב...</div></div>
+    <div class="bc-settings">
+      <span>הפוגה מינימלית</span>
+      <select id="minBreak" onchange="saveSettings()">
+        <option value="30">30 דק'</option>
+        <option value="60">שעה</option>
+        <option value="90">1.5 שעות</option>
+        <option value="120">שעתיים</option>
+      </select>
+      <span>התראה</span>
+      <select id="leadMin" onchange="saveSettings()">
+        <option value="15">15 דק' לפני</option>
+        <option value="30">30 דק' לפני</option>
+        <option value="45">45 דק' לפני</option>
+        <option value="60">שעה לפני</option>
+      </select>
+      <button id="notifBtn" onclick="enableAlerts()">הפעל התראות</button>
+    </div>
+    <div class="bc-note">ההתראה (צליל, רטט, הודעה) פועלת כל עוד האפליקציה פתוחה. רזולוציית התחזית: שעה.</div>
+  </div>
+
+  <div class="st-card">
+    <div class="st-head"><span id="stTitle">תחנה מקומית</span><button onclick="toggleStForm()">הגדרות ⚙</button></div>
+    <div id="stBody"><div class="st-msg">לא מחוברת תחנה. לחץ "הגדרות" והזן קוד תחנה ומפתח API של Weather Underground.</div></div>
+    <div class="st-form" id="stForm">
+      <label>קוד התחנה שלך (ראשית)</label>
+      <input id="stMain" placeholder="IBUSTA1" autocomplete="off" />
+      <label>תחנת גיבוי</label>
+      <input id="stBackup" placeholder="ISHAVE3" autocomplete="off" />
+      <label>מפתח API (Weather Underground)</label>
+      <input id="stKey" placeholder="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" autocomplete="off" />
+      <button onclick="saveStation()">שמור וחבר</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" id="tab-blend" onclick="switchTab('blend')">מיטבי</button>
+    <button class="tab" id="tab-ecmwf" onclick="switchTab('ecmwf')">ECMWF 9</button>
+    <button class="tab" id="tab-icon" onclick="switchTab('icon')">ICON</button>
+    <button class="tab" id="tab-gfs" onclick="switchTab('gfs')">GFS</button>
+  </div>
+
+  <div class="hint-bar">לחץ על יום לפירוט שעתי · נקודה ליד התאריך = הסכמה בין ECMWF, ICON ו-GFS על הגשם</div>
+
+  <div class="table-wrap" id="content">
+    <div class="loader">מושך נתונים חיים ממודלי החיזוי...</div>
+  </div>
+
+  <div class="legend">
+    <span><i class="dot" style="background:var(--green)"></i>קל / יבש</span>
+    <span><i class="dot" style="background:var(--yellow)"></i>בינוני · יומי 10-20 מ"מ · שעתי 1.5-4 מ"מ · משב 28-39 קמ"ש</span>
+    <span><i class="dot" style="background:var(--red)"></i>חזק · יומי 20+ מ"מ · שעתי 4+ מ"מ · משב 40+ קמ"ש</span>
+    <span>הסכמת מודלים: <i class="dot" style="background:var(--green)"></i>מסכימים · <i class="dot" style="background:var(--yellow)"></i>פער בכמות · <i class="dot" style="background:var(--red)"></i>חלוקים אם ירד</span>
+  </div>
+
+  <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · 32.94°N, 35.09°E</div>
+
+<script>
+  const LAT = 32.943;
+  const LON = 35.088;
+  const DAYS_HE = ["א'", "ב'", "ג'", "ד'", "ה'", "ו'", "ש'"];
+  const CACHE_KEY = 'bustan_weather_v4_cache';
+  const SETTINGS_KEY = 'bustan_weather_v4_settings';
+  const NOTIFIED_KEY = 'bustan_weather_v4_notified';
+  const WET_MM = 0.2;            // מ"מ לשעה – מעל זה השעה נחשבת גשומה
+  const HOUR = 3600 * 1000;
+
+  let currentTab = 'blend';
+  let expandedDay = null;
+  let store = { blend: null, ecmwf: null, icon: null, gfs: null };
+  let lastFetchTs = 0;
+  let audioCtx = null;
+  let settings = { minBreak: 60, leadMin: 30 };
+
+  // ---------- storage helpers ----------
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function safeParse(s) { try { return JSON.parse(s); } catch (e) { return null; } }
+
+  function loadSettings() {
+    const s = safeParse(lsGet(SETTINGS_KEY));
+    if (s) settings = { ...settings, ...s };
+    document.getElementById('minBreak').value = String(settings.minBreak);
+    document.getElementById('leadMin').value = String(settings.leadMin);
+  }
+  function saveSettings() {
+    settings.minBreak = Number(document.getElementById('minBreak').value);
+    settings.leadMin = Number(document.getElementById('leadMin').value);
+    lsSet(SETTINGS_KEY, JSON.stringify(settings));
+    renderBreaks();
+  }
+
+  // ---------- icons ----------
+  function sunIcon(size = 20) {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="5" fill="#22c55e"/>
+      <g stroke="#22c55e" stroke-width="2" stroke-linecap="round">
+        <line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/>
+        <line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/>
+        <line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/>
+        <line x1="4.93" y1="19.07" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"/>
+      </g></svg>`;
+  }
+  function cloudRainIcon(color, hasThunder, size = 22) {
+    const bolt = hasThunder
+      ? `<polygon points="13,13 9,19 12,19 11,24 16,17 13,17" fill="#ffffff" stroke="#0f172a" stroke-width="0.6"/>`
+      : `<g stroke="${color}" stroke-width="1.8" stroke-linecap="round">
+           <line x1="8" y1="17" x2="7" y2="21"/><line x1="12" y1="17" x2="11" y2="21"/><line x1="16" y1="17" x2="15" y2="21"/>
+         </g>`;
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+      <path d="M6.5 15h11a4.5 4.5 0 0 0 .5-8.97A6 6 0 0 0 6.2 7.5 3.8 3.8 0 0 0 6.5 15z" fill="${color}"/>${bolt}</svg>`;
+  }
+  function windFaceIcon(color, size = 24) {
+    return `<svg width="${size}" height="${Math.round(size * 0.85)}" viewBox="0 0 28 24" fill="none">
+      <circle cx="9" cy="12" r="7" fill="${color}"/>
+      <circle cx="7.5" cy="10" r="1" fill="#0f172a"/><circle cx="11" cy="10" r="1" fill="#0f172a"/>
+      <circle cx="12.5" cy="13.5" r="1.3" fill="#0f172a"/>
+      <path d="M15 11.5h8.5a2 2 0 1 0-1.8-2.8" stroke="${color}" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M15 14h10a2 2 0 1 1-1.8 2.8" stroke="${color}" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M14.5 16.5h5.5" stroke="${color}" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+  }
+
+  // ---------- formatting ----------
+  function parseLocal(s) {
+    const [d, t = '00:00'] = s.split('T');
+    const [y, m, dd] = d.split('-').map(Number);
+    const [hh, mi] = t.split(':').map(Number);
+    return new Date(y, m - 1, dd, hh, mi);
+  }
+  function hhmm(ts) {
+    const d = new Date(ts);
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+  function fmtDur(min) {
+    min = Math.max(0, Math.round(min));
+    if (min < 60) return `${min} דק'`;
+    if (min < 120) { const m = min - 60; return m >= 5 ? `שעה ו-${m} דק'` : 'שעה'; }
+    const h = Math.round(min / 60);
+    return `${h} שעות`;
+  }
+  function dayLabel(ts, now) {
+    const a = new Date(ts), b = new Date(now);
+    if (a.toDateString() === b.toDateString()) return '';
+    const t = new Date(b); t.setDate(t.getDate() + 1);
+    return a.toDateString() === t.toDateString() ? 'מחר ' : `${DAYS_HE[a.getDay()]} `;
+  }
+  function formatDateHe(isoStr, idx) {
+    const [y, m, d] = isoStr.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    const dayName = idx === 0 ? 'היום' : DAYS_HE[dt.getDay()];
+    return `<span class="chevron">◀</span><span class="date-day">${dayName}</span> <span class="date-num">${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}</span>`;
+  }
+  function isThunderCode(code) { return code === 95 || code === 96 || code === 99; }
+  function degToCompassHe(deg) {
+    if (deg == null) return '-';
+    const dirs = ['צפון', 'צפ׳-מז׳', 'מזרח', 'דר׳-מז׳', 'דרום', 'דר׳-מע׳', 'מערב', 'צפ׳-מע׳'];
+    return dirs[Math.round((deg % 360) / 45) % 8];
+  }
+
+  function getRainVisual(mm, code, isHourly = false) {
+    const thunder = isThunderCode(code);
+    const threshMin = isHourly ? 0.1 : 0.3;
+    if (mm < threshMin && !thunder) return { icon: sunIcon(isHourly ? 16 : 20), text: '0' };
+    let color = '#22c55e';
+    if (isHourly) { if (mm >= 4) color = '#ef4444'; else if (mm >= 1.5) color = '#eab308'; }
+    else { if (mm >= 20) color = '#ef4444'; else if (mm >= 10) color = '#eab308'; }
+    const rounded = mm < 1 ? mm.toFixed(1) : (isHourly ? mm.toFixed(1).replace(/\.0$/, '') : Math.round(mm));
+    return { icon: cloudRainIcon(color, thunder, isHourly ? 18 : 22), text: `${rounded}` };
+  }
+
+  // gust == null → המודל לא מספק משבים; צובעים לפי רוח ממוצעת ומציגים "–"
+  function getWindVisual(wind, gust, isHourly = false) {
+    const ref = gust != null ? gust : wind;
+    let color = '#22c55e', peakClass = '';
+    if (ref >= 40) { color = '#ef4444'; peakClass = 'peak-red'; }
+    else if (ref >= 28) { color = '#eab308'; peakClass = 'peak-yellow'; }
+    const g = gust != null ? Math.round(gust) : '–';
+    return { icon: windFaceIcon(color, isHourly ? 20 : 24), text: `${Math.round(wind)}/<span class="val-peak ${peakClass}">${g}</span>` };
+  }
+
+  // ---------- rain-break analysis ----------
+  // שים לב: ב-Open-Meteo ערך שעתי של גשם בשעה HH:00 = סכום השעה שהסתיימה (HH-1 עד HH).
+  function analyzeBreaks(data, minBreakMin, nowTs = Date.now()) {
+    const h = data && data.hourly;
+    if (!h || !h.time || !h.precipitation) return null;
+    const horizon = nowTs + 24 * HOUR;
+    const slots = [];
+    for (let j = 0; j < h.time.length; j++) {
+      const end = parseLocal(h.time[j]).getTime();
+      const start = end - HOUR;
+      if (end <= nowTs - HOUR) continue;      // שומרים שעה אחת אחורה כדי לדעת אם ירד גשם עכשיו
+      if (start >= horizon) break;
+      const mm = h.precipitation[j];
+      if (mm == null) continue;
+      const p = h.precipitation_probability ? h.precipitation_probability[j] : null;
+      slots.push({ start, end, wet: mm >= WET_MM, p });
+    }
+    if (!slots.length) return null;
+
+    // איחוד שעות רצופות לרצפים יבשים/גשומים
+    const runs = [];
+    for (const s of slots) {
+      const last = runs[runs.length - 1];
+      if (last && last.wet === s.wet && last.end === s.start) {
+        last.end = s.end;
+        if (s.p != null) last.maxP = Math.max(last.maxP ?? 0, s.p);
+      } else {
+        runs.push({ start: s.start, end: s.end, wet: s.wet, maxP: s.p });
+      }
+    }
+
+    const cur = slots.find(s => s.start <= nowTs && nowTs < s.end);
+    const wetNow = !!(cur && cur.wet);
+    const anyRain = runs.some(r => r.wet && r.end > nowTs);
+
+    const breaks = [];
+    for (let i = 1; i < runs.length; i++) {
+      const r = runs[i];
+      if (r.wet || !runs[i - 1].wet || r.end <= nowTs) continue;
+      const effStart = Math.max(r.start, nowTs);
+      const durMin = (r.end - effStart) / 60000;
+      const open = !(runs[i + 1] && runs[i + 1].wet);   // אין גשם אחרי → הגשם נגמר
+      if (!open && durMin < minBreakMin) continue;
+      breaks.push({ start: r.start, end: r.end, durMin, open, inProgress: r.start <= nowTs, maxP: r.maxP });
+    }
+
+    let nextRain = null;
+    if (!wetNow) {
+      const nr = runs.find(r => r.wet && r.start >= nowTs);
+      if (nr) nextRain = nr.start;
+    }
+    return { wetNow, anyRain, breaks, nextRain };
+  }
+
+  function confLabel(maxP) {
+    if (maxP == null) return '';
+    if (maxP < 30) return `<span class="conf-high">ודאות גבוהה</span>`;
+    if (maxP < 60) return `<span class="conf-mid">ודאות בינונית</span>`;
+    return `<span class="conf-low">ודאות נמוכה</span>`;
+  }
+
+  function renderBreaks() {
+    const body = document.getElementById('breakBody');
+    const now = Date.now();
+    document.getElementById('bcClock').textContent = hhmm(now);
+    const a = analyzeBreaks(store.blend, settings.minBreak, now);
+    if (!a) { body.innerHTML = `<div class="bc-now none">אין נתונים שעתיים כרגע</div>`; return; }
+
+    let head;
+    const active = a.breaks.find(b => b.inProgress);
+    if (!a.anyRain && !a.wetNow) {
+      head = `<div class="bc-now none">אין גשם צפוי ב-24 השעות הקרובות</div>`;
+    } else if (a.wetNow) {
+      head = `<div class="bc-now wet">יורד גשם עכשיו${a.breaks.length ? '' : ' · אין הפוגה צפויה'}</div>`;
+    } else if (active && !active.open) {
+      head = `<div class="bc-now dry">הפוגה עכשיו · יבש עד <bdi>${hhmm(active.end)}</bdi> (עוד ${fmtDur((active.end - now) / 60000)})</div>`;
+    } else if (a.nextRain) {
+      head = `<div class="bc-now dry">יבש עכשיו · גשם צפוי ב-<bdi>${dayLabel(a.nextRain, now)}${hhmm(a.nextRain)}</bdi> (בעוד ${fmtDur((a.nextRain - now) / 60000)})</div>`;
+    } else {
+      head = `<div class="bc-now dry">יבש עכשיו</div>`;
+    }
+
+    // מה התחנה מודדת בפועל – גובר על התחזית לגבי "עכשיו"
+    if (typeof stationObs !== 'undefined' && stationObs) {
+      const stWet = (stationObs.rate || 0) > 0;
+      if (stWet !== a.wetNow) {
+        head += `<div class="bc-now ${stWet ? 'wet' : 'dry'}" style="font-size:0.85rem">
+          לפי התחנה ${escapeHtml(stationObs.id)}: ${stWet ? 'יורד גשם עכשיו (התחזית פספסה)' : 'לא יורד עכשיו (התחזית צפתה גשם)'}</div>`;
+      }
+    }
+
+    let list = '';
+    for (const b of a.breaks.slice(0, 5)) {
+      const range = b.open
+        ? `${dayLabel(b.start, now)}מ-<bdi>${hhmm(b.start)}</bdi> · הגשם נגמר`
+        : `<bdi>${dayLabel(b.start, now)}${hhmm(b.start)}–${hhmm(b.end)}</bdi>`;
+      const when = b.inProgress ? 'עכשיו' : `בעוד ${fmtDur((b.start - now) / 60000)}`;
+      const dur = b.open ? '' : ` · ${fmtDur(b.durMin)}`;
+      list += `<div class="bc-item ${b.inProgress ? 'active' : ''}">
+        <span class="bc-range">${range}</span>
+        <span class="bc-meta">${when}${dur}<br>${confLabel(b.maxP)}</span>
+      </div>`;
+    }
+    body.innerHTML = head + list;
+  }
+
+  // ---------- alerts ----------
+  function getNotified() { return safeParse(lsGet(NOTIFIED_KEY)) || []; }
+  function markNotified(key) {
+    const arr = getNotified(); arr.push(key);
+    lsSet(NOTIFIED_KEY, JSON.stringify(arr.slice(-50)));
+  }
+
+  function checkAlerts() {
+    const now = Date.now();
+    const a = analyzeBreaks(store.blend, settings.minBreak, now);
+    if (!a) return;
+    const notified = getNotified();
+    for (const b of a.breaks) {
+      if (b.inProgress) continue;
+      const minsTo = (b.start - now) / 60000;
+      const key = String(b.start);
+      if (minsTo > 0 && minsTo <= settings.leadMin && !notified.includes(key)) {
+        const msg = b.open
+          ? `בעוד ${fmtDur(minsTo)} הגשם צפוי להיפסק (מ-${hhmm(b.start)})`
+          : `בעוד ${fmtDur(minsTo)} הפוגת גשם של ${fmtDur(b.durMin)} (${hhmm(b.start)}–${hhmm(b.end)})`;
+        fireAlert(msg);
+        markNotified(key);
+        break;
+      }
+    }
+  }
+
+  function fireAlert(msg) {
+    document.getElementById('alertText').textContent = '☂ ' + msg;
+    document.getElementById('alertBanner').classList.add('show');
+    try { if (navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 400]); } catch (e) {}
+    beep();
+    try {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('הפוגת גשם · בוסתן הגליל', { body: msg });
+      }
+    } catch (e) {}
+  }
+  function hideBanner() { document.getElementById('alertBanner').classList.remove('show'); }
+
+  function unlockAudio() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (e) {}
+  }
+  function beep() {
+    if (!audioCtx) return;
+    try {
+      [0, 0.35, 0.7].forEach(t => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.frequency.value = 880; o.connect(g); g.connect(audioCtx.destination);
+        g.gain.setValueAtTime(0.25, audioCtx.currentTime + t);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + t + 0.25);
+        o.start(audioCtx.currentTime + t); o.stop(audioCtx.currentTime + t + 0.26);
+      });
+    } catch (e) {}
+  }
+
+  async function enableAlerts() {
+    unlockAudio();
+    const btn = document.getElementById('notifBtn');
+    try {
+      if ('Notification' in window && Notification.permission !== 'granted') {
+        await Notification.requestPermission();
+      }
+    } catch (e) {}
+    btn.textContent = 'התראות פעילות ✓';
+    beep();
+  }
+  document.addEventListener('click', unlockAudio, { once: true });
+
+  // ---------- table ----------
+  function buildHourlyHtml(data, dateStr) {
+    const h = data.hourly;
+    if (!h || !h.time) return `<div class="no-hourly">אין נתונים שעתיים זמינים ליום זה.</div>`;
+    const entries = [];
+    for (let j = 0; j < h.time.length; j++) {
+      if (!h.time[j].startsWith(dateStr)) continue;
+      const mm = h.precipitation[j], wind = h.wind_speed_10m[j], temp = h.temperature_2m[j];
+      if (mm == null && wind == null && temp == null) continue;
+      entries.push({
+        hourPart: h.time[j].slice(11, 16),
+        mm: mm ?? 0, wind: wind ?? 0,
+        gust: h.wind_gusts_10m ? h.wind_gusts_10m[j] : null,
+        temp, code: h.weather_code[j] ?? 0,
+        dir: h.wind_direction_10m ? h.wind_direction_10m[j] : null
+      });
+    }
+    if (!entries.length) return `<div class="no-hourly">פירוט שעתי זמין לימים הקרובים בלבד.</div>`;
+
+    let html = `<div class="hourly-box"><div class="hourly-header">
+      <span>שעה</span><span>טמפ'</span><span>גשם (מ"מ)</span><span>רוח/משב</span><span>כיוון</span></div>`;
+    for (const it of entries) {
+      const rV = getRainVisual(it.mm, it.code, true);
+      const wV = getWindVisual(it.wind, it.gust, true);
+      html += `<div class="h-item">
+        <span class="h-time">${it.hourPart}</span>
+        <span class="h-temp">${it.temp != null ? Math.round(it.temp) + '°' : '-'}</span>
+        <span class="h-rain"><span class="icon-box" style="width:18px;height:18px">${rV.icon}</span><span>${rV.text}</span></span>
+        <span class="h-wind"><span class="icon-box" style="width:20px;height:18px">${wV.icon}</span><span>${wV.text}</span></span>
+        <span class="h-dir">${degToCompassHe(it.dir)}</span></div>`;
+    }
+    return html + `</div>`;
+  }
+
+  function toggleDay(dateStr) { expandedDay = (expandedDay === dateStr) ? null : dateStr; renderTable(); }
+  const MODELS = {
+    blend: { label: 'מודל מיטבי Open-Meteo', param: '' },
+    ecmwf: { label: 'ECMWF IFS 9 ק"מ', param: '&models=ecmwf_ifs', fallback: '&models=ecmwf_ifs025' },
+    icon:  { label: 'ICON (גרמני) 7-13 ק"מ', param: '&models=icon_seamless' },
+    gfs:   { label: 'GFS (אמריקאי) 13 ק"מ', param: '&models=gfs_seamless' }
+  };
+
+  function switchTab(tab) {
+    currentTab = tab;
+    for (const k of Object.keys(MODELS)) {
+      document.getElementById('tab-' + k).classList.toggle('active', tab === k);
+    }
+    renderTable();
+  }
+
+  // הסכמה בין ECMWF / ICON / GFS לכמות גשם יומית
+  function agreementFor(dateStr) {
+    const vals = [];
+    for (const k of ['ecmwf', 'icon', 'gfs']) {
+      const d = store[k] && store[k].daily;
+      if (!d) continue;
+      const i = d.time.indexOf(dateStr);
+      if (i < 0 || d.precipitation_sum[i] == null) continue;
+      vals.push(d.precipitation_sum[i]);
+    }
+    if (vals.length < 2) return null;
+    const wet = vals.map(v => v >= 1);
+    if (wet.some(w => w) && !wet.every(w => w)) return { c: 'var(--red)', t: 'המודלים חלוקים אם ירד גשם' };
+    if (!wet[0]) return { c: 'var(--green)', t: 'כל המודלים: יבש' };
+    const mx = Math.max(...vals), mn = Math.min(...vals);
+    if (mx - mn <= 5 || mx / mn <= 2) return { c: 'var(--green)', t: `כל המודלים: גשם (${Math.round(mn)}–${Math.round(mx)} מ"מ)` };
+    return { c: 'var(--yellow)', t: `כולם צופים גשם, פער בכמות: ${Math.round(mn)}–${Math.round(mx)} מ"מ` };
+  }
+
+  function renderTable() {
+    const container = document.getElementById('content');
+    const noteBar = document.getElementById('noteBar');
+    const data = store[currentTab];
+    if (!data || !data.daily) {
+      container.innerHTML = `<div class="loader">אין נתונים זמינים למודל הזה כרגע. לחץ על רענן.</div>`;
+      return;
+    }
+    const d = data.daily;
+    let rows = '';
+    for (let i = 0; i < d.time.length; i++) {
+      const dateStr = d.time[i];
+      if (d.precipitation_sum[i] == null && d.wind_speed_10m_max[i] == null) continue; // מעבר לטווח המודל
+      const mm = d.precipitation_sum[i] ?? 0;
+      const code = d.weather_code[i] ?? 0;
+      const wind = d.wind_speed_10m_max[i] ?? 0;
+      const gust = d.wind_gusts_10m_max ? d.wind_gusts_10m_max[i] : null;
+      const tMax = d.temperature_2m_max ? d.temperature_2m_max[i] : null;
+      const tMin = d.temperature_2m_min ? d.temperature_2m_min[i] : null;
+      const prob = d.precipitation_probability_max ? d.precipitation_probability_max[i] : null;
+      const rainV = getRainVisual(mm, code, false);
+      const windV = getWindVisual(wind, gust, false);
+      const isOpen = expandedDay === dateStr;
+      const tStr = tMax != null
+        ? `<span class="t-max">${Math.round(tMax)}°</span><br><span class="t-min">${tMin != null ? Math.round(tMin) + '°' : '-'}</span>`
+        : '-';
+      const probStr = prob != null && mm >= 0.3 ? `<span class="prob">${prob}%</span>` : '';
+      const ag = agreementFor(dateStr);
+      const agStr = ag ? `<i class="agree" style="background:${ag.c}" title="${ag.t}"></i>` : '';
+
+      rows += `<tr class="day-row ${i === 0 ? 'today' : ''} ${isOpen ? 'open' : ''}" onclick="toggleDay('${dateStr}')">
+          <td><div class="date-cell">${formatDateHe(dateStr, i)}${agStr}</div></td>
+          <td class="temp-cell">${tStr}</td>
+          <td><div class="metric-cell"><span class="icon-box">${rainV.icon}</span><span class="val-main">${rainV.text}${probStr}</span></div></td>
+          <td><div class="metric-cell"><span class="icon-box">${windV.icon}</span><span class="val-main">${windV.text}</span></div></td>
+        </tr>`;
+      if (isOpen) {
+        const agLine = ag ? `<div class="no-hourly" style="padding:6px 8px 0;color:${ag.c}">${ag.t}</div>` : '';
+        rows += `<tr class="hourly-row"><td colspan="4">${agLine}${buildHourlyHtml(data, dateStr)}</td></tr>`;
+      }
+    }
+    container.innerHTML = `<table><thead><tr>
+        <th>תאריך</th><th>טמפ'</th><th>גשם (מ"מ)</th><th>רוח/משב (קמ"ש)</th>
+      </tr></thead><tbody>${rows}</tbody></table>`;
+    noteBar.textContent = `${MODELS[currentTab].label} · הפוגות לפי המודל המיטבי · Open-Meteo`;
+  }
+
+  // ---------- data ----------
+  async function fetchForecast(modelParam) {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}`
+      + `&daily=weather_code,precipitation_sum,precipitation_probability_max,temperature_2m_max,temperature_2m_min,wind_speed_10m_max,wind_gusts_10m_max`
+      + `&hourly=temperature_2m,precipitation,precipitation_probability,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m`
+      + `&wind_speed_unit=kmh&timezone=Asia%2FJerusalem&forecast_days=14${modelParam}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('Network error');
+    const j = await res.json();
+    if (j.error) throw new Error(j.reason || 'API error');
+    return j;
+  }
+
+  async function fetchModel(key) {
+    const m = MODELS[key];
+    try { return await fetchForecast(m.param); }
+    catch (e) { if (m.fallback) return await fetchForecast(m.fallback); throw e; }
+  }
+
+  function renderAll() { renderTable(); renderBreaks(); checkAlerts(); }
+
+  async function loadAllData() {
+    const statusEl = document.getElementById('lastUpdated');
+    statusEl.textContent = 'מעדכן נתונים חיים...';
+    loadStation();
+    const keys = Object.keys(MODELS);
+    const res = await Promise.allSettled(keys.map(fetchModel));
+    const failed = [];
+    res.forEach((r, i) => { if (r.status === 'fulfilled') store[keys[i]] = r.value; else failed.push(keys[i]); });
+
+    if (failed.length < keys.length) {
+      lastFetchTs = Date.now();
+      lsSet(CACHE_KEY, JSON.stringify({ ts: lastFetchTs, store }));
+      const t = new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+      statusEl.textContent = `עודכן: ${t}` + (failed.length ? ` · לא זמין: ${failed.map(k => k.toUpperCase()).join(', ')}` : '');
+      renderAll();
+      return;
+    }
+    const parsed = safeParse(lsGet(CACHE_KEY));
+    if (parsed && parsed.store) {
+      store = parsed.store;
+      lastFetchTs = parsed.ts;
+      statusEl.textContent = `מצב לא מקוון (שמור מ-${new Date(parsed.ts).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })})`;
+      renderAll();
+    } else {
+      statusEl.textContent = 'שגיאת חיבור לאינטרנט';
+      document.getElementById('content').innerHTML = `<div class="loader">לא ניתן לטעון תחזית. בדוק חיבור ולחץ רענן.</div>`;
+    }
+  }
+
+  // ---------- local station (Weather Underground) ----------
+  const ST_KEY = 'bustan_weather_station';
+  let stationObs = null;   // { id, isBackup, temp, wind, gust, dir, rate, total, time }
+
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function getStCfg() { return safeParse(lsGet(ST_KEY)) || { main: '', backup: 'ISHAVE3', key: '' }; }
+  function toggleStForm() {
+    const f = document.getElementById('stForm');
+    const c = getStCfg();
+    document.getElementById('stMain').value = c.main || '';
+    document.getElementById('stBackup').value = c.backup || '';
+    document.getElementById('stKey').value = c.key || '';
+    f.classList.toggle('show');
+  }
+  function saveStation() {
+    const c = {
+      main: document.getElementById('stMain').value.trim(),
+      backup: document.getElementById('stBackup').value.trim(),
+      key: document.getElementById('stKey').value.trim()
+    };
+    lsSet(ST_KEY, JSON.stringify(c));
+    document.getElementById('stForm').classList.remove('show');
+    loadStation();
+  }
+
+  async function fetchObs(id, key) {
+    const url = `https://api.weather.com/v2/pws/observations/current?stationId=${encodeURIComponent(id)}&format=json&units=m&numericPrecision=decimal&apiKey=${encodeURIComponent(key)}`;
+    const res = await fetch(url);
+    if (res.status === 204) throw new Error('offline');            // התחנה לא משדרת
+    if (!res.ok) throw new Error('http ' + res.status);
+    const o = (await res.json()).observations[0];
+    const ageMin = (Date.now() - new Date(o.obsTimeUtc).getTime()) / 60000;
+    if (ageMin > 60) throw new Error('stale');
+    return { id, temp: o.metric.temp, wind: o.metric.windSpeed, gust: o.metric.windGust,
+             dir: o.winddir, rate: o.metric.precipRate, total: o.metric.precipTotal, time: o.obsTimeLocal };
+  }
+
+  async function loadStation() {
+    const c = getStCfg();
+    const body = document.getElementById('stBody');
+    if (!c.key || (!c.main && !c.backup)) { stationObs = null; return; }
+    body.innerHTML = `<div class="st-msg">מתחבר לתחנה...</div>`;
+    let obs = null, mainErr = null;
+    if (c.main) { try { obs = await fetchObs(c.main, c.key); } catch (e) { mainErr = e.message; } }
+    if (!obs && c.backup) { try { obs = await fetchObs(c.backup, c.key); obs.isBackup = true; } catch (e) {} }
+    stationObs = obs;
+    renderStation(mainErr);
+    renderBreaks();
+  }
+
+  function renderStation(mainErr) {
+    const body = document.getElementById('stBody');
+    const title = document.getElementById('stTitle');
+    const o = stationObs;
+    if (!o) {
+      title.textContent = 'תחנה מקומית';
+      body.innerHTML = `<div class="st-msg">אין נתונים מהתחנות. בדוק את קוד התחנה והמפתח, או שהתחנה לא משדרת.</div>`;
+      return;
+    }
+    const n = v => v == null ? '-' : (Math.round(v * 10) / 10);
+    title.textContent = `תחנה ${o.id}${o.isBackup ? ' (גיבוי)' : ''} · ${String(o.time).slice(11, 16)}`;
+    const raining = (o.rate || 0) > 0;
+    body.innerHTML = `
+      <div class="st-grid">
+        <div><b>${n(o.temp)}°</b><span>טמפ'</span></div>
+        <div><b>${Math.round(o.wind ?? 0)}/${Math.round(o.gust ?? 0)}</b><span>רוח/משב ${degToCompassHe(o.dir)}</span></div>
+        <div class="${raining ? 'st-rain-now' : ''}"><b>${raining ? n(o.rate) : '0'}</b><span>${raining ? 'יורד עכשיו מ"מ/ש' : 'לא יורד עכשיו'}</span></div>
+        <div><b>${n(o.total)}</b><span>גשם היום מ"מ</span></div>
+      </div>
+      ${o.isBackup && mainErr ? `<div class="st-msg">התחנה הראשית לא משדרת – מוצגת תחנת הגיבוי.</div>` : ''}`;
+  }
+
+  (function init() {
+    loadSettings();
+    const parsed = safeParse(lsGet(CACHE_KEY));
+    if (parsed && parsed.store) { store = parsed.store; lastFetchTs = parsed.ts || 0; renderTable(); renderBreaks(); }
+    loadAllData();
+    setInterval(() => { renderBreaks(); checkAlerts(); }, 60 * 1000);        // כל דקה
+    setInterval(loadAllData, 30 * 60 * 1000);                                  // רענון נתונים כל 30 דק'
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        if (Date.now() - lastFetchTs > 15 * 60 * 1000) loadAllData(); else { renderBreaks(); checkAlerts(); }
+      }
+    });
+  })();
+</script>
+</body>
+</html>

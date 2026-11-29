@@ -89,7 +89,8 @@ def push(title, msg, priority=4):
         print("NTFY_TOPIC חסר – לא נשלח:", msg)
         return
     body = json.dumps({"topic": TOPIC, "title": title, "message": msg,
-                       "priority": priority, "tags": ["umbrella"]}).encode("utf-8")
+                       "priority": priority, "tags": ["umbrella"],
+                       "click": "https://arikrain-ram.github.io/rain-alert/"}).encode("utf-8")
     req = urllib.request.Request("https://ntfy.sh/", data=body,
                                  headers={"Content-Type": "application/json"})
     resp = urllib.request.urlopen(req, timeout=20).read().decode("utf-8", "replace")
