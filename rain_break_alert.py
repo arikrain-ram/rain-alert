@@ -116,7 +116,7 @@ def save_state(keys):
 def main(hourly=None, now=None):
     now = now or datetime.now(TZ)
     if os.environ.get("TEST_PUSH") == "1":
-        push("בדיקה · בוסתן הגליל", "ההתראות מחוברות ועובדות.", 3)
+        push("בדיקה · בוסתן הגליל", "ההתראות מחוברות ועובדות.", 4)
         return []
     if now.hour >= QUIET_FROM or now.hour < QUIET_TO:
         print("שעות שקט – לא בודק")
