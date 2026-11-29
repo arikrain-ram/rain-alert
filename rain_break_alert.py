@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""התראת הפוגת גשם – בוסתן הגליל.
+
+רץ כל 15 דק' ב-GitHub Actions, מושך תחזית שעתית מ-Open-Meteo,
+ושולח פוש לטלפון דרך ntfy.sh כשהפוגת גשם מתחילה בעוד ~LEAD_MIN דקות.
+ללא ספריות חיצוניות.
+"""
+import json
+import os
+import sys
+import urllib.request
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+
+TZ = ZoneInfo("Asia/Jerusalem")
+LAT, LON = 32.943, 35.088
+WET_MM = 0.2                                        # מ"מ לשעה – מעל זה השעה גשומה
+MIN_BREAK = int(os.environ.get("MIN_BREAK_MIN", "60"))
+LEAD = int(os.environ.get("LEAD_MIN", "30"))
+SLACK = 10                                          # מרווח לעיכובי הריצה של GitHub
+QUIET_FROM, QUIET_TO = 21, 5                        # לא שולחים 21:00–05:00
+TOPIC = os.environ.get("NTFY_TOPIC", "").strip()
+STATE_FILE = os.path.join(".state", "notified.json")
+HOUR = timedelta(hours=1)
+
+
+def fetch():
+    url = (f"https://api.open-meteo.com/v1/forecast?latitude={LAT}&longitude={LON}"
+           "&hourly=precipitation,precipitation_probability"
+           "&timezone=Asia%2FJerusalem&forecast_days=2")
+    with urllib.request.urlopen(url, timeout=20) as r:
+        return json.load(r)["hourly"]
+
+
+def analyze(h, now):
+    """ערך שעתי ב-HH:00 = גשם בשעה שהסתיימה (HH-1 עד HH)."""
+    horizon = now + timedelta(hours=24)
+    slots = []
+    probs = h.get("precipitation_probability") or [None] * len(h["time"])
+    for t, mm, p in zip(h["time"], h["precipitation"], probs):
+        end = datetime.fromisoformat(t).replace(tzinfo=TZ)
+        start = end - HOUR
+        if end <= now - HOUR or mm is None:
+            continue
+        if start >= horizon:
+            break
+        slots.append({"start": start, "end": end, "wet": mm >= WET_MM, "p": p})
+
+    runs = []
+    for s in slots:
+        if runs and runs[-1]["wet"] == s["wet"] and runs[-1]["end"] == s["start"]:
+            runs[-1]["end"] = s["end"]
+            if s["p"] is not None:
+                runs[-1]["maxP"] = max(runs[-1]["maxP"] or 0, s["p"])
+        else:
+            runs.append({"start": s["start"], "end": s["end"], "wet": s["wet"], "maxP": s["p"]})
+
+    breaks = []
+    for i in range(1, len(runs)):
+        r = runs[i]
+        if r["wet"] or not runs[i - 1]["wet"] or r["end"] <= now:
+            continue
+        is_open = not (i + 1 < len(runs) and runs[i + 1]["wet"])
+        dur = (r["end"] - max(r["start"], now)).total_seconds() / 60
+        if not is_open and dur < MIN_BREAK:
+            continue
+        breaks.append({"start": r["start"], "end": r["end"], "dur": dur,
+                       "open": is_open, "maxP": r["maxP"]})
+    return breaks
+
+
+def fmt_dur(m):
+    m = round(m)
+    if m < 60:
+        return f"{m} דק'"
+    if m < 120:
+        return f"שעה ו-{m - 60} דק'" if m - 60 >= 5 else "שעה"
+    return f"{round(m / 60)} שעות"
+
+
+def conf(p):
+    if p is None:
+        return ""
+    return " · ודאות גבוהה" if p < 30 else " · ודאות בינונית" if p < 60 else " · ודאות נמוכה"
+
+
+def push(title, msg, priority=4):
+    if not TOPIC:
+        print("NTFY_TOPIC חסר – לא נשלח:", msg)
+        return
+    body = json.dumps({"topic": TOPIC, "title": title, "message": msg,
+                       "priority": priority, "tags": ["umbrella"]}).encode("utf-8")
+    req = urllib.request.Request("https://ntfy.sh/", data=body,
+                                 headers={"Content-Type": "application/json"})
+    urllib.request.urlopen(req, timeout=20).read()
+    print("נשלח:", msg)
+
+
+def load_state():
+    try:
+        with open(STATE_FILE, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return []
+
+
+def save_state(keys):
+    os.makedirs(os.path.dirname(STATE_FILE), exist_ok=True)
+    with open(STATE_FILE, "w", encoding="utf-8") as f:
+        json.dump(keys[-50:], f)
+
+
+def main(hourly=None, now=None):
+    now = now or datetime.now(TZ)
+    if os.environ.get("TEST_PUSH") == "1":
+        push("בדיקה · בוסתן הגליל", "ההתראות מחוברות ועובדות.", 3)
+        return []
+    if now.hour >= QUIET_FROM or now.hour < QUIET_TO:
+        print("שעות שקט – לא בודק")
+        return []
+    hourly = hourly or fetch()
+    breaks = analyze(hourly, now)
+    notified = load_state()
+    sent = []
+    for b in breaks:
+        mins = (b["start"] - now).total_seconds() / 60
+        key = b["start"].isoformat()
+        if 0 < mins <= LEAD + SLACK and key not in notified:
+            if b["open"]:
+                msg = f"בעוד {fmt_dur(mins)} הגשם צפוי להיפסק (מ-{b['start']:%H:%M}){conf(b['maxP'])}"
+            else:
+                msg = (f"בעוד {fmt_dur(mins)} הפוגה של {fmt_dur(b['dur'])} "
+                       f"({b['start']:%H:%M}–{b['end']:%H:%M}){conf(b['maxP'])}")
+            push("הפוגת גשם · בוסתן הגליל", msg)
+            notified.append(key)
+            sent.append(msg)
+    save_state(notified)
+    if not sent:
+        print(f"אין הפוגה בטווח {LEAD} דק'. הפוגות ב-24 ש': {len(breaks)}")
+    return sent
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as e:                      # תקלת רשת – לא מפילים את הריצה
+        print("שגיאה:", e, file=sys.stderr)
