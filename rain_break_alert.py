@@ -92,7 +92,10 @@ def push(title, msg, priority=4):
                        "priority": priority, "tags": ["umbrella"]}).encode("utf-8")
     req = urllib.request.Request("https://ntfy.sh/", data=body,
                                  headers={"Content-Type": "application/json"})
-    urllib.request.urlopen(req, timeout=20).read()
+    resp = urllib.request.urlopen(req, timeout=20).read().decode("utf-8", "replace")
+    import hashlib
+    print("topic len", len(TOPIC), "sha", hashlib.sha256(TOPIC.encode()).hexdigest()[:10])
+    print("ntfy event:", json.loads(resp).get("event"))
     print("נשלח:", msg)
 
 
