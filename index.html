@@ -173,7 +173,7 @@
 
   <header>
     <div>
-      <h1>בוסתן הגליל · תחזית 14 יום <span style="font-size:0.7rem;color:var(--muted);font-weight:500">v4.1</span></h1>
+      <h1>בוסתן הגליל · תחזית 14 יום <span style="font-size:0.7rem;color:var(--muted);font-weight:500">v4.2</span></h1>
       <div class="sub" id="lastUpdated">טוען נתונים חיים...</div>
     </div>
     <button class="refresh-btn" onclick="loadAllData()">↻ רענן</button>
@@ -238,7 +238,7 @@
     <span>הסכמת מודלים: <i class="dot" style="background:var(--green)"></i>מסכימים · <i class="dot" style="background:var(--yellow)"></i>פער בכמות · <i class="dot" style="background:var(--red)"></i>חלוקים אם ירד</span>
   </div>
 
-  <div class="status-bar" id="appVersion">גרסה 4.1 · 29/11/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.2 · 29/11/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · 32.94°N, 35.09°E</div>
 
 <script>
@@ -277,10 +277,35 @@
   }
 
   // ---------- icons ----------
+  function moonIcon(size = 20) {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+      <path d="M14.5 3.5a8.5 8.5 0 1 0 6 13.5A7 7 0 0 1 14.5 3.5z" fill="#fde68a"/></svg>`;
+  }
+  function cloudIcon(size = 20) {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+      <path d="M6.5 18h11a4.5 4.5 0 0 0 .5-8.97A6 6 0 0 0 6.2 10.5 3.8 3.8 0 0 0 6.5 18z" fill="#94a3b8"/></svg>`;
+  }
+  function partlyIcon(isDay, size = 20) {
+    const back = isDay
+      ? `<circle cx="8" cy="8" r="4.5" fill="#facc15"/><g stroke="#facc15" stroke-width="1.6" stroke-linecap="round"><line x1="8" y1="1" x2="8" y2="2.2"/><line x1="1" y1="8" x2="2.2" y2="8"/><line x1="3" y1="3" x2="3.9" y2="3.9"/><line x1="13" y1="3" x2="12.1" y2="3.9"/></g>`
+      : `<path d="M9 2.5a6 6 0 1 0 4.5 9.6A5 5 0 0 1 9 2.5z" fill="#fde68a"/>`;
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">${back}
+      <path d="M8.5 20h10a4 4 0 0 0 .4-7.98A5.4 5.4 0 0 0 8.3 13.3 3.4 3.4 0 0 0 8.5 20z" fill="#94a3b8" stroke="#0f172a" stroke-width="0.8"/></svg>`;
+  }
+  // שמיים בלי גשם: 0-1 בהיר, 2 מעונן חלקית, 3/ערפל מעונן
+  function skyIcon(code, isDay, size) {
+    if (code === 0 || code === 1) return isDay ? sunIcon(size) : moonIcon(size);
+    if (code === 2) return partlyIcon(isDay, size);
+    return cloudIcon(size);
+  }
+  function isRainCode(code) {
+    return (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || isThunderCode(code);
+  }
+
   function sunIcon(size = 20) {
     return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
-      <circle cx="12" cy="12" r="5" fill="#22c55e"/>
-      <g stroke="#22c55e" stroke-width="2" stroke-linecap="round">
+      <circle cx="12" cy="12" r="5" fill="#facc15"/>
+      <g stroke="#facc15" stroke-width="2" stroke-linecap="round">
         <line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/>
         <line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/>
         <line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/>
@@ -343,10 +368,12 @@
     return dirs[Math.round((deg % 360) / 45) % 8];
   }
 
-  function getRainVisual(mm, code, isHourly = false) {
+  function getRainVisual(mm, code, isHourly = false, isDay = 1) {
     const thunder = isThunderCode(code);
     const threshMin = isHourly ? 0.1 : 0.3;
-    if (mm < threshMin && !thunder) return { icon: sunIcon(isHourly ? 16 : 20), text: '0' };
+    const size = isHourly ? 16 : 20;
+    const rainy = thunder || mm >= threshMin || (isRainCode(code) && mm > 0);
+    if (!rainy) return { icon: skyIcon(code, isDay, size), text: '0' };
     let color = '#22c55e';
     if (isHourly) { if (mm >= 4) color = '#ef4444'; else if (mm >= 1.5) color = '#eab308'; }
     else { if (mm >= 20) color = '#ef4444'; else if (mm >= 10) color = '#eab308'; }
@@ -556,6 +583,7 @@
         mm: mm ?? 0, wind: wind ?? 0,
         gust: h.wind_gusts_10m ? h.wind_gusts_10m[j] : null,
         temp, code: h.weather_code[j] ?? 0,
+        isDay: h.is_day ? h.is_day[j] : 1,
         dir: h.wind_direction_10m ? h.wind_direction_10m[j] : null
       });
     }
@@ -564,7 +592,7 @@
     let html = `<div class="hourly-box"><div class="hourly-header">
       <span>שעה</span><span>טמפ'</span><span>גשם (מ"מ)</span><span>רוח/משב</span><span>כיוון</span></div>`;
     for (const it of entries) {
-      const rV = getRainVisual(it.mm, it.code, true);
+      const rV = getRainVisual(it.mm, it.code, true, it.isDay);
       const wV = getWindVisual(it.wind, it.gust, true);
       html += `<div class="h-item">
         <span class="h-time">${it.hourPart}</span>
@@ -662,7 +690,7 @@
   async function fetchForecast(modelParam) {
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}`
       + `&daily=weather_code,precipitation_sum,precipitation_probability_max,temperature_2m_max,temperature_2m_min,wind_speed_10m_max,wind_gusts_10m_max`
-      + `&hourly=temperature_2m,precipitation,precipitation_probability,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m`
+      + `&hourly=temperature_2m,is_day,precipitation,precipitation_probability,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m`
       + `&wind_speed_unit=kmh&timezone=Asia%2FJerusalem&forecast_days=14${modelParam}`;
     const res = await fetch(url);
     if (!res.ok) throw new Error('Network error');
