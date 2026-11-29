@@ -7,6 +7,9 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>תחזית בוסתן הגליל</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <style>
     :root {
       --bg: #0f172a;
@@ -170,7 +173,7 @@
 
   <header>
     <div>
-      <h1>בוסתן הגליל · תחזית 14 יום</h1>
+      <h1>בוסתן הגליל · תחזית 14 יום <span style="font-size:0.7rem;color:var(--muted);font-weight:500">v4.1</span></h1>
       <div class="sub" id="lastUpdated">טוען נתונים חיים...</div>
     </div>
     <button class="refresh-btn" onclick="loadAllData()">↻ רענן</button>
@@ -235,6 +238,7 @@
     <span>הסכמת מודלים: <i class="dot" style="background:var(--green)"></i>מסכימים · <i class="dot" style="background:var(--yellow)"></i>פער בכמות · <i class="dot" style="background:var(--red)"></i>חלוקים אם ירד</span>
   </div>
 
+  <div class="status-bar" id="appVersion">גרסה 4.1 · 29/11/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · 32.94°N, 35.09°E</div>
 
 <script>
