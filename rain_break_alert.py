@@ -69,6 +69,44 @@ def analyze(h, now):
     return breaks
 
 
+def radar_raining(lat=LAT, lon=LON, radius_km=5):
+    """מכ"ם RainViewer: האם יורד גשם בטווח radius_km מהמיקום. None אם אין נתון."""
+    try:
+        import io, math
+        from PIL import Image
+        with urllib.request.urlopen("https://api.rainviewer.com/public/weather-maps.json", timeout=20) as r:
+            meta = json.load(r)
+        last = meta["radar"]["past"][-1]
+        age_min = (datetime.now(TZ).timestamp() - last["time"]) / 60
+        if age_min > 40:
+            print(f"מכ\"ם ישן ({age_min:.0f} דק') – מתעלם")
+            return None
+        z, n = 7, 2 ** 7
+        latr = math.radians(lat)
+        xt = (lon + 180) / 360 * n
+        yt = (1 - math.log(math.tan(latr) + 1 / math.cos(latr)) / math.pi) / 2 * n
+        X, Y = int(xt), int(yt)
+        px, py = int((xt - X) * 256), int((yt - Y) * 256)
+        url = f"{meta['host']}{last['path']}/256/{z}/{X}/{Y}/2/0_0.png"
+        with urllib.request.urlopen(url, timeout=20) as r:
+            img = Image.open(io.BytesIO(r.read())).convert("RGBA")
+        km_px = 40075 * math.cos(latr) / (256 * n)
+        rad = max(1, int(radius_km / km_px))
+        for y in range(max(0, py - rad), min(256, py + rad + 1)):
+            for x in range(max(0, px - rad), min(256, px + rad + 1)):
+                if math.hypot(x - px, y - py) > rad:
+                    continue
+                r_, g_, b_, a_ = img.getpixel((x, y))
+                if a_ >= 100 and max(r_, g_, b_) - min(r_, g_, b_) >= 90:
+                    print(f"מכ\"ם: יורד גשם בטווח {radius_km} ק\"מ")
+                    return True
+        print(f"מכ\"ם: לא יורד בטווח {radius_km} ק\"מ")
+        return False
+    except Exception as e:
+        print("מכ\"ם לא זמין:", e)
+        return None
+
+
 def fmt_dur(m):
     m = round(m)
     if m < 60:
@@ -117,7 +155,9 @@ def save_state(keys):
 def main(hourly=None, now=None):
     now = now or datetime.now(TZ)
     if os.environ.get("TEST_PUSH") == "1":
-        push("בדיקה · בוסתן הגליל", "ההתראות מחוברות ועובדות.", 4)
+        rn = radar_raining()
+        st = "יורד גשם" if rn else "לא יורד גשם" if rn is False else "לא זמין"
+        push("בדיקה · בוסתן הגליל", f"ההתראות מחוברות ועובדות. מכ\"ם עכשיו: {st}.", 4)
         return []
     if now.hour >= QUIET_FROM or now.hour < QUIET_TO:
         print("שעות שקט – לא בודק")
@@ -126,6 +166,18 @@ def main(hourly=None, now=None):
     breaks = analyze(hourly, now)
     notified = load_state()
     sent = []
+    due = [b for b in breaks
+           if 0 < (b["start"] - now).total_seconds() / 60 <= LEAD + SLACK
+           and b["start"].isoformat() not in notified]
+    if due:
+        rain_now = radar_raining()
+        if rain_now is False:
+            # הפוגה בתחזית, אבל בפועל לא יורד – אין טעם להתריע
+            print("התחזית צופה הפוגה, אבל המכ\"ם לא מראה גשם עכשיו – לא שולח")
+            for b in due:
+                notified.append(b["start"].isoformat())
+            save_state(notified)
+            return []
     for b in breaks:
         mins = (b["start"] - now).total_seconds() / 60
         key = b["start"].isoformat()

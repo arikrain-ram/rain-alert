@@ -24,6 +24,9 @@ jobs:
           key: rain-state-${{ github.run_id }}
           restore-keys: rain-state-
 
+      - name: Install Pillow
+        run: pip install -q pillow
+
       - name: Check for rain break
         run: python rain_break_alert.py
         env:
