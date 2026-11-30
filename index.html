@@ -165,6 +165,19 @@
       margin-top: 8px; padding: 6px 10px; background: var(--card); border-radius: 8px; border: 1px solid var(--border);
     }
     .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-left: 4px; }
+    .loc-bar { display: flex; gap: 6px; margin-bottom: 8px; }
+    .loc-btn { flex: 1; background: var(--card); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 9px 12px; font-size: 0.95rem; font-weight: 700; text-align: right; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    .loc-btn small { color: var(--muted); font-weight: 500; font-size: 0.72rem; }
+    .loc-gps { background: var(--card); border: 1px solid var(--border); color: var(--accent); border-radius: 10px; padding: 0 12px; font-size: 0.85rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .loc-panel { display: none; background: var(--card); border: 1px solid var(--accent); border-radius: 12px; padding: 10px; margin-bottom: 8px; }
+    .loc-panel.show { display: block; }
+    .loc-panel input { width: 100%; background: var(--card-sub); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 16px; }
+    .loc-list { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+    .loc-item { display: flex; justify-content: space-between; align-items: center; background: var(--card-sub); border-radius: 8px; padding: 9px 10px; font-size: 0.9rem; cursor: pointer; }
+    .loc-item small { color: var(--muted); font-size: 0.72rem; }
+    .loc-item.cur { border: 1px solid var(--green); }
+    .loc-del { background: none; border: none; color: var(--muted); font-size: 1rem; padding: 0 4px; cursor: pointer; }
+    .loc-h { font-size: 0.72rem; color: var(--muted); margin-top: 10px; }
     .loader { text-align: center; padding: 36px 12px; color: var(--muted); font-size: 0.9rem; }
     bdi { unicode-bidi: isolate; direction: ltr; }
   </style>
@@ -173,11 +186,23 @@
 
   <header>
     <div>
-      <h1>בוסתן הגליל · תחזית 14 יום <span style="font-size:0.7rem;color:var(--muted);font-weight:500">v4.3</span></h1>
+      <h1><span id="placeTitle">בוסתן הגליל</span> · 14 יום <span style="font-size:0.7rem;color:var(--muted);font-weight:500">v4.4</span></h1>
       <div class="sub" id="lastUpdated">טוען נתונים חיים...</div>
     </div>
     <button class="refresh-btn" onclick="loadAllData()">↻ רענן</button>
   </header>
+
+  <div class="loc-bar">
+    <button class="loc-btn" onclick="toggleLocPanel()"><span id="locName">📍 בוסתן הגליל</span><small>החלף מיקום ▾</small></button>
+    <button class="loc-gps" onclick="useGps()">◎ המיקום שלי</button>
+  </div>
+  <div class="loc-panel" id="locPanel">
+    <input id="locSearch" placeholder="חפש יישוב (למשל: נהריה, צפת)" autocomplete="off" oninput="searchPlaces(this.value)" />
+    <div class="loc-list" id="locResults"></div>
+    <div class="loc-h">מקומות שמורים</div>
+    <div class="loc-list" id="locSaved"></div>
+    <div class="loc-h" id="locShareWrap"><button class="loc-gps" style="padding:8px 12px" onclick="shareLoc()">🔗 העתק קישור למיקום הזה</button> <span id="locShareMsg"></span></div>
+  </div>
 
   <div id="alertBanner"><button class="close" onclick="hideBanner()">✕</button><div id="alertText"></div></div>
 
@@ -201,7 +226,8 @@
       </select>
       <button id="notifBtn" onclick="enableAlerts()">הפעל התראות</button>
     </div>
-    <div class="bc-note">ההתראה (צליל, רטט, הודעה) פועלת כל עוד האפליקציה פתוחה. רזולוציית התחזית: שעה.</div>
+    <div class="bc-note">ההתראה (צליל, רטט, הודעה) פועלת כל עוד האפליקציה פתוחה, למיקום המוצג. רזולוציית התחזית: שעה.</div>
+    <div class="bc-note" id="ntfyNote" style="display:none;color:var(--yellow)">התראות ntfy לטלפון (ברקע) הן לבוסתן הגליל בלבד.</div>
   </div>
 
   <div class="st-card">
@@ -220,12 +246,12 @@
 
   <div class="tabs">
     <button class="tab active" id="tab-blend" onclick="switchTab('blend')">מיטבי</button>
-    <button class="tab" id="tab-ecmwf" onclick="switchTab('ecmwf')">ECMWF 9</button>
-    <button class="tab" id="tab-icon" onclick="switchTab('icon')">ICON</button>
-    <button class="tab" id="tab-gfs" onclick="switchTab('gfs')">GFS</button>
+    <button class="tab" id="tab-ecmwf" onclick="switchTab('ecmwf')">אירופאי</button>
+    <button class="tab" id="tab-icon" onclick="switchTab('icon')">גרמני</button>
+    <button class="tab" id="tab-gfs" onclick="switchTab('gfs')">אמריקאי</button>
   </div>
 
-  <div class="hint-bar">לחץ על יום לפירוט שעתי · נקודה ליד התאריך = הסכמה בין ECMWF, ICON ו-GFS על הגשם</div>
+  <div class="hint-bar">לחץ על יום לפירוט שעתי · נקודה ליד התאריך = הסכמה בין האירופאי, הגרמני והאמריקאי על הגשם</div>
 
   <div class="table-wrap" id="content">
     <div class="loader">מושך נתונים חיים ממודלי החיזוי...</div>
@@ -238,12 +264,15 @@
     <span>הסכמת מודלים: <i class="dot" style="background:var(--green)"></i>מסכימים · <i class="dot" style="background:var(--yellow)"></i>פער בכמות · <i class="dot" style="background:var(--red)"></i>חלוקים אם ירד</span>
   </div>
 
-  <div class="status-bar" id="appVersion">גרסה 4.3 · 29/11/2026</div>
-  <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · 32.94°N, 35.09°E</div>
+  <div class="status-bar" id="appVersion">גרסה 4.4 · 30/11/2026</div>
+  <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo</div>
 
 <script>
-  const LAT = 32.943;
-  const LON = 35.088;
+  const HOME = { name: 'בוסתן הגליל', lat: 32.943, lon: 35.088 };
+  const LOC_KEY = 'bustan_weather_loc';
+  const PLACES_KEY = 'bustan_weather_places';
+  let loc = { ...HOME };
+  let gpsMode = false;
   const DAYS_HE = ["א'", "ב'", "ג'", "ד'", "ה'", "ו'", "ש'"];
   const CACHE_KEY = 'bustan_weather_v4_cache';
   const SETTINGS_KEY = 'bustan_weather_v4_settings';
@@ -607,9 +636,9 @@
   function toggleDay(dateStr) { expandedDay = (expandedDay === dateStr) ? null : dateStr; renderTable(); }
   const MODELS = {
     blend: { label: 'מודל מיטבי Open-Meteo', param: '' },
-    ecmwf: { label: 'ECMWF IFS 9 ק"מ', param: '&models=ecmwf_ifs', fallback: '&models=ecmwf_ifs025' },
-    icon:  { label: 'ICON (גרמני) 7-13 ק"מ', param: '&models=icon_seamless' },
-    gfs:   { label: 'GFS (אמריקאי) 13 ק"מ', param: '&models=gfs_seamless' }
+    ecmwf: { label: 'אירופאי · ECMWF IFS 9 ק"מ', param: '&models=ecmwf_ifs', fallback: '&models=ecmwf_ifs025' },
+    icon:  { label: 'גרמני · ICON 7-13 ק"מ', param: '&models=icon_seamless' },
+    gfs:   { label: 'אמריקאי · GFS 13 ק"מ', param: '&models=gfs_seamless' }
   };
 
   function switchTab(tab) {
@@ -683,12 +712,12 @@
     container.innerHTML = `<table><thead><tr>
         <th>תאריך</th><th>טמפ'</th><th>גשם (מ"מ)</th><th>רוח/משב (קמ"ש)</th>
       </tr></thead><tbody>${rows}</tbody></table>`;
-    noteBar.textContent = `${MODELS[currentTab].label} · הפוגות לפי המודל המיטבי · Open-Meteo`;
+    noteBar.textContent = `${MODELS[currentTab].label} · הפוגות לפי המודל המיטבי · ${loc.name}`;
   }
 
   // ---------- data ----------
   async function fetchForecast(modelParam) {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}`
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat.toFixed(3)}&longitude=${loc.lon.toFixed(3)}`
       + `&daily=weather_code,precipitation_sum,precipitation_probability_max,temperature_2m_max,temperature_2m_min,wind_speed_10m_max,wind_gusts_10m_max`
       + `&hourly=temperature_2m,is_day,precipitation,precipitation_probability,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m`
       + `&wind_speed_unit=kmh&timezone=Asia%2FJerusalem&forecast_days=14${modelParam}`;
@@ -710,6 +739,7 @@
   async function loadAllData() {
     const statusEl = document.getElementById('lastUpdated');
     statusEl.textContent = 'מעדכן נתונים חיים...';
+    await refreshGpsIfNeeded();
     loadStation();
     const keys = Object.keys(MODELS);
     const res = await Promise.allSettled(keys.map(fetchModel));
@@ -718,14 +748,14 @@
 
     if (failed.length < keys.length) {
       lastFetchTs = Date.now();
-      lsSet(CACHE_KEY, JSON.stringify({ ts: lastFetchTs, store }));
+      lsSet(CACHE_KEY, JSON.stringify({ ts: lastFetchTs, store, key: locKey() }));
       const t = new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
       statusEl.textContent = `עודכן: ${t}` + (failed.length ? ` · לא זמין: ${failed.map(k => k.toUpperCase()).join(', ')}` : '');
       renderAll();
       return;
     }
     const parsed = safeParse(lsGet(CACHE_KEY));
-    if (parsed && parsed.store) {
+    if (parsed && parsed.store && parsed.key === locKey()) {
       store = parsed.store;
       lastFetchTs = parsed.ts;
       statusEl.textContent = `מצב לא מקוון (שמור מ-${new Date(parsed.ts).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })})`;
@@ -808,10 +838,156 @@
       ${o.isBackup && mainErr ? `<div class="st-msg">התחנה הראשית לא משדרת – מוצגת תחנת הגיבוי.</div>` : ''}`;
   }
 
+  // ---------- location ----------
+  function locKey() { return `${loc.lat.toFixed(3)},${loc.lon.toFixed(3)}`; }
+  function isHome() { return Math.abs(loc.lat - HOME.lat) < 0.03 && Math.abs(loc.lon - HOME.lon) < 0.03; }
+  function getPlaces() {
+    const p = safeParse(lsGet(PLACES_KEY));
+    return Array.isArray(p) && p.length ? p : [{ ...HOME }];
+  }
+  function savePlace(pl) {
+    const list = getPlaces().filter(x => !(Math.abs(x.lat - pl.lat) < 0.01 && Math.abs(x.lon - pl.lon) < 0.01));
+    list.unshift({ name: pl.name, lat: pl.lat, lon: pl.lon });
+    lsSet(PLACES_KEY, JSON.stringify(list.slice(0, 8)));
+  }
+  function deletePlace(i, ev) {
+    ev.stopPropagation();
+    const list = getPlaces(); list.splice(i, 1);
+    lsSet(PLACES_KEY, JSON.stringify(list.length ? list : [{ ...HOME }]));
+    renderSaved();
+  }
+  function renderLocUi() {
+    document.getElementById('locName').textContent = (gpsMode ? '◎ ' : '📍 ') + loc.name;
+    document.getElementById('placeTitle').textContent = loc.name;
+    document.getElementById('ntfyNote').style.display = isHome() ? 'none' : 'block';
+  }
+  function renderSaved() {
+    const el = document.getElementById('locSaved');
+    el.innerHTML = getPlaces().map((p, i) => `
+      <div class="loc-item ${Math.abs(p.lat - loc.lat) < 0.01 && Math.abs(p.lon - loc.lon) < 0.01 ? 'cur' : ''}" data-i="${i}">
+        <span>${escapeHtml(p.name)}</span>
+        <button class="loc-del" onclick="deletePlace(${i}, event)" title="הסר">✕</button>
+      </div>`).join('');
+    el.querySelectorAll('.loc-item').forEach(n => n.addEventListener('click', () => {
+      const p = getPlaces()[Number(n.dataset.i)]; setLocation(p, false);
+    }));
+  }
+  function toggleLocPanel() {
+    const p = document.getElementById('locPanel');
+    p.classList.toggle('show');
+    if (p.classList.contains('show')) { renderSaved(); document.getElementById('locShareMsg').textContent = ''; }
+  }
+  function setLocation(pl, gps) {
+    loc = { name: pl.name, lat: Number(pl.lat), lon: Number(pl.lon) };
+    gpsMode = !!gps;
+    lsSet(LOC_KEY, JSON.stringify({ ...loc, gps: gpsMode }));
+    if (!gps) savePlace(loc);
+    store = { blend: null, ecmwf: null, icon: null, gfs: null };
+    expandedDay = null;
+    document.getElementById('locPanel').classList.remove('show');
+    document.getElementById('locResults').innerHTML = '';
+    document.getElementById('locSearch').value = '';
+    document.getElementById('content').innerHTML = `<div class="loader">טוען תחזית ל${escapeHtml(loc.name)}...</div>`;
+    renderLocUi();
+    loadAllData();
+  }
+
+  let searchTimer = null;
+  function searchPlaces(q) {
+    clearTimeout(searchTimer);
+    const out = document.getElementById('locResults');
+    if (!q || q.trim().length < 2) { out.innerHTML = ''; return; }
+    searchTimer = setTimeout(async () => {
+      try {
+        const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q.trim())}&count=6&language=he&format=json`);
+        const j = await r.json();
+        const res = j.results || [];
+        if (!res.length) { out.innerHTML = `<div class="loc-item"><small>לא נמצא. נסה כתיב אחר או באנגלית.</small></div>`; return; }
+        out.innerHTML = res.map((p, i) => `<div class="loc-item" data-i="${i}"><span>${escapeHtml(p.name)}</span><small>${escapeHtml([p.admin1, p.country].filter(Boolean).join(', '))}</small></div>`).join('');
+        out.querySelectorAll('.loc-item').forEach(n => n.addEventListener('click', () => {
+          const p = res[Number(n.dataset.i)];
+          setLocation({ name: p.name, lat: p.latitude, lon: p.longitude }, false);
+        }));
+      } catch (e) { out.innerHTML = `<div class="loc-item"><small>אין חיבור לחיפוש כרגע.</small></div>`; }
+    }, 350);
+  }
+
+  async function reverseName(lat, lon) {
+    try {
+      const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=he`);
+      const j = await r.json();
+      return j.city || j.locality || j.principalSubdivision || null;
+    } catch (e) { return null; }
+  }
+
+  function getPosition() {
+    return new Promise((resolve, reject) => {
+      if (!navigator.geolocation) return reject(new Error('no geo'));
+      navigator.geolocation.getCurrentPosition(p => resolve(p.coords), reject, { enableHighAccuracy: false, timeout: 15000, maximumAge: 5 * 60 * 1000 });
+    });
+  }
+
+  async function useGps() {
+    const btn = document.querySelector('.loc-gps');
+    btn.textContent = '◎ מאתר...';
+    try {
+      const c = await getPosition();
+      const name = (await reverseName(c.latitude, c.longitude)) || 'המיקום שלי';
+      setLocation({ name, lat: c.latitude, lon: c.longitude }, true);
+    } catch (e) {
+      alertBannerText('לא הצלחתי לאתר מיקום. צריך לאשר גישה למיקום בדפדפן.');
+    } finally { btn.textContent = '◎ המיקום שלי'; }
+  }
+
+  // במצב GPS – עדכון מיקום לפני כל רענון, אם זזת יותר מ-3 ק"מ
+  async function refreshGpsIfNeeded() {
+    if (!gpsMode) return;
+    try {
+      const c = await getPosition();
+      const moved = Math.hypot((c.latitude - loc.lat) * 111, (c.longitude - loc.lon) * 93) > 3;
+      if (moved) {
+        const name = (await reverseName(c.latitude, c.longitude)) || 'המיקום שלי';
+        loc = { name, lat: c.latitude, lon: c.longitude };
+        lsSet(LOC_KEY, JSON.stringify({ ...loc, gps: true }));
+        renderLocUi();
+      }
+    } catch (e) {}
+  }
+
+  function alertBannerText(t) {
+    document.getElementById('alertText').textContent = t;
+    document.getElementById('alertBanner').classList.add('show');
+  }
+
+  async function shareLoc() {
+    const url = `${location.origin}${location.pathname}?lat=${loc.lat.toFixed(3)}&lon=${loc.lon.toFixed(3)}&name=${encodeURIComponent(loc.name)}`;
+    const msg = document.getElementById('locShareMsg');
+    try { await navigator.clipboard.writeText(url); msg.textContent = 'הועתק ✓'; }
+    catch (e) { msg.textContent = url; }
+  }
+
+  function initLocation() {
+    const q = new URLSearchParams(location.search);
+    if (q.get('lat') && q.get('lon') && !isNaN(+q.get('lat')) && !isNaN(+q.get('lon'))) {
+      loc = { name: (q.get('name') || 'מיקום משותף').slice(0, 40), lat: +q.get('lat'), lon: +q.get('lon') };
+      gpsMode = false;
+      savePlace(loc);
+      lsSet(LOC_KEY, JSON.stringify({ ...loc, gps: false }));
+      history.replaceState(null, '', location.pathname);
+    } else {
+      const s = safeParse(lsGet(LOC_KEY));
+      if (s && typeof s.lat === 'number' && typeof s.lon === 'number') {
+        loc = { name: s.name || 'מיקום', lat: s.lat, lon: s.lon }; gpsMode = !!s.gps;
+      }
+    }
+    renderLocUi();
+  }
+
   (function init() {
+    initLocation();
     loadSettings();
     const parsed = safeParse(lsGet(CACHE_KEY));
-    if (parsed && parsed.store) { store = parsed.store; lastFetchTs = parsed.ts || 0; renderTable(); renderBreaks(); }
+    if (parsed && parsed.store && parsed.key === locKey()) { store = parsed.store; lastFetchTs = parsed.ts || 0; renderTable(); renderBreaks(); }
     loadAllData();
     setInterval(() => { renderBreaks(); checkAlerts(); }, 60 * 1000);        // כל דקה
     setInterval(loadAllData, 30 * 60 * 1000);                                  // רענון נתונים כל 30 דק'
