@@ -893,30 +893,55 @@
   }
 
   let searchTimer = null;
+  // חיפוש: OpenStreetMap (מכיר יישובים קטנים בעברית), גיבוי Open-Meteo
+  async function geoSearch(q) {
+    const nom = async (extra) => {
+      const r = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=6&accept-language=he${extra}`);
+      const j = await r.json();
+      return j.map(x => {
+        const parts = x.display_name.split(',').map(t => t.trim());
+        return { name: x.name || parts[0], sub: parts.slice(1, 3).join(', '), lat: +x.lat, lon: +x.lon };
+      });
+    };
+    try {
+      let res = await nom('&countrycodes=il');
+      if (!res.length) res = await nom('');
+      if (res.length) return res;
+    } catch (e) {}
+    const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=he&format=json`);
+    const j = await r.json();
+    return (j.results || []).map(p => ({ name: p.name, sub: [p.admin1, p.country].filter(Boolean).join(', '), lat: p.latitude, lon: p.longitude }));
+  }
+
   function searchPlaces(q) {
     clearTimeout(searchTimer);
     const out = document.getElementById('locResults');
     if (!q || q.trim().length < 2) { out.innerHTML = ''; return; }
     searchTimer = setTimeout(async () => {
       try {
-        const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q.trim())}&count=6&language=he&format=json`);
-        const j = await r.json();
-        const res = j.results || [];
-        if (!res.length) { out.innerHTML = `<div class="loc-item"><small>לא נמצא. נסה כתיב אחר או באנגלית.</small></div>`; return; }
-        out.innerHTML = res.map((p, i) => `<div class="loc-item" data-i="${i}"><span>${escapeHtml(p.name)}</span><small>${escapeHtml([p.admin1, p.country].filter(Boolean).join(', '))}</small></div>`).join('');
+        const res = await geoSearch(q.trim());
+        if (!res.length) { out.innerHTML = `<div class="loc-item"><small>לא נמצא. נסה כתיב אחר.</small></div>`; return; }
+        out.innerHTML = res.map((p, i) => `<div class="loc-item" data-i="${i}"><span>${escapeHtml(p.name)}</span><small>${escapeHtml(p.sub)}</small></div>`).join('');
         out.querySelectorAll('.loc-item').forEach(n => n.addEventListener('click', () => {
           const p = res[Number(n.dataset.i)];
-          setLocation({ name: p.name, lat: p.latitude, lon: p.longitude }, false);
+          setLocation({ name: p.name, lat: p.lat, lon: p.lon }, false);
         }));
       } catch (e) { out.innerHTML = `<div class="loc-item"><small>אין חיבור לחיפוש כרגע.</small></div>`; }
-    }, 350);
+    }, 700);
   }
 
   async function reverseName(lat, lon) {
     try {
+      const r = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&zoom=14&accept-language=he`);
+      const j = await r.json();
+      const a = j.address || {};
+      const n = a.village || a.town || a.city || a.hamlet || a.suburb || a.municipality;
+      if (n) return n;
+    } catch (e) {}
+    try {
       const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=he`);
       const j = await r.json();
-      return j.city || j.locality || j.principalSubdivision || null;
+      return j.city || j.locality || null;
     } catch (e) { return null; }
   }
 
