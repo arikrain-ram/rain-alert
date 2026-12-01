@@ -178,6 +178,34 @@
     .loc-item.cur { border: 1px solid var(--green); }
     .loc-del { background: none; border: none; color: var(--muted); font-size: 1rem; padding: 0 4px; cursor: pointer; }
     .loc-h { font-size: 0.72rem; color: var(--muted); margin-top: 10px; }
+    header { gap: 6px; }
+    .hdr-actions { display: flex; gap: 4px; }
+    .icon-btn { background: var(--card); border: 1px solid var(--border); color: var(--accent); border-radius: 10px; min-width: 42px; height: 42px; font-size: 1.05rem; font-weight: 700; cursor: pointer; }
+    header .loc-btn { flex: 1; }
+    .set-panel { display: none; background: var(--card); border: 1px solid var(--accent); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+    .set-panel.show { display: block; }
+    .set-h { font-size: 0.8rem; color: var(--text); font-weight: 700; margin: 4px 0 6px; }
+    .set-panel .st-form { display: flex; }
+    .now-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+    .now-card .bc-now { margin-bottom: 4px; }
+    .now-card .bc-now small { font-weight: 500; color: var(--muted); font-size: 0.75rem; }
+    .sum-line { font-size: 0.82rem; color: var(--muted); padding: 2px 4px 8px; }
+    .sum-line b { color: var(--text); }
+    .tabs2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--card); padding: 4px; border-radius: 10px; margin-bottom: 8px; border: 1px solid var(--border); }
+    .cmp td, .cmp th { text-align: center; font-size: 0.82rem; padding: 7px 1px; direction: ltr; }
+    .cmp th { font-size: 0.7rem; }
+    .cmp th:first-child, .cmp td:first-child { width: 22%; text-align: right; padding-right: 8px; direction: rtl; }
+    .cmp tr.tot td { background: var(--card-sub); font-weight: 800; border-bottom: 1px solid var(--border); }
+    .cmp .z { color: #475569; }
+    .cmp .y { color: var(--yellow); font-weight: 700; }
+    .cmp .r { color: var(--red); font-weight: 800; }
+    .cmp small { color: var(--muted); font-size: 0.62rem; display: block; }
+    .cmp tr.drow { cursor: pointer; }
+    .cmp tr.drow td { border-bottom: 1px solid rgba(51,65,85,.55); }
+    .cmp tr.hrow td { font-size: 0.75rem; padding: 4px 1px; background: #131c2e; border-bottom: 1px solid rgba(51,65,85,.25); }
+    details.legend { display: block; }
+    details.legend summary { cursor: pointer; color: var(--accent); }
+    details.legend span { display: block; margin-top: 3px; }
     .loader { text-align: center; padding: 36px 12px; color: var(--muted); font-size: 0.9rem; }
     bdi { unicode-bidi: isolate; direction: ltr; }
   </style>
@@ -185,17 +213,15 @@
 <body>
 
   <header>
-    <div>
-      <h1><span id="placeTitle">בוסתן הגליל</span> · 14 יום <span style="font-size:0.7rem;color:var(--muted);font-weight:500">v4.5</span></h1>
-      <div class="sub" id="lastUpdated">טוען נתונים חיים...</div>
+    <button class="loc-btn" onclick="toggleLocPanel()"><span id="locName">📍 בוסתן הגליל</span><small>▾</small></button>
+    <div class="hdr-actions">
+      <button class="icon-btn loc-gps" onclick="useGps()" title="המיקום שלי">◎</button>
+      <button class="icon-btn" onclick="loadAllData()" title="רענן">↻</button>
+      <button class="icon-btn" onclick="toggleSettings()" title="הגדרות">⚙</button>
     </div>
-    <button class="refresh-btn" onclick="loadAllData()">↻ רענן</button>
   </header>
+  <div class="sub" id="lastUpdated" style="padding:0 4px 8px">טוען נתונים חיים...</div>
 
-  <div class="loc-bar">
-    <button class="loc-btn" onclick="toggleLocPanel()"><span id="locName">📍 בוסתן הגליל</span><small>החלף מיקום ▾</small></button>
-    <button class="loc-gps" onclick="useGps()">◎ המיקום שלי</button>
-  </div>
   <div class="loc-panel" id="locPanel">
     <input id="locSearch" placeholder="חפש יישוב (למשל: נהריה, צפת)" autocomplete="off" oninput="searchPlaces(this.value)" />
     <div class="loc-list" id="locResults"></div>
@@ -204,12 +230,9 @@
     <div class="loc-h" id="locShareWrap"><button class="loc-gps" style="padding:8px 12px" onclick="shareLoc()">🔗 העתק קישור למיקום הזה</button> <span id="locShareMsg"></span></div>
   </div>
 
-  <div id="alertBanner"><button class="close" onclick="hideBanner()">✕</button><div id="alertText"></div></div>
-
-  <div class="break-card" id="breakCard">
-    <div class="bc-title"><span>הפוגות גשם · 24 שעות קרובות</span><span id="bcClock"></span></div>
-    <div id="breakBody"><div class="bc-now none">מחשב...</div></div>
-    <div class="bc-settings">
+  <div class="set-panel" id="setPanel">
+    <div class="set-h">התראת הפוגה (כשהאפליקציה פתוחה)</div>
+    <div class="bc-settings" style="margin-top:0">
       <span>הפוגה מינימלית</span>
       <select id="minBreak" onchange="saveSettings()">
         <option value="30">30 דק'</option>
@@ -226,46 +249,53 @@
       </select>
       <button id="notifBtn" onclick="enableAlerts()">הפעל התראות</button>
     </div>
-    <div class="bc-note">ההתראה (צליל, רטט, הודעה) פועלת כל עוד האפליקציה פתוחה, למיקום המוצג. רזולוציית התחזית: שעה.</div>
-    <div class="bc-note" id="ntfyNote" style="display:none;color:var(--yellow)">התראות ntfy לטלפון (ברקע) הן לבוסתן הגליל בלבד.</div>
-  </div>
-
-  <div class="st-card">
-    <div class="st-head"><span id="stTitle">תחנה מקומית</span><button onclick="toggleStForm()">הגדרות ⚙</button></div>
-    <div id="stBody"><div class="st-msg">לא מחוברת תחנה. לחץ "הגדרות" והזן קוד תחנה ומפתח API של Weather Underground.</div></div>
+    <div class="bc-note">התראות לטלפון גם כשהאפליקציה סגורה: אפליקציית ntfy, ערוץ bustan-geshem-0d8d7db1 (לבוסתן הגליל).</div>
+    <div class="set-h" style="margin-top:12px">תחנה מקומית (Weather Underground)</div>
     <div class="st-form" id="stForm">
       <label>קוד התחנה שלך (ראשית)</label>
       <input id="stMain" placeholder="IBUSTA1" autocomplete="off" />
       <label>תחנת גיבוי</label>
       <input id="stBackup" placeholder="ISHAVE3" autocomplete="off" />
-      <label>מפתח API (Weather Underground)</label>
+      <label>מפתח API</label>
       <input id="stKey" placeholder="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" autocomplete="off" />
       <button onclick="saveStation()">שמור וחבר</button>
     </div>
   </div>
 
-  <div class="tabs">
-    <button class="tab active" id="tab-blend" onclick="switchTab('blend')">מיטבי</button>
-    <button class="tab" id="tab-ecmwf" onclick="switchTab('ecmwf')">אירופאי</button>
-    <button class="tab" id="tab-icon" onclick="switchTab('icon')">גרמני</button>
-    <button class="tab" id="tab-gfs" onclick="switchTab('gfs')">אמריקאי</button>
+  <div id="alertBanner"><button class="close" onclick="hideBanner()">✕</button><div id="alertText"></div></div>
+
+  <div class="now-card" id="breakCard">
+    <div class="bc-title"><span>עכשיו ו-24 שעות קרובות</span><span id="bcClock"></span></div>
+    <div id="breakBody"><div class="bc-now none">מחשב...</div></div>
+    <div class="bc-note" id="ntfyNote" style="display:none;color:var(--yellow)">התראות ntfy ברקע מחושבות לבוסתן הגליל בלבד.</div>
   </div>
 
-  <div class="hint-bar">לחץ על יום לפירוט שעתי · נקודה ליד התאריך = הסכמה בין האירופאי, הגרמני והאמריקאי על הגשם</div>
+  <div class="st-card" id="stCard" style="display:none">
+    <div class="st-head"><span id="stTitle">תחנה מקומית</span></div>
+    <div id="stBody"></div>
+  </div>
+
+  <div class="sum-line" id="sumLine"></div>
+
+  <div class="tabs2">
+    <button class="tab active" id="view-main" onclick="setView('main')">תחזית</button>
+    <button class="tab" id="view-cmp" onclick="setView('cmp')">השוואת 5 מודלים</button>
+  </div>
 
   <div class="table-wrap" id="content">
     <div class="loader">מושך נתונים חיים ממודלי החיזוי...</div>
   </div>
 
-  <div class="legend">
-    <span><i class="dot" style="background:var(--green)"></i>קל / יבש</span>
+  <details class="legend">
+    <summary>מקרא</summary>
     <span><i class="dot" style="background:var(--yellow)"></i>בינוני · יומי 10-20 מ"מ · שעתי 1.5-4 מ"מ · משב 28-39 קמ"ש</span>
     <span><i class="dot" style="background:var(--red)"></i>חזק · יומי 20+ מ"מ · שעתי 4+ מ"מ · משב 40+ קמ"ש</span>
-    <span>הסכמת מודלים: <i class="dot" style="background:var(--green)"></i>מסכימים · <i class="dot" style="background:var(--yellow)"></i>פער בכמות · <i class="dot" style="background:var(--red)"></i>חלוקים אם ירד</span>
-  </div>
+    <span>נקודה ליד התאריך = הסכמת 5 המודלים: <i class="dot" style="background:var(--green)"></i>מסכימים · <i class="dot" style="background:var(--yellow)"></i>פער בכמות / מודל אחד חולק · <i class="dot" style="background:var(--red)"></i>חלוקים אם ירד</span>
+    <span>לחיצה על יום פותחת פירוט שעתי.</span>
+  </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.5 · 30/11/2026</div>
-  <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo</div>
+  <div class="status-bar" id="appVersion">גרסה 4.6 · 01/12/2026</div>
+  <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: RainViewer</div>
 
 <script>
   const HOME = { name: 'בוסתן הגליל', lat: 32.943, lon: 35.088 };
@@ -635,40 +665,109 @@
 
   function toggleDay(dateStr) { expandedDay = (expandedDay === dateStr) ? null : dateStr; renderTable(); }
   const MODELS = {
-    blend: { label: 'מודל מיטבי Open-Meteo', param: '' },
-    ecmwf: { label: 'אירופאי · ECMWF IFS 9 ק"מ', param: '&models=ecmwf_ifs', fallback: '&models=ecmwf_ifs025' },
-    icon:  { label: 'גרמני · ICON 7-13 ק"מ', param: '&models=icon_seamless' },
-    gfs:   { label: 'אמריקאי · GFS 13 ק"מ', param: '&models=gfs_seamless' }
+    blend:  { label: 'מודל מיטבי', short: 'מיטבי', param: '' },
+    ecmwf:  { label: 'אירופאי · ECMWF 9 ק"מ', short: 'אירו', param: '&models=ecmwf_ifs', fallback: '&models=ecmwf_ifs025' },
+    icon:   { label: 'גרמני · ICON', short: 'גרמ', param: '&models=icon_seamless' },
+    gfs:    { label: 'אמריקאי · GFS', short: 'אמר', param: '&models=gfs_seamless' },
+    gem:    { label: 'קנדי · GEM', short: 'קנד', param: '&models=gem_seamless' },
+    arpege: { label: 'צרפתי · ARPEGE', short: 'צרפ', param: '&models=meteofrance_seamless' }
   };
+  const CMP = ['ecmwf', 'icon', 'gfs', 'gem', 'arpege'];
+  let view = 'main';
 
-  function switchTab(tab) {
-    currentTab = tab;
-    for (const k of Object.keys(MODELS)) {
-      document.getElementById('tab-' + k).classList.toggle('active', tab === k);
-    }
+  function setView(v) {
+    view = v; expandedDay = null;
+    document.getElementById('view-main').classList.toggle('active', v === 'main');
+    document.getElementById('view-cmp').classList.toggle('active', v === 'cmp');
     renderTable();
   }
+  function switchTab() { setView('main'); }
 
-  // הסכמה בין ECMWF / ICON / GFS לכמות גשם יומית
-  function agreementFor(dateStr) {
-    const vals = [];
-    for (const k of ['ecmwf', 'icon', 'gfs']) {
-      const d = store[k] && store[k].daily;
-      if (!d) continue;
-      const i = d.time.indexOf(dateStr);
-      if (i < 0 || d.precipitation_sum[i] == null) continue;
-      vals.push(d.precipitation_sum[i]);
-    }
-    if (vals.length < 2) return null;
-    const wet = vals.map(v => v >= 1);
-    if (wet.some(w => w) && !wet.every(w => w)) return { c: 'var(--red)', t: 'המודלים חלוקים אם ירד גשם' };
-    if (!wet[0]) return { c: 'var(--green)', t: 'כל המודלים: יבש' };
-    const mx = Math.max(...vals), mn = Math.min(...vals);
-    if (mx - mn <= 5 || mx / mn <= 2) return { c: 'var(--green)', t: `כל המודלים: גשם (${Math.round(mn)}–${Math.round(mx)} מ"מ)` };
-    return { c: 'var(--yellow)', t: `כולם צופים גשם, פער בכמות: ${Math.round(mn)}–${Math.round(mx)} מ"מ` };
+  function dailyRain(k, dateStr) {
+    const d = store[k] && store[k].daily;
+    if (!d) return null;
+    const i = d.time.indexOf(dateStr);
+    return i < 0 ? null : d.precipitation_sum[i];
   }
 
+  // הסכמה בין 5 המודלים לכמות גשם יומית
+  function agreementFor(dateStr) {
+    const vals = CMP.map(k => dailyRain(k, dateStr)).filter(v => v != null);
+    if (vals.length < 2) return null;
+    const wetN = vals.filter(v => v >= 1).length, dryN = vals.length - wetN;
+    const mn = Math.min(...vals), mx = Math.max(...vals);
+    const rng = `${Math.round(mn)}–${Math.round(mx)} מ"מ`;
+    if (wetN && dryN) {
+      if (Math.min(wetN, dryN) === 1 && vals.length >= 4)
+        return { c: 'var(--yellow)', t: `${Math.max(wetN, dryN)} מתוך ${vals.length} מודלים: ${wetN > dryN ? 'גשם' : 'יבש'} (${rng})` };
+      return { c: 'var(--red)', t: `המודלים חלוקים אם ירד: ${wetN} גשם, ${dryN} יבש (${rng})` };
+    }
+    if (!wetN) return { c: 'var(--green)', t: `כל ${vals.length} המודלים: יבש` };
+    if (mx - mn <= 5 || mx / Math.max(mn, 0.1) <= 2) return { c: 'var(--green)', t: `כל ${vals.length} המודלים: גשם (${rng})` };
+    return { c: 'var(--yellow)', t: `כולם צופים גשם, פער בכמות: ${rng}` };
+  }
+
+  // סה"כ גשם ל-N ימים
+  function periodSum(k, n) {
+    const d = store[k] && store[k].daily;
+    if (!d) return null;
+    let sum = 0, days = 0;
+    for (let i = 0; i < Math.min(n, d.time.length); i++) {
+      const v = d.precipitation_sum[i];
+      if (v == null) break;
+      sum += v; days++;
+    }
+    return { sum, days };
+  }
+  function renderSummary() {
+    const el = document.getElementById('sumLine');
+    const b = periodSum('blend', 7);
+    if (!b) { el.textContent = ''; return; }
+    const full = CMP.map(k => periodSum(k, 7)).filter(x => x && x.days >= 7).map(x => x.sum);
+    const rng = full.length >= 2 ? ` · טווח ${full.length} מודלים: ${Math.round(Math.min(...full))}–${Math.round(Math.max(...full))} מ"מ` : '';
+    el.innerHTML = `גשם ב-7 ימים: <b>${Math.round(b.sum)} מ"מ</b>${rng}`;
+  }
+
+  function mmCell(v) {
+    if (v == null) return `<td class="z">–</td>`;
+    const cls = v >= 20 ? 'r' : v >= 10 ? 'y' : v < 0.3 ? 'z' : '';
+    return `<td class="${cls}">${v < 0.3 ? '0' : v < 1 ? v.toFixed(1) : Math.round(v)}</td>`;
+  }
+
+  function renderCompare() {
+    const container = document.getElementById('content');
+    const base = store.ecmwf || store.blend;
+    if (!base || !base.daily) { container.innerHTML = `<div class="loader">אין נתונים להשוואה כרגע.</div>`; return; }
+    const days = base.daily.time.slice(0, 10);
+    const head = `<tr><th>תאריך</th>${CMP.map(k => `<th>${MODELS[k].short}</th>`).join('')}</tr>`;
+    const tot = `<tr class="tot"><td>סה"כ</td>${CMP.map(k => {
+      const p = periodSum(k, 10);
+      if (!p || !p.days) return '<td class="z">–</td>';
+      return `<td>${Math.round(p.sum)}<small>${p.days} ימ'</small></td>`;
+    }).join('')}</tr>`;
+    let rows = '';
+    days.forEach((dateStr, i) => {
+      const ag = agreementFor(dateStr);
+      const dot = ag ? `<i class="agree" style="background:${ag.c}"></i>` : '';
+      rows += `<tr class="drow" onclick="toggleCmpDay('${dateStr}')"><td><div class="date-cell">${formatDateHe(dateStr, i)}${dot}</div></td>${CMP.map(k => mmCell(dailyRain(k, dateStr))).join('')}</tr>`;
+      if (expandedDay === dateStr) {
+        if (ag) rows += `<tr class="hrow"><td colspan="6" style="color:${ag.c};direction:rtl">${ag.t}</td></tr>`;
+        for (let h = 0; h < 24; h++) {
+          const t = `${dateStr}T${String(h).padStart(2, '0')}:00`;
+          const vals = CMP.map(k => { const hh = store[k] && store[k].hourly; if (!hh) return null; const j = hh.time.indexOf(t); return j < 0 ? null : hh.precipitation[j]; });
+          if (vals.every(v => v == null)) continue;
+          rows += `<tr class="hrow"><td>${String(h).padStart(2, '0')}:00</td>${vals.map(v => v == null ? '<td class="z">·</td>' : `<td class="${v >= 4 ? 'r' : v >= 1.5 ? 'y' : v < 0.1 ? 'z' : ''}">${v < 0.1 ? '0' : v.toFixed(1).replace(/\.0$/, '')}</td>`).join('')}</tr>`;
+        }
+      }
+    });
+    container.innerHTML = `<table class="cmp"><thead>${head}</thead><tbody>${tot}${rows}</tbody></table>`;
+    document.getElementById('noteBar').textContent = 'גשם במ"מ · אירופאי ECMWF · גרמני ICON · אמריקאי GFS · קנדי GEM · צרפתי ARPEGE · "–" = מחוץ לטווח המודל';
+  }
+  function toggleCmpDay(d) { expandedDay = expandedDay === d ? null : d; renderCompare(); }
+
   function renderTable() {
+    renderSummary();
+    if (view === 'cmp') { renderCompare(); return; }
     const container = document.getElementById('content');
     const noteBar = document.getElementById('noteBar');
     const data = store[currentTab];
@@ -712,7 +811,7 @@
     container.innerHTML = `<table><thead><tr>
         <th>תאריך</th><th>טמפ'</th><th>גשם (מ"מ)</th><th>רוח/משב (קמ"ש)</th>
       </tr></thead><tbody>${rows}</tbody></table>`;
-    noteBar.textContent = `${MODELS[currentTab].label} · הפוגות לפי המודל המיטבי · ${loc.name}`;
+    noteBar.textContent = `תחזית: מודל מיטבי Open-Meteo · מכ"ם: RainViewer · ${loc.name}`;
   }
 
   // ---------- data ----------
@@ -772,14 +871,15 @@
 
   function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
   function getStCfg() { return safeParse(lsGet(ST_KEY)) || { main: '', backup: 'ISHAVE3', key: '' }; }
-  function toggleStForm() {
-    const f = document.getElementById('stForm');
+  function toggleSettings() {
+    const p = document.getElementById('setPanel');
     const c = getStCfg();
     document.getElementById('stMain').value = c.main || '';
     document.getElementById('stBackup').value = c.backup || '';
     document.getElementById('stKey').value = c.key || '';
-    f.classList.toggle('show');
+    p.classList.toggle('show');
   }
+  function toggleStForm() { toggleSettings(); }
   function saveStation() {
     const c = {
       main: document.getElementById('stMain').value.trim(),
@@ -787,7 +887,7 @@
       key: document.getElementById('stKey').value.trim()
     };
     lsSet(ST_KEY, JSON.stringify(c));
-    document.getElementById('stForm').classList.remove('show');
+    document.getElementById('setPanel').classList.remove('show');
     loadStation();
   }
 
@@ -806,7 +906,9 @@
   async function loadStation() {
     const c = getStCfg();
     const body = document.getElementById('stBody');
-    if (!c.key || (!c.main && !c.backup)) { stationObs = null; return; }
+    const card = document.getElementById('stCard');
+    if (!c.key || (!c.main && !c.backup)) { stationObs = null; card.style.display = 'none'; return; }
+    card.style.display = 'block';
     body.innerHTML = `<div class="st-msg">מתחבר לתחנה...</div>`;
     let obs = null, mainErr = null;
     if (c.main) { try { obs = await fetchObs(c.main, c.key); } catch (e) { mainErr = e.message; } }
@@ -926,7 +1028,6 @@
   }
   function renderLocUi() {
     document.getElementById('locName').textContent = (gpsMode ? '◎ ' : '📍 ') + loc.name;
-    document.getElementById('placeTitle').textContent = loc.name;
     document.getElementById('ntfyNote').style.display = isHome() ? 'none' : 'block';
   }
   function renderSaved() {
@@ -1023,14 +1124,14 @@
 
   async function useGps() {
     const btn = document.querySelector('.loc-gps');
-    btn.textContent = '◎ מאתר...';
+    btn.textContent = '…';
     try {
       const c = await getPosition();
       const name = (await reverseName(c.latitude, c.longitude)) || 'המיקום שלי';
       setLocation({ name, lat: c.latitude, lon: c.longitude }, true);
     } catch (e) {
       alertBannerText('לא הצלחתי לאתר מיקום. צריך לאשר גישה למיקום בדפדפן.');
-    } finally { btn.textContent = '◎ המיקום שלי'; }
+    } finally { btn.textContent = '◎'; }
   }
 
   // במצב GPS – עדכון מיקום לפני כל רענון, אם זזת יותר מ-3 ק"מ
