@@ -224,7 +224,7 @@
 <body>
 
   <header>
-    <button class="loc-btn" onclick="toggleLocPanel()"><span id="locName">📍 בוסתן הגליל</span><small>▾</small></button>
+    <button class="loc-btn" onclick="toggleLocPanel()"><span id="locName">📍 בוסתן הגליל</span><small>החלף מיקום ▾</small></button>
     <div class="hdr-actions">
       <button class="icon-btn loc-gps" onclick="useGps()" title="המיקום שלי">◎</button>
       <button class="icon-btn" onclick="loadAllData()" title="רענן">↻</button>
@@ -305,7 +305,7 @@
     <span>לחיצה על יום פותחת פירוט שעתי.</span>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.6 · 01/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.7 · 01/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: RainViewer</div>
 
 <script>
@@ -1038,7 +1038,7 @@
     renderSaved();
   }
   function renderLocUi() {
-    document.getElementById('locName').textContent = (gpsMode ? '◎ ' : '📍 ') + loc.name;
+    document.getElementById('locName').textContent = '📍 ' + loc.name + (gpsMode ? ' (GPS)' : '');
     document.getElementById('ntfyNote').style.display = isHome() ? 'none' : 'block';
   }
   function renderSaved() {
