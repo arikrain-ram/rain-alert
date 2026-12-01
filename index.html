@@ -305,10 +305,22 @@
     <span>לחיצה על יום פותחת פירוט שעתי.</span>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.7 · 01/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.8 · 01/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: RainViewer</div>
 
 <script>
+  const APP_VERSION = '4.8';
+  // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
+  async function checkVersion() {
+    try {
+      const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+      const j = await r.json();
+      if (j.version && j.version !== APP_VERSION) {
+        const k = 'bustan_reload_' + j.version;
+        if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.replace(location.pathname + '?v=' + j.version); }
+      }
+    } catch (e) {}
+  }
   const HOME = { name: 'בוסתן הגליל', lat: 32.943, lon: 35.088 };
   const LOC_KEY = 'bustan_weather_loc';
   const PLACES_KEY = 'bustan_weather_places';
@@ -1190,6 +1202,7 @@
   }
 
   (function init() {
+    checkVersion();
     initLocation();
     loadSettings();
     const parsed = safeParse(lsGet(CACHE_KEY));
@@ -1199,6 +1212,7 @@
     setInterval(loadAllData, 30 * 60 * 1000);                                  // רענון נתונים כל 30 דק'
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
+        checkVersion();
         if (Date.now() - lastFetchTs > 15 * 60 * 1000) loadAllData(); else { renderBreaks(); checkAlerts(); }
       }
     });
