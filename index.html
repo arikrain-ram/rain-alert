@@ -310,11 +310,11 @@
     <span>לחיצה על יום פותחת פירוט שעתי.</span>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.11 · 02/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.12 · 02/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: RainViewer</div>
 
 <script>
-  const APP_VERSION = '4.11';
+  const APP_VERSION = '4.12';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -576,7 +576,10 @@
     if (radar) head += `<div class="radar-line ${radar.here || radar.nearestKm <= 30 ? 'near' : ''}">${radarLine()}</div>`;
 
     let list = '';
-    for (const b of a.breaks.slice(0, 5)) {
+    // אם בפועל יורד/מתקרב גשם – הפוגה "עכשיו" מהתחזית לא מתממשת, לא מציגים אותה
+    const shown = a.breaks.filter(b => !(b.inProgress && (wetNow || rainNear)));
+    if (shown.length) list += `<div class="bc-note" style="margin:4px 0">הפוגות לפי התחזית:</div>`;
+    for (const b of shown.slice(0, 4)) {
       const range = b.open
         ? `${dayLabel(b.start, now)}מ-<bdi>${hhmm(b.start)}</bdi> · הגשם נגמר`
         : `<bdi>${dayLabel(b.start, now)}${hhmm(b.start)}–${hhmm(b.end)}</bdi>`;
