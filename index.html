@@ -199,10 +199,11 @@
     .set-panel .st-form { display: flex; }
     .now-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
     .now-card .bc-now { margin-bottom: 4px; font-size: 1.08rem; font-weight: 800; line-height: 1.35; }
-    .now-card .bc-now.wet, .now-card .bc-now.dry { color: var(--red); }
-    .now-card .bc-now small { color: #fca5a5 !important; }
-    .radar-line { font-size: 0.88rem; font-weight: 700; margin: 0 0 6px; color: #cbd5e1; }
-    .radar-line.near { color: var(--red); }
+    .now-card .bc-now.wet, .now-card .bc-now.dry { color: #7dd3fc; }
+    .now-card .bc-now small { color: #bae6fd !important; }
+    .radar-line { font-size: 0.92rem; font-weight: 800; margin: 0 0 6px; color: #7dd3fc; animation: softblink 2.4s ease-in-out infinite; }
+    @keyframes softblink { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+    @media (prefers-reduced-motion: reduce) { .radar-line { animation: none; } }
     .now-card .bc-now small { font-weight: 500; color: var(--muted); font-size: 0.75rem; }
     .sum-line { font-size: 0.82rem; color: var(--muted); padding: 2px 4px 8px; }
     .sum-line b { color: var(--text); }
@@ -309,11 +310,11 @@
     <span>לחיצה על יום פותחת פירוט שעתי.</span>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.9 · 02/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.10 · 02/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: RainViewer</div>
 
 <script>
-  const APP_VERSION = '4.9';
+  const APP_VERSION = '4.10';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
