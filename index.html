@@ -317,11 +317,11 @@
     <span>לחיצה על יום פותחת פירוט שעתי.</span>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.15 · 02/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.16 · 02/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: RainViewer</div>
 
 <script>
-  const APP_VERSION = '4.15';
+  const APP_VERSION = '4.16';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -1080,22 +1080,22 @@
     const lag = (Date.now() - radar.time) / 60000;
     const pts = c.steps.filter(s => s.wet !== null).map(s => ({ m: s.k - lag, wet: s.wet })).filter(s => s.m >= -5 && s.m <= 120);
     if (pts.length < 4) return null;
-    const nowWet = pts.find(p => p.m >= 0)?.wet ?? pts[0].wet;
+    const nowWet = !!radar.here;   // מצב עכשיו = מה שהמכ"ם רואה בפועל; הצפי רק לעתיד
     const fmt = m => m < 5 ? 'עכשיו' : `בעוד ~${Math.round(m / 5) * 5} דק'`;
     let text;
     if (nowWet) {
       const stop = pts.find(p => p.m > 0 && !p.wet);
-      if (!stop) text = 'צפי מכ"ם: הגשם נמשך לפחות שעתיים';
+      if (!stop) text = 'צפי מכ"ם: יורד עכשיו, הגשם נמשך לפחות שעתיים';
       else {
         const back = pts.find(p => p.m > stop.m && p.wet);
-        text = `צפי מכ"ם: הפסקה ${fmt(stop.m)}` + (back ? ` למשך ~${Math.max(5, Math.round((back.m - stop.m) / 5) * 5)} דק'` : ' · אחריה יבש עד שעתיים');
+        text = `צפי מכ"ם: יורד עכשיו · הפסקה ${fmt(stop.m)}` + (back ? ` למשך ~${Math.max(5, Math.round((back.m - stop.m) / 5) * 5)} דק'` : ' · אחריה יבש עד שעתיים');
       }
     } else {
       const start = pts.find(p => p.m > 0 && p.wet);
-      if (!start) text = 'צפי מכ"ם: לא צפוי גשם בשעתיים הקרובות';
+      if (!start) text = 'צפי מכ"ם: יבש עכשיו, לא צפוי גשם בשעתיים הקרובות';
       else {
         const stop = pts.find(p => p.m > start.m && !p.wet);
-        text = `צפי מכ"ם: גשם ${fmt(start.m)}` + (stop ? ` למשך ~${Math.max(5, Math.round((stop.m - start.m) / 5) * 5)} דק'` : '');
+        text = `צפי מכ"ם: יבש עכשיו · גשם ${start.m < 5 ? 'בדקות הקרובות' : fmt(start.m)}` + (stop ? ` למשך ~${Math.max(5, Math.round((stop.m - start.m) / 5) * 5)} דק'` : '');
       }
     }
     const cells = [];
