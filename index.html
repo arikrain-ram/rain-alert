@@ -201,8 +201,8 @@
     .now-card .bc-now { margin-bottom: 4px; font-size: 1.08rem; font-weight: 800; line-height: 1.35; }
     .now-card .bc-now.wet, .now-card .bc-now.dry { color: #7dd3fc; }
     .now-card .bc-now small { color: #bae6fd !important; }
-    .radar-line { font-size: 0.92rem; font-weight: 800; margin: 0 0 6px; color: #7dd3fc; animation: softblink 2.4s ease-in-out infinite; }
-    @keyframes softblink { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+    .radar-line { font-size: 0.92rem; font-weight: 800; margin: 0 0 6px; color: #facc15; animation: softblink 1.6s ease-in-out infinite; }
+    @keyframes softblink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
     @media (prefers-reduced-motion: reduce) { .radar-line { animation: none; } }
     .now-card .bc-now small { font-weight: 500; color: var(--muted); font-size: 0.75rem; }
     .sum-line { font-size: 0.82rem; color: var(--muted); padding: 2px 4px 8px; }
@@ -310,11 +310,11 @@
     <span>לחיצה על יום פותחת פירוט שעתי.</span>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.10 · 02/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.11 · 02/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: RainViewer</div>
 
 <script>
-  const APP_VERSION = '4.10';
+  const APP_VERSION = '4.11';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -554,16 +554,22 @@
 
     let head;
     const active = a.breaks.find(b => b.inProgress);
+    const radarFresh = radar && now - radar.time < 30 * 60000;
+    const rainNear = radarFresh && !radar.here && isFinite(radar.nearestKm) && radar.nearestKm <= 8 && radar.trend !== 'מתרחק';
     if (wetNow) {
       head = `<div class="bc-now wet">יורד גשם עכשיו <small>(${escapeHtml(src)})</small>${a.breaks.length ? '' : ' · אין הפוגה צפויה'}</div>`;
+    } else if (rainNear) {
+      // המכ"ם גובר על התחזית: גשם קרוב = לא להבטיח "יבש"
+      const eta = radar.etaMin != null ? ` · משוער בעוד ~${Math.max(5, Math.round(radar.etaMin / 5) * 5)} דק'` : '';
+      head = `<div class="bc-now wet">גשם מתקרב: ${Math.round(radar.nearestKm)} ק"מ ${radar.dir}${eta} <small>(מכ"ם)</small></div>`;
     } else if (obsWet === false && a.wetNow) {
       head = `<div class="bc-now dry">לא יורד עכשיו <small>(${escapeHtml(src)})</small> · התחזית צפתה גשם בשעה הזו</div>`;
     } else if (!a.anyRain) {
-      head = `<div class="bc-now none">לא יורד עכשיו · אין גשם צפוי ב-24 השעות הקרובות</div>`;
+      head = `<div class="bc-now none">לא יורד עכשיו · אין גשם צפוי ב-24 השעות הקרובות <small>(תחזית)</small></div>`;
     } else if (active && !active.open) {
-      head = `<div class="bc-now dry">הפוגה עכשיו · יבש עד <bdi>${hhmm(active.end)}</bdi> (עוד ${fmtDur((active.end - now) / 60000)})</div>`;
+      head = `<div class="bc-now dry">יבש עד <bdi>${hhmm(active.end)}</bdi> (עוד ${fmtDur((active.end - now) / 60000)}) <small>(תחזית)</small></div>`;
     } else if (a.nextRain) {
-      head = `<div class="bc-now dry">לא יורד עכשיו · גשם צפוי ב-<bdi>${dayLabel(a.nextRain, now)}${hhmm(a.nextRain)}</bdi> (בעוד ${fmtDur((a.nextRain - now) / 60000)})</div>`;
+      head = `<div class="bc-now dry">לא יורד עכשיו · גשם צפוי ב-<bdi>${dayLabel(a.nextRain, now)}${hhmm(a.nextRain)}</bdi> (בעוד ${fmtDur((a.nextRain - now) / 60000)}) <small>(תחזית)</small></div>`;
     } else {
       head = `<div class="bc-now dry">לא יורד עכשיו</div>`;
     }
@@ -996,7 +1002,7 @@
             const i = (y * 256 + x) * 4;
             if (!isRainPx(d, i)) continue;
             const dx = x - t.px, dy = y - t.py, dist = Math.hypot(dx, dy) * kmPx;
-            if (Math.abs(dx) <= 1 && Math.abs(dy) <= 1) here = true;
+            if (Math.hypot(dx, dy) * kmPx <= 3) here = true;
             if (dist < best) { best = dist; bdx = dx; bdy = dy; }
           }
           resolve({ here, nearestKm: best, bdx, bdy });
@@ -1024,7 +1030,12 @@
         const diff = now.nearestKm - before.nearestKm;
         trend = diff < -2 ? 'מתקרב' : diff > 2 ? 'מתרחק' : 'יציב';
       }
-      radar = { time: last.time * 1000, here: now.here, nearestKm: now.nearestKm, dir: dirHe(now.bdx, now.bdy), trend };
+      let etaMin = null;
+      if (before && isFinite(now.nearestKm) && isFinite(before.nearestKm)) {
+        const mins = (last.time - prev.time) / 60, speed = (before.nearestKm - now.nearestKm) / Math.max(mins, 1);
+        if (speed > 0.05) etaMin = now.nearestKm / speed;
+      }
+      radar = { time: last.time * 1000, here: now.here, nearestKm: now.nearestKm, dir: dirHe(now.bdx, now.bdy), trend, etaMin };
       radarTs = Date.now();
       renderBreaks();
     } catch (e) {}
