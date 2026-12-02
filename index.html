@@ -319,11 +319,11 @@
     <span>לחיצה על יום פותחת פירוט שעתי.</span>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.19 · 02/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.20 · 02/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: RainViewer</div>
 
 <script>
-  const APP_VERSION = '4.19';
+  const APP_VERSION = '4.20';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -1039,7 +1039,7 @@
             if (!isRainPx(d, i)) continue;
             mask[y * 256 + x] = 1;
             const dx = x - t.px, dy = y - t.py, dist = Math.hypot(dx, dy) * kmPx;
-            if (Math.hypot(dx, dy) * kmPx <= 3) here = true;
+            if (Math.hypot(dx, dy) * kmPx <= 1.5) here = true;
             if (dist < best) { best = dist; bdx = dx; bdy = dy; }
           }
           resolve({ here, nearestKm: best, bdx, bdy, mask, kmPx });
@@ -1095,7 +1095,7 @@
     }
     const vx = bx / dtMin, vy = by / dtMin;    // פיקסלים לדקה
     const speedKmh = Math.hypot(vx, vy) * kmPx * 60;
-    const rr = Math.max(1, Math.round(2.5 / kmPx));
+    const rr = Math.max(1, Math.round(1.5 / kmPx));
     const wetAt = (k) => {                      // גשם במיקום בעוד k דקות מזמן התמונה
       const sx = Math.round(t.px - vx * k), sy = Math.round(t.py - vy * k);
       if (sx < rr || sy < rr || sx > 255 - rr || sy > 255 - rr) return null;
@@ -1124,7 +1124,7 @@
       if (!stop) text = 'צפי מכ"ם: יורד עכשיו, הגשם נמשך לפחות שעתיים';
       else {
         const back = pts.find(p => p.m > stop.m && p.wet);
-        text = `צפי מכ"ם: יורד עכשיו · הפסקה ${fmt(stop.m)}` + (back ? ` למשך ~${Math.max(5, Math.round((back.m - stop.m) / 5) * 5)} דק'` : ' · אחריה יבש עד שעתיים');
+        text = (stop.m < 5 ? `צפי מכ"ם: הגשם נפסק כנראה` : `צפי מכ"ם: יורד עכשיו · הפסקה ${fmt(stop.m)}`) + (back ? ` למשך ~${Math.max(5, Math.round((back.m - stop.m) / 5) * 5)} דק'` : ' · אחריה יבש עד שעתיים');
       }
     } else {
       const start = pts.find(p => p.m > 0 && p.wet);
