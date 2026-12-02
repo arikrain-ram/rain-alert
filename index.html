@@ -317,11 +317,11 @@
     <span>לחיצה על יום פותחת פירוט שעתי.</span>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.14 · 02/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.15 · 02/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: RainViewer</div>
 
 <script>
-  const APP_VERSION = '4.14';
+  const APP_VERSION = '4.15';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -563,24 +563,7 @@
     const radarFresh = radar && now - radar.time < 30 * 60000;
     const rainNear = radarFresh && !radar.here && isFinite(radar.nearestKm) && radar.nearestKm <= 8 && radar.trend !== 'מתרחק';
 
-    // שורה עליונה: כמה גשם לפי התחזית (6 ו-24 שעות קדימה) וכמה ירד מתחילת היום
-    const h = store.blend && store.blend.hourly;
-    let s6 = 0, s24 = 0, today = 0, any = false;
-    const todayStr = new Date(now).toDateString();
-    if (h) {
-      for (let j = 0; j < h.time.length; j++) {
-        const end = parseLocal(h.time[j]).getTime(), mm = h.precipitation[j];
-        if (mm == null) continue;
-        if (end <= now && new Date(end - HOUR).toDateString() === todayStr) today += mm;
-        if (end > now && end <= now + 6 * HOUR) s6 += mm;
-        if (end > now && end <= now + 24 * HOUR) { s24 += mm; any = true; }
-      }
-    }
-    const f = v => v < 0.3 ? '0' : v < 1 ? v.toFixed(1) : Math.round(v);
-    let head = any
-      ? `<div class="bc-now wet">צפוי: ${f(s6)} מ"מ ב-6 שעות · ${f(s24)} מ"מ ב-24 שעות <small>(תחזית)</small></div>
-         <div class="bc-note" style="margin:0 0 6px">מתחילת היום ירדו כ-${f(today)} מ"מ (הערכת מודל)</div>`
-      : '';
+    let head = '';
     if (!radarFresh) {
       // בלי מכ"ם – מצב "עכשיו" לפי מה שיש
       const nowTxt = wetNow ? `יורד גשם עכשיו <small>(${escapeHtml(src)})</small>` : `לא יורד עכשיו <small>(${escapeHtml(src)})</small>`;
