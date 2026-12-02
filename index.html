@@ -202,6 +202,13 @@
     .now-card .bc-now.wet, .now-card .bc-now.dry { color: #7dd3fc; }
     .now-card .bc-now small { color: #bae6fd !important; }
     .radar-line { font-size: 0.92rem; font-weight: 800; margin: 0 0 6px; color: #facc15; animation: softblink 1.6s ease-in-out infinite; }
+    .cast-line { font-size: 0.92rem; font-weight: 800; color: #7dd3fc; margin: 2px 0 4px; }
+    .cast-bar { display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; direction: ltr; margin: 2px 0; }
+    .cast-bar i { height: 12px; border-radius: 2px; }
+    .cast-bar i.w { background: #38bdf8; }
+    .cast-bar i.d { background: #334155; }
+    .cast-bar i.n { background: transparent; border: 1px dashed #334155; }
+    .cast-axis { display: flex; justify-content: space-between; direction: ltr; font-size: 0.62rem; color: var(--muted); margin-bottom: 6px; }
     @keyframes softblink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
     @media (prefers-reduced-motion: reduce) { .radar-line { animation: none; } }
     .now-card .bc-now small { font-weight: 500; color: var(--muted); font-size: 0.75rem; }
@@ -310,11 +317,11 @@
     <span>לחיצה על יום פותחת פירוט שעתי.</span>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.12 · 02/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.13 · 02/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: RainViewer</div>
 
 <script>
-  const APP_VERSION = '4.12';
+  const APP_VERSION = '4.13';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -573,7 +580,7 @@
     } else {
       head = `<div class="bc-now dry">לא יורד עכשיו</div>`;
     }
-    if (radar) head += `<div class="radar-line ${radar.here || radar.nearestKm <= 30 ? 'near' : ''}">${radarLine()}</div>`;
+    if (radar) head += `<div class="radar-line ${radar.here || radar.nearestKm <= 30 ? 'near' : ''}">${radarLine()}</div>${castHtml()}`;
 
     let list = '';
     // אם בפועל יורד/מתקרב גשם – הפוגה "עכשיו" מהתחזית לא מתממשת, לא מציגים אותה
@@ -1001,14 +1008,16 @@
           const d = g.getImageData(0, 0, 256, 256).data;
           const kmPx = 40075 * Math.cos(loc.lat * Math.PI / 180) / (256 * 128);
           let here = false, best = Infinity, bdx = 0, bdy = 0;
+          const mask = new Uint8Array(256 * 256);
           for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
             const i = (y * 256 + x) * 4;
             if (!isRainPx(d, i)) continue;
+            mask[y * 256 + x] = 1;
             const dx = x - t.px, dy = y - t.py, dist = Math.hypot(dx, dy) * kmPx;
             if (Math.hypot(dx, dy) * kmPx <= 3) here = true;
             if (dist < best) { best = dist; bdx = dx; bdy = dy; }
           }
-          resolve({ here, nearestKm: best, bdx, bdy });
+          resolve({ here, nearestKm: best, bdx, bdy, mask, kmPx });
         } catch (e) { resolve(null); }
       };
       img.onerror = () => resolve(null);
@@ -1038,11 +1047,86 @@
         const mins = (last.time - prev.time) / 60, speed = (before.nearestKm - now.nearestKm) / Math.max(mins, 1);
         if (speed > 0.05) etaMin = now.nearestKm / speed;
       }
-      radar = { time: last.time * 1000, here: now.here, nearestKm: now.nearestKm, dir: dirHe(now.bdx, now.bdy), trend, etaMin };
+      const cast = before ? nowcast(before.mask, now.mask, t, (last.time - prev.time) / 60, now.kmPx) : null;
+      radar = { time: last.time * 1000, here: now.here, nearestKm: now.nearestKm, dir: dirHe(now.bdx, now.bdy), trend, etaMin, cast };
       radarTs = Date.now();
       renderBreaks();
     } catch (e) {}
   }
+  // תחזית קצרה מהמכ"ם: מזהה את תנועת הגשם בין שתי תמונות ומזיז אותה קדימה בזמן
+  function nowcast(prevM, curM, t, dtMin, kmPx) {
+    const R = 70, S = 14;                       // אזור חיפוש סביב המיקום, הזזה מקסימלית בפיקסלים
+    const x0 = Math.max(S, t.px - R), x1 = Math.min(255 - S, t.px + R);
+    const y0 = Math.max(S, t.py - R), y1 = Math.min(255 - S, t.py + R);
+    let rainCur = 0;
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) rainCur += curM[y * 256 + x];
+    if (rainCur < 20) return { none: true };     // כמעט אין גשם באזור
+    let best = -1, bx = 0, by = 0;
+    for (let dy = -S; dy <= S; dy++) for (let dx = -S; dx <= S; dx++) {
+      let hit = 0;
+      for (let y = y0; y <= y1; y += 2) for (let x = x0; x <= x1; x += 2)
+        if (curM[y * 256 + x] && prevM[(y - dy) * 256 + (x - dx)]) hit++;
+      if (hit > best || (hit === best && Math.hypot(dx, dy) < Math.hypot(bx, by))) { best = hit; bx = dx; by = dy; }
+    }
+    const vx = bx / dtMin, vy = by / dtMin;    // פיקסלים לדקה
+    const speedKmh = Math.hypot(vx, vy) * kmPx * 60;
+    const rr = Math.max(1, Math.round(2.5 / kmPx));
+    const wetAt = (k) => {                      // גשם במיקום בעוד k דקות מזמן התמונה
+      const sx = Math.round(t.px - vx * k), sy = Math.round(t.py - vy * k);
+      if (sx < rr || sy < rr || sx > 255 - rr || sy > 255 - rr) return null;
+      for (let y = sy - rr; y <= sy + rr; y++) for (let x = sx - rr; x <= sx + rr; x++)
+        if (curM[y * 256 + x]) return true;
+      return false;
+    };
+    const steps = [];
+    for (let k = 0; k <= 150; k += 5) steps.push({ k, wet: wetAt(k) });
+    return { steps, speedKmh };
+  }
+
+  // מה המכ"ם צופה לשעתיים הקרובות, מנקודת זמן "עכשיו"
+  function castSummary() {
+    if (!radar || !radar.cast) return null;
+    const c = radar.cast;
+    if (c.none) return { text: 'מכ"ם: אין גשם משמעותי באזור לשעתיים הקרובות', cells: null };
+    const lag = (Date.now() - radar.time) / 60000;
+    const pts = c.steps.filter(s => s.wet !== null).map(s => ({ m: s.k - lag, wet: s.wet })).filter(s => s.m >= -5 && s.m <= 120);
+    if (pts.length < 4) return null;
+    const nowWet = pts.find(p => p.m >= 0)?.wet ?? pts[0].wet;
+    const fmt = m => m < 5 ? 'עכשיו' : `בעוד ~${Math.round(m / 5) * 5} דק'`;
+    let text;
+    if (nowWet) {
+      const stop = pts.find(p => p.m > 0 && !p.wet);
+      if (!stop) text = 'צפי מכ"ם: הגשם נמשך לפחות שעתיים';
+      else {
+        const back = pts.find(p => p.m > stop.m && p.wet);
+        text = `צפי מכ"ם: הפסקה ${fmt(stop.m)}` + (back ? ` למשך ~${Math.max(5, Math.round((back.m - stop.m) / 5) * 5)} דק'` : ' · אחריה יבש עד שעתיים');
+      }
+    } else {
+      const start = pts.find(p => p.m > 0 && p.wet);
+      if (!start) text = 'צפי מכ"ם: לא צפוי גשם בשעתיים הקרובות';
+      else {
+        const stop = pts.find(p => p.m > start.m && !p.wet);
+        text = `צפי מכ"ם: גשם ${fmt(start.m)}` + (stop ? ` למשך ~${Math.max(5, Math.round((stop.m - start.m) / 5) * 5)} דק'` : '');
+      }
+    }
+    const cells = [];
+    for (let m = 0; m < 120; m += 5) {
+      const p = pts.reduce((a, b) => Math.abs(b.m - m) < Math.abs(a.m - m) ? b : a);
+      cells.push(Math.abs(p.m - m) <= 5 ? p.wet : null);
+    }
+    return { text, cells, speed: Math.round(c.speedKmh) };
+  }
+  function castHtml() {
+    const cs = castSummary();
+    if (!cs) return '';
+    let bar = '';
+    if (cs.cells) {
+      bar = `<div class="cast-bar">${cs.cells.map(w => `<i class="${w === true ? 'w' : w === false ? 'd' : 'n'}"></i>`).join('')}</div>
+        <div class="cast-axis"><span>עכשיו</span><span>+30</span><span>+60</span><span>+90</span><span>+120 דק'</span></div>`;
+    }
+    return `<div class="cast-line">${cs.text}</div>${bar}`;
+  }
+
   function radarLine() {
     const t = hhmm(radar.time);
     if (radar.here) return `מכ"ם <bdi>${t}</bdi>: גשם מעל המיקום`;
