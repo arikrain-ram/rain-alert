@@ -7,11 +7,11 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>תחזית גשם · בוסתן הגליל</title>
-  <meta name="description" content="תחזית גשם ורוח מ-5 מודלים, מכ&quot;ם גשם בזמן אמת, והפוגות גשם ל-24 שעות. בוחרים יישוב או מיקום נוכחי. חינמי, מהנייד." />
+  <meta name="description" content="תחזית גשם ורוח מ-3 מודלים (אירופאי, גרמני, אמריקאי), מכ&quot;ם גשם בזמן אמת, והפוגות גשם ל-24 שעות. בוחרים יישוב או מיקום נוכחי. חינמי, מהנייד." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="תחזית גשם" />
-  <meta property="og:title" content="תחזית גשם · 5 מודלים, מכ&quot;ם והפוגות גשם" />
-  <meta property="og:description" content="יורד עכשיו? מתי ההפוגה הבאה? השוואה בין 5 מודלים, מכ&quot;ם בזמן אמת, לכל יישוב בארץ. להתקנה: ⋮ ← התקן אפליקציה." />
+  <meta property="og:title" content="תחזית גשם · 3 מודלים, מכ&quot;ם והפוגות גשם" />
+  <meta property="og:description" content="יורד עכשיו? מתי ההפוגה הבאה? השוואה בין 3 מודלים, מכ&quot;ם בזמן אמת, לכל יישוב בארץ. להתקנה: ⋮ ← התקן אפליקציה." />
   <meta property="og:url" content="https://arikrain-ram.github.io/rain-alert/" />
   <meta property="og:image" content="https://arikrain-ram.github.io/rain-alert/icon-512.png" />
   <meta property="og:image:width" content="512" />
@@ -216,10 +216,10 @@
     .sum-line b { color: var(--text); }
     .tabs2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--card); padding: 4px; border-radius: 10px; margin-bottom: 8px; border: 1px solid var(--border); }
     .cmp { table-layout: fixed; width: 100%; }
-    .cmp td, .cmp th { text-align: center; font-size: 0.8rem; padding: 7px 0; direction: ltr; width: 16% !important; overflow: hidden; white-space: nowrap; }
+    .cmp td, .cmp th { text-align: center; font-size: 0.8rem; padding: 7px 0; direction: ltr; width: 24% !important; overflow: hidden; white-space: nowrap; }
     .cmp .cdate { font-weight: 700; font-size: 0.78rem; display: flex; align-items: center; gap: 3px; justify-content: flex-start; }
     .cmp th { font-size: 0.7rem; }
-    .cmp th:first-child, .cmp td:first-child { width: 20% !important; text-align: right; padding-right: 6px; direction: rtl; }
+    .cmp th:first-child, .cmp td:first-child { width: 28% !important; text-align: right; padding-right: 6px; direction: rtl; }
     .cmp tr.tot td { background: var(--card-sub); font-weight: 800; border-bottom: 1px solid var(--border); }
     .cmp .z { color: #475569; }
     .cmp .y { color: var(--yellow); font-weight: 700; }
@@ -304,7 +304,7 @@
 
   <div class="tabs2">
     <button class="tab active" id="view-main" onclick="setView('main')">תחזית</button>
-    <button class="tab" id="view-cmp" onclick="setView('cmp')">השוואת 5 מודלים</button>
+    <button class="tab" id="view-cmp" onclick="setView('cmp')">השוואת 3 מודלים</button>
   </div>
 
   <div class="table-wrap" id="content">
@@ -315,15 +315,15 @@
     <summary>מקרא</summary>
     <span><i class="dot" style="background:var(--yellow)"></i>בינוני · יומי 10-20 מ"מ · שעתי 1.5-4 מ"מ · משב 28-39 קמ"ש</span>
     <span><i class="dot" style="background:var(--red)"></i>חזק · יומי 20+ מ"מ · שעתי 4+ מ"מ · משב 40+ קמ"ש</span>
-    <span>נקודה ליד התאריך = הסכמת 5 המודלים: <i class="dot" style="background:var(--green)"></i>מסכימים · <i class="dot" style="background:var(--yellow)"></i>פער בכמות / מודל אחד חולק · <i class="dot" style="background:var(--red)"></i>חלוקים אם ירד</span>
+    <span>נקודה ליד התאריך = הסכמת 3 המודלים: <i class="dot" style="background:var(--green)"></i>מסכימים · <i class="dot" style="background:var(--yellow)"></i>פער בכמות / מודל אחד חולק · <i class="dot" style="background:var(--red)"></i>חלוקים אם ירד</span>
     <span>לחיצה על יום פותחת פירוט שעתי.</span>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.18 · 02/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.19 · 02/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: RainViewer</div>
 
 <script>
-  const APP_VERSION = '4.18';
+  const APP_VERSION = '4.19';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -703,11 +703,9 @@
     blend:  { label: 'מודל מיטבי', short: 'מיטבי', param: '' },
     ecmwf:  { label: 'אירופאי · ECMWF 9 ק"מ', short: 'אירו', param: '&models=ecmwf_ifs', fallback: '&models=ecmwf_ifs025' },
     icon:   { label: 'גרמני · ICON', short: 'גרמ', param: '&models=icon_seamless' },
-    gfs:    { label: 'אמריקאי · GFS', short: 'אמר', param: '&models=gfs_seamless' },
-    gem:    { label: 'קנדי · GEM', short: 'קנד', param: '&models=gem_seamless' },
-    arpege: { label: 'צרפתי · ARPEGE', short: 'צרפ', param: '&models=meteofrance_seamless' }
+    gfs:    { label: 'אמריקאי · GFS', short: 'אמר', param: '&models=gfs_seamless' }
   };
-  const CMP = ['ecmwf', 'icon', 'gfs', 'gem', 'arpege'];
+  const CMP = ['ecmwf', 'icon', 'gfs'];
   let view = 'main';
 
   function setView(v) {
@@ -725,7 +723,7 @@
     return i < 0 ? null : d.precipitation_sum[i];
   }
 
-  // הסכמה בין 5 המודלים לכמות גשם יומית
+  // הסכמה בין 3 המודלים לכמות גשם יומית
   function agreementFor(dateStr) {
     const vals = CMP.map(k => dailyRain(k, dateStr)).filter(v => v != null);
     if (vals.length < 2) return null;
@@ -733,7 +731,7 @@
     const mn = Math.min(...vals), mx = Math.max(...vals);
     const rng = `${Math.round(mn)}–${Math.round(mx)} מ"מ`;
     if (wetN && dryN) {
-      if (Math.min(wetN, dryN) === 1 && vals.length >= 4)
+      if (Math.min(wetN, dryN) === 1 && vals.length >= 3)
         return { c: 'var(--yellow)', t: `${Math.max(wetN, dryN)} מתוך ${vals.length} מודלים: ${wetN > dryN ? 'גשם' : 'יבש'} (${rng})` };
       return { c: 'var(--red)', t: `המודלים חלוקים אם ירד: ${wetN} גשם, ${dryN} יבש (${rng})` };
     }
@@ -788,7 +786,7 @@
       const dl = i === 0 ? 'היום' : DAYS_HE[new Date(yy, mo - 1, dd).getDay()] + ' ' + dd;
       rows += `<tr class="drow" onclick="toggleCmpDay('${dateStr}')"><td><div class="cdate">${dot}${dl}</div></td>${CMP.map(k => mmCell(dailyRain(k, dateStr))).join('')}</tr>`;
       if (expandedDay === dateStr) {
-        if (ag) rows += `<tr class="hrow"><td colspan="6" style="color:${ag.c};direction:rtl">${ag.t}</td></tr>`;
+        if (ag) rows += `<tr class="hrow"><td colspan="4" style="color:${ag.c};direction:rtl">${ag.t}</td></tr>`;
         for (let h = 0; h < 24; h++) {
           const t = `${dateStr}T${String(h).padStart(2, '0')}:00`;
           const vals = CMP.map(k => { const hh = store[k] && store[k].hourly; if (!hh) return null; const j = hh.time.indexOf(t); return j < 0 ? null : hh.precipitation[j]; });
@@ -798,7 +796,7 @@
       }
     });
     container.innerHTML = `<table class="cmp"><thead>${head}</thead><tbody>${tot}${rows}</tbody></table>`;
-    document.getElementById('noteBar').textContent = 'גשם במ"מ · אירופאי ECMWF · גרמני ICON · אמריקאי GFS · קנדי GEM · צרפתי ARPEGE · "–" = מחוץ לטווח המודל';
+    document.getElementById('noteBar').textContent = 'גשם במ"מ · אירופאי ECMWF · גרמני ICON · אמריקאי GFS · "–" = מחוץ לטווח המודל';
   }
   function toggleCmpDay(d) { expandedDay = expandedDay === d ? null : d; renderCompare(); }
 
@@ -848,7 +846,7 @@
     container.innerHTML = `<table><thead><tr>
         <th>תאריך</th><th>טמפ'</th><th>גשם (מ"מ)</th><th>רוח/משב (קמ"ש)</th>
       </tr></thead><tbody>${rows}</tbody></table>`;
-    noteBar.textContent = `תחזית: שקלול 5 מודלים (חציון גשם, ממוצע רוח וטמפ') · % = כמה מהמודלים צופים גשם · ${loc.name}`;
+    noteBar.textContent = `תחזית: שקלול 3 מודלים (חציון גשם, ממוצע רוח וטמפ') · % = כמה מהמודלים צופים גשם · ${loc.name}`;
   }
 
   // ---------- data ----------
@@ -870,7 +868,7 @@
     catch (e) { if (m.fallback) return await fetchForecast(m.fallback); throw e; }
   }
 
-  // שקלול: חציון כמות הגשם של 5 המודלים (עמיד לחריגים), ממוצע לרוח וטמפרטורה
+  // שקלול: חציון כמות הגשם של 3 המודלים (עמיד לחריגים), ממוצע לרוח וטמפרטורה
   function median(a) { const v = a.filter(x => x != null).sort((x, y) => x - y); if (!v.length) return null; const m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; }
   function mean(a) { const v = a.filter(x => x != null); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; }
   function buildMix() {
