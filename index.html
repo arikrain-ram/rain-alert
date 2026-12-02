@@ -201,7 +201,7 @@
     .now-card .bc-now { margin-bottom: 4px; font-size: 1.08rem; font-weight: 800; line-height: 1.35; }
     .now-card .bc-now.wet, .now-card .bc-now.dry { color: #7dd3fc; }
     .now-card .bc-now small { color: #bae6fd !important; }
-    .radar-line { font-size: 0.92rem; font-weight: 800; margin: 0 0 6px; color: #facc15; animation: softblink 1.6s ease-in-out infinite; }
+    .radar-line { font-size: 0.92rem; font-weight: 800; margin: 0 0 6px; color: #facc15; animation: softblink 2.6s ease-in-out infinite; }
     .cast-line { font-size: 0.92rem; font-weight: 800; color: #7dd3fc; margin: 2px 0 4px; }
     .cast-bar { display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; direction: ltr; margin: 2px 0; }
     .cast-bar i { height: 12px; border-radius: 2px; }
@@ -209,7 +209,7 @@
     .cast-bar i.d { background: #334155; }
     .cast-bar i.n { background: transparent; border: 1px dashed #334155; }
     .cast-axis { display: flex; justify-content: space-between; direction: ltr; font-size: 0.62rem; color: var(--muted); margin-bottom: 6px; }
-    @keyframes softblink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+    @keyframes softblink { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
     @media (prefers-reduced-motion: reduce) { .radar-line { animation: none; } }
     .now-card .bc-now small { font-weight: 500; color: var(--muted); font-size: 0.75rem; }
     .sum-line { font-size: 0.82rem; color: var(--muted); padding: 2px 4px 8px; }
@@ -317,11 +317,11 @@
     <span>לחיצה על יום פותחת פירוט שעתי.</span>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.16 · 02/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.17 · 02/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: RainViewer</div>
 
 <script>
-  const APP_VERSION = '4.16';
+  const APP_VERSION = '4.17';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
