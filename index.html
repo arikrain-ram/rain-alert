@@ -215,9 +215,11 @@
     .sum-line { font-size: 0.82rem; color: var(--muted); padding: 2px 4px 8px; }
     .sum-line b { color: var(--text); }
     .tabs2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--card); padding: 4px; border-radius: 10px; margin-bottom: 8px; border: 1px solid var(--border); }
-    .cmp td, .cmp th { text-align: center; font-size: 0.82rem; padding: 7px 1px; direction: ltr; }
+    .cmp { table-layout: fixed; width: 100%; }
+    .cmp td, .cmp th { text-align: center; font-size: 0.8rem; padding: 7px 0; direction: ltr; width: 16% !important; overflow: hidden; white-space: nowrap; }
+    .cmp .cdate { font-weight: 700; font-size: 0.78rem; display: flex; align-items: center; gap: 3px; justify-content: flex-start; }
     .cmp th { font-size: 0.7rem; }
-    .cmp th:first-child, .cmp td:first-child { width: 22%; text-align: right; padding-right: 8px; direction: rtl; }
+    .cmp th:first-child, .cmp td:first-child { width: 20% !important; text-align: right; padding-right: 6px; direction: rtl; }
     .cmp tr.tot td { background: var(--card-sub); font-weight: 800; border-bottom: 1px solid var(--border); }
     .cmp .z { color: #475569; }
     .cmp .y { color: var(--yellow); font-weight: 700; }
@@ -317,11 +319,11 @@
     <span>לחיצה על יום פותחת פירוט שעתי.</span>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.17 · 02/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.18 · 02/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: RainViewer</div>
 
 <script>
-  const APP_VERSION = '4.17';
+  const APP_VERSION = '4.18';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -345,7 +347,7 @@
   const WET_MM = 0.2;            // מ"מ לשעה – מעל זה השעה נחשבת גשומה
   const HOUR = 3600 * 1000;
 
-  let currentTab = 'blend';
+  let currentTab = 'mix';
   let expandedDay = null;
   let store = { blend: null, ecmwf: null, icon: null, gfs: null };
   let lastFetchTs = 0;
@@ -550,7 +552,7 @@
     const body = document.getElementById('breakBody');
     const now = Date.now();
     document.getElementById('bcClock').textContent = hhmm(now);
-    const a = analyzeBreaks(store.blend, settings.minBreak, now);
+    const a = analyzeBreaks(store.mix || store.blend, settings.minBreak, now);
     if (!a) { body.innerHTML = `<div class="bc-now none">אין נתונים שעתיים כרגע</div>`; return; }
 
     // "עכשיו" לפי מדידה בפועל: תחנה > מכ"ם > תחזית
@@ -598,7 +600,7 @@
 
   function checkAlerts() {
     const now = Date.now();
-    const a = analyzeBreaks(store.blend, settings.minBreak, now);
+    const a = analyzeBreaks(store.mix || store.blend, settings.minBreak, now);
     if (!a) return;
     const notified = getNotified();
     for (const b of a.breaks) {
@@ -754,11 +756,11 @@
   }
   function renderSummary() {
     const el = document.getElementById('sumLine');
-    const b = periodSum('blend', 7);
+    const b = periodSum(store.mix ? 'mix' : 'blend', 7);
     if (!b) { el.textContent = ''; return; }
     const full = CMP.map(k => periodSum(k, 7)).filter(x => x && x.days >= 7).map(x => x.sum);
     const rng = full.length >= 2 ? ` · טווח ${full.length} מודלים: ${Math.round(Math.min(...full))}–${Math.round(Math.max(...full))} מ"מ` : '';
-    el.innerHTML = `גשם ב-7 ימים: <b>${Math.round(b.sum)} מ"מ</b>${rng}`;
+    el.innerHTML = `גשם ב-7 ימים (שקלול): <b>${Math.round(b.sum)} מ"מ</b>${rng}`;
   }
 
   function mmCell(v) {
@@ -776,13 +778,15 @@
     const tot = `<tr class="tot"><td>סה"כ</td>${CMP.map(k => {
       const p = periodSum(k, 10);
       if (!p || !p.days) return '<td class="z">–</td>';
-      return `<td>${Math.round(p.sum)}<small>${p.days} ימ'</small></td>`;
+      return `<td>${Math.round(p.sum)}<small>${p.days}י'</small></td>`;
     }).join('')}</tr>`;
     let rows = '';
     days.forEach((dateStr, i) => {
       const ag = agreementFor(dateStr);
       const dot = ag ? `<i class="agree" style="background:${ag.c}"></i>` : '';
-      rows += `<tr class="drow" onclick="toggleCmpDay('${dateStr}')"><td><div class="date-cell">${formatDateHe(dateStr, i)}${dot}</div></td>${CMP.map(k => mmCell(dailyRain(k, dateStr))).join('')}</tr>`;
+      const [yy, mo, dd] = dateStr.split('-').map(Number);
+      const dl = i === 0 ? 'היום' : DAYS_HE[new Date(yy, mo - 1, dd).getDay()] + ' ' + dd;
+      rows += `<tr class="drow" onclick="toggleCmpDay('${dateStr}')"><td><div class="cdate">${dot}${dl}</div></td>${CMP.map(k => mmCell(dailyRain(k, dateStr))).join('')}</tr>`;
       if (expandedDay === dateStr) {
         if (ag) rows += `<tr class="hrow"><td colspan="6" style="color:${ag.c};direction:rtl">${ag.t}</td></tr>`;
         for (let h = 0; h < 24; h++) {
@@ -844,7 +848,7 @@
     container.innerHTML = `<table><thead><tr>
         <th>תאריך</th><th>טמפ'</th><th>גשם (מ"מ)</th><th>רוח/משב (קמ"ש)</th>
       </tr></thead><tbody>${rows}</tbody></table>`;
-    noteBar.textContent = `תחזית: מודל מיטבי Open-Meteo · מכ"ם: RainViewer · ${loc.name}`;
+    noteBar.textContent = `תחזית: שקלול 5 מודלים (חציון גשם, ממוצע רוח וטמפ') · % = כמה מהמודלים צופים גשם · ${loc.name}`;
   }
 
   // ---------- data ----------
@@ -866,7 +870,41 @@
     catch (e) { if (m.fallback) return await fetchForecast(m.fallback); throw e; }
   }
 
-  function renderAll() { renderTable(); renderBreaks(); checkAlerts(); loadRadar(); }
+  // שקלול: חציון כמות הגשם של 5 המודלים (עמיד לחריגים), ממוצע לרוח וטמפרטורה
+  function median(a) { const v = a.filter(x => x != null).sort((x, y) => x - y); if (!v.length) return null; const m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; }
+  function mean(a) { const v = a.filter(x => x != null); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; }
+  function buildMix() {
+    const base = store.blend || store.ecmwf;
+    if (!base) { store.mix = null; return; }
+    const ms = CMP.map(k => store[k]).filter(Boolean);
+    if (ms.length < 2) { store.mix = base; return; }
+    const pick = (src, sect, field, t) => { const o = src[sect]; if (!o || !o[field]) return null; const i = o.time.indexOf(t); return i < 0 ? null : o[field][i]; };
+    const D = base.daily, H = base.hourly;
+    const daily = { time: D.time.slice(), weather_code: D.weather_code.slice(), precipitation_sum: [], precipitation_probability_max: [], wind_speed_10m_max: [], wind_gusts_10m_max: [], temperature_2m_max: [], temperature_2m_min: [] };
+    D.time.forEach((t, i) => {
+      const r = ms.map(m => pick(m, 'daily', 'precipitation_sum', t));
+      const rv = r.filter(x => x != null);
+      daily.precipitation_sum.push(median(r) ?? D.precipitation_sum[i]);
+      daily.precipitation_probability_max.push(rv.length >= 2 ? Math.round(100 * rv.filter(x => x >= 1).length / rv.length) : null);
+      daily.wind_speed_10m_max.push(mean(ms.map(m => pick(m, 'daily', 'wind_speed_10m_max', t))) ?? D.wind_speed_10m_max[i]);
+      daily.wind_gusts_10m_max.push(mean(ms.map(m => pick(m, 'daily', 'wind_gusts_10m_max', t))) ?? D.wind_gusts_10m_max[i]);
+      daily.temperature_2m_max.push(mean(ms.map(m => pick(m, 'daily', 'temperature_2m_max', t))) ?? D.temperature_2m_max[i]);
+      daily.temperature_2m_min.push(mean(ms.map(m => pick(m, 'daily', 'temperature_2m_min', t))) ?? D.temperature_2m_min[i]);
+    });
+    const hourly = { time: H.time.slice(), weather_code: H.weather_code.slice(), is_day: H.is_day ? H.is_day.slice() : null, wind_direction_10m: H.wind_direction_10m.slice(), precipitation: [], precipitation_probability: [], temperature_2m: [], wind_speed_10m: [], wind_gusts_10m: [] };
+    H.time.forEach((t, j) => {
+      const r = ms.map(m => pick(m, 'hourly', 'precipitation', t));
+      const rv = r.filter(x => x != null);
+      hourly.precipitation.push(median(r) ?? H.precipitation[j]);
+      hourly.precipitation_probability.push(rv.length >= 2 ? Math.round(100 * rv.filter(x => x >= 0.2).length / rv.length) : null);
+      hourly.temperature_2m.push(mean(ms.map(m => pick(m, 'hourly', 'temperature_2m', t))) ?? H.temperature_2m[j]);
+      hourly.wind_speed_10m.push(mean(ms.map(m => pick(m, 'hourly', 'wind_speed_10m', t))) ?? H.wind_speed_10m[j]);
+      hourly.wind_gusts_10m.push(mean(ms.map(m => pick(m, 'hourly', 'wind_gusts_10m', t))) ?? H.wind_gusts_10m[j]);
+    });
+    store.mix = { daily, hourly };
+  }
+
+  function renderAll() { buildMix(); renderTable(); renderBreaks(); checkAlerts(); loadRadar(); }
 
   async function loadAllData() {
     const statusEl = document.getElementById('lastUpdated');
@@ -1298,7 +1336,7 @@
     initLocation();
     loadSettings();
     const parsed = safeParse(lsGet(CACHE_KEY));
-    if (parsed && parsed.store && parsed.key === locKey()) { store = parsed.store; lastFetchTs = parsed.ts || 0; renderTable(); renderBreaks(); }
+    if (parsed && parsed.store && parsed.key === locKey()) { store = parsed.store; lastFetchTs = parsed.ts || 0; buildMix(); renderTable(); renderBreaks(); }
     loadAllData();
     setInterval(() => { renderBreaks(); checkAlerts(); if (Date.now() - radarTs > 10 * 60000) loadRadar(); }, 60 * 1000);        // כל דקה
     setInterval(loadAllData, 30 * 60 * 1000);                                  // רענון נתונים כל 30 דק'
