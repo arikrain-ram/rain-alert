@@ -231,6 +231,16 @@
     details.legend { display: block; }
     details.legend summary { cursor: pointer; color: var(--accent); }
     details.legend span { display: block; margin-top: 3px; }
+    /* מצב ווידג'ט: ?widget – אייקון ושורת מצב בלבד, למסך הבית */
+    body.wdg { padding: 6px; max-width: none; }
+    body.wdg > *:not(#breakCard) { display: none !important; }
+    body.wdg #breakCard { margin: 0; padding: 8px 10px; border: none; }
+    body.wdg #breakCard .bc-title > span:first-child { display: none; }
+    body.wdg #breakCard .bc-title { justify-content: center; font-size: 1rem; }
+    body.wdg #nowIcon svg { width: 64px; height: 64px; }
+    body.wdg #breakBody > :not(.radar-line):not(.cast-line) { display: none; }
+    body.wdg .radar-line { animation: none; font-size: 0.85rem; text-align: center; }
+    body.wdg .cast-line { font-size: 0.85rem; text-align: center; }
     .loader { text-align: center; padding: 36px 12px; color: var(--muted); font-size: 0.9rem; }
     bdi { unicode-bidi: isolate; direction: ltr; }
   </style>
@@ -309,11 +319,11 @@
     <span>לחיצה על יום פותחת פירוט שעתי.</span>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.22 · 03/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.23 · 03/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: RainViewer</div>
 
 <script>
-  const APP_VERSION = '4.22';
+  const APP_VERSION = '4.23';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -321,7 +331,7 @@
       const j = await r.json();
       if (j.version && j.version !== APP_VERSION) {
         const k = 'bustan_reload_' + j.version;
-        if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.replace(location.pathname + '?v=' + j.version); }
+        if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.replace(location.pathname + '?v=' + j.version + (document.body.classList.contains('wdg') ? '&widget' : '')); }
       }
     } catch (e) {}
   }
@@ -1341,6 +1351,11 @@
   }
 
   (function init() {
+    if (new URLSearchParams(location.search).has('widget')) {
+      document.body.classList.add('wdg');
+      document.body.addEventListener('click', () => { location.href = location.pathname; });
+      setInterval(() => location.reload(), 10 * 60 * 1000);
+    }
     checkVersion();
     initLocation();
     loadSettings();
