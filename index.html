@@ -256,7 +256,7 @@
   </div>
 
   <div class="set-panel" id="setPanel">
-    <div class="set-h">התראת הפוגה (כשהאפליקציה פתוחה)</div>
+    <div class="set-h">הפוגות</div>
     <div class="bc-settings" style="margin-top:0">
       <span>הפוגה מינימלית</span>
       <select id="minBreak" onchange="saveSettings()">
@@ -265,16 +265,7 @@
         <option value="90">1.5 שעות</option>
         <option value="120">שעתיים</option>
       </select>
-      <span>התראה</span>
-      <select id="leadMin" onchange="saveSettings()">
-        <option value="15">15 דק' לפני</option>
-        <option value="30">30 דק' לפני</option>
-        <option value="45">45 דק' לפני</option>
-        <option value="60">שעה לפני</option>
-      </select>
-      <button id="notifBtn" onclick="enableAlerts()">הפעל התראות</button>
     </div>
-    <div class="bc-note">התראות לטלפון גם כשהאפליקציה סגורה: אפליקציית ntfy, ערוץ bustan-geshem-0d8d7db1 (לבוסתן הגליל).</div>
     <div class="set-h" style="margin-top:12px">תחנה מקומית (Weather Underground)</div>
     <div class="st-form" id="stForm">
       <label>קוד התחנה שלך (ראשית)</label>
@@ -292,7 +283,6 @@
   <div class="now-card" id="breakCard">
     <div class="bc-title"><span>עכשיו ו-24 שעות קרובות</span><span id="bcClock"></span></div>
     <div id="breakBody"><div class="bc-now none">מחשב...</div></div>
-    <div class="bc-note" id="ntfyNote" style="display:none;color:var(--yellow)">התראות ntfy ברקע מחושבות לבוסתן הגליל בלבד.</div>
   </div>
 
   <div class="st-card" id="stCard" style="display:none">
@@ -319,11 +309,11 @@
     <span>לחיצה על יום פותחת פירוט שעתי.</span>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.20 · 02/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.21 · 03/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: RainViewer</div>
 
 <script>
-  const APP_VERSION = '4.20';
+  const APP_VERSION = '4.21';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -363,11 +353,9 @@
     const s = safeParse(lsGet(SETTINGS_KEY));
     if (s) settings = { ...settings, ...s };
     document.getElementById('minBreak').value = String(settings.minBreak);
-    document.getElementById('leadMin').value = String(settings.leadMin);
   }
   function saveSettings() {
     settings.minBreak = Number(document.getElementById('minBreak').value);
-    settings.leadMin = Number(document.getElementById('leadMin').value);
     lsSet(SETTINGS_KEY, JSON.stringify(settings));
     renderBreaks();
   }
@@ -598,7 +586,9 @@
     lsSet(NOTIFIED_KEY, JSON.stringify(arr.slice(-50)));
   }
 
-  function checkAlerts() {
+  function checkAlerts() { return; // התראות קופצות בוטלו – המידע מוצג באפליקציה בלבד
+  }
+  function checkAlertsOld() {
     const now = Date.now();
     const a = analyzeBreaks(store.mix || store.blend, settings.minBreak, now);
     if (!a) return;
@@ -1179,7 +1169,6 @@
   }
   function renderLocUi() {
     document.getElementById('locName').textContent = '📍 ' + loc.name + (gpsMode ? ' (GPS)' : '');
-    document.getElementById('ntfyNote').style.display = isHome() ? 'none' : 'block';
   }
   function renderSaved() {
     const el = document.getElementById('locSaved');
