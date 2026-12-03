@@ -319,11 +319,11 @@
     <span>לחיצה על יום פותחת פירוט שעתי.</span>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.24 · 03/12/2026</div>
-  <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: RainViewer</div>
+  <div class="status-bar" id="appVersion">גרסה 4.25 · 03/12/2026</div>
+  <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.24';
+  const APP_VERSION = '4.25';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -1080,6 +1080,10 @@
   }
   async function loadRadar() {
     try {
+      const ims = await loadImsRadar();
+      if (ims) { radar = ims; radarTs = Date.now(); renderBreaks(); return; }
+    } catch (e) {}
+    try {
       const meta = await (await fetch('https://api.rainviewer.com/public/weather-maps.json')).json();
       const past = meta.radar && meta.radar.past;
       if (!past || !past.length) return;
@@ -1098,24 +1102,24 @@
         if (speed > 0.05) etaMin = now.nearestKm / speed;
       }
       const cast = before ? nowcast(before.mask, now.mask, t, (last.time - prev.time) / 60, now.kmPx) : null;
-      radar = { time: last.time * 1000, here: now.here, nearestKm: now.nearestKm, dir: dirHe(now.bdx, now.bdy), trend, etaMin, cast };
+      radar = { time: last.time * 1000, here: now.here, nearestKm: now.nearestKm, dir: dirHe(now.bdx, now.bdy), trend, etaMin, cast, src: 'RainViewer' };
       radarTs = Date.now();
       renderBreaks();
     } catch (e) {}
   }
   // תחזית קצרה מהמכ"ם: מזהה את תנועת הגשם בין שתי תמונות ומזיז אותה קדימה בזמן
-  function nowcast(prevM, curM, t, dtMin, kmPx) {
-    const R = 70, S = 14;                       // אזור חיפוש סביב המיקום, הזזה מקסימלית בפיקסלים
-    const x0 = Math.max(S, t.px - R), x1 = Math.min(255 - S, t.px + R);
-    const y0 = Math.max(S, t.py - R), y1 = Math.min(255 - S, t.py + R);
+  function nowcast(prevM, curM, t, dtMin, kmPx, W = 256, H = 256, S = 14, R = 70) {
+    const x0 = Math.max(S, t.px - R), x1 = Math.min(W - 1 - S, t.px + R);
+    const y0 = Math.max(S, t.py - R), y1 = Math.min(H - 1 - S, t.py + R);
     let rainCur = 0;
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) rainCur += curM[y * 256 + x];
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) rainCur += curM[y * W + x];
     if (rainCur < 20) return { none: true };     // כמעט אין גשם באזור
     let best = -1, bx = 0, by = 0;
-    for (let dy = -S; dy <= S; dy++) for (let dx = -S; dx <= S; dx++) {
+    const st = S > 20 ? 2 : 1;
+    for (let dy = -S; dy <= S; dy += st) for (let dx = -S; dx <= S; dx += st) {
       let hit = 0;
       for (let y = y0; y <= y1; y += 2) for (let x = x0; x <= x1; x += 2)
-        if (curM[y * 256 + x] && prevM[(y - dy) * 256 + (x - dx)]) hit++;
+        if (curM[y * W + x] && prevM[(y - dy) * W + (x - dx)]) hit++;
       if (hit > best || (hit === best && Math.hypot(dx, dy) < Math.hypot(bx, by))) { best = hit; bx = dx; by = dy; }
     }
     const vx = bx / dtMin, vy = by / dtMin;    // פיקסלים לדקה
@@ -1123,14 +1127,63 @@
     const rr = Math.max(1, Math.round(1.5 / kmPx));
     const wetAt = (k) => {                      // גשם במיקום בעוד k דקות מזמן התמונה
       const sx = Math.round(t.px - vx * k), sy = Math.round(t.py - vy * k);
-      if (sx < rr || sy < rr || sx > 255 - rr || sy > 255 - rr) return null;
+      if (sx < rr || sy < rr || sx > W - 1 - rr || sy > H - 1 - rr) return null;
       for (let y = sy - rr; y <= sy + rr; y++) for (let x = sx - rr; x <= sx + rr; x++)
-        if (curM[y * 256 + x]) return true;
+        if (Math.hypot(x - sx, y - sy) <= rr && curM[y * W + x]) return true;
       return false;
     };
     const steps = [];
     for (let k = 0; k <= 150; k += 5) steps.push({ k, wet: wetAt(k) });
     return { steps, speedKmh };
+  }
+
+  // ---------- מכ"ם השירות המטאורולוגי (radar.json מ-GitHub, מתעדכן כל ~5-15 דק') ----------
+  function runsToMask(runs, W, H) {
+    const m = new Uint8Array(W * H);
+    for (const r of runs) { const y = r[0]; for (let i = 1; i < r.length; i += 2) for (let x = r[i]; x <= r[i + 1]; x++) m[y * W + x] = 1; }
+    return m;
+  }
+  async function loadImsRadar() {
+    const r = await fetch('https://raw.githubusercontent.com/arikrain-ram/rain-alert/data/radar.json?t=' + Math.floor(Date.now() / 60000));
+    if (!r.ok) return null;
+    const j = await r.json();
+    const time = new Date(j.time).getTime();
+    if (Date.now() - time > 45 * 60000) return null;            // ישן מדי
+    const B = j.bounds, W = j.w, H = j.h;
+    if (loc.lat > B.n || loc.lat < B.s || loc.lon > B.e || loc.lon < B.w) return null;
+    const merc = l => Math.log(Math.tan(Math.PI / 4 + l * Math.PI / 360));
+    const t = { px: Math.round((loc.lon - B.w) / (B.e - B.w) * W), py: Math.round((merc(B.n) - merc(loc.lat)) / (merc(B.n) - merc(B.s)) * H) };
+    const kmPx = (B.e - B.w) / W * 111.32 * Math.cos(loc.lat * Math.PI / 180);
+    const cur = runsToMask(j.runs, W, H);
+    const scan = (m) => {
+      let here = false, best = Infinity, bdx = 0, bdy = 0;
+      const R = Math.round(150 / kmPx);
+      for (let y = Math.max(0, t.py - R); y <= Math.min(H - 1, t.py + R); y++)
+        for (let x = Math.max(0, t.px - R); x <= Math.min(W - 1, t.px + R); x++) {
+          if (!m[y * W + x]) continue;
+          const dx = x - t.px, dy = y - t.py, dist = Math.hypot(dx, dy) * kmPx;
+          if (dist <= 1.5) here = true;
+          if (dist < best) { best = dist; bdx = dx; bdy = dy; }
+        }
+      return { here, nearestKm: best, bdx, bdy };
+    };
+    const now = scan(cur);
+    let trend = '', etaMin = null, cast = null;
+    if (j.prevRuns) {
+      const prevM = runsToMask(j.prevRuns, W, H);
+      const before = scan(prevM);
+      const mins = (time - new Date(j.prevTime).getTime()) / 60000;
+      if (isFinite(now.nearestKm) && isFinite(before.nearestKm)) {
+        const diff = now.nearestKm - before.nearestKm;
+        trend = diff < -2 ? 'מתקרב' : diff > 2 ? 'מתרחק' : 'יציב';
+        const speed = (before.nearestKm - now.nearestKm) / Math.max(mins, 1);
+        if (speed > 0.05) etaMin = now.nearestKm / speed;
+      }
+      // הזזה מקסימלית: ~70 קמ"ש
+      const S = Math.min(60, Math.round(70 / 60 * mins / kmPx));
+      cast = nowcast(prevM, cur, t, mins, kmPx, W, H, S, Math.round(45 / kmPx));
+    }
+    return { time, here: now.here, nearestKm: now.nearestKm, dir: dirHe(now.bdx, now.bdy), trend, etaMin, cast, src: 'השירות המטאורולוגי' };
   }
 
   // מה המכ"ם צופה לשעתיים הקרובות, מנקודת זמן "עכשיו"
@@ -1178,7 +1231,7 @@
   }
 
   function radarLine() {
-    const t = hhmm(radar.time);
+    const t = hhmm(radar.time) + (radar.src === 'RainViewer' ? ' (RainViewer)' : '');
     if (radar.here) return `מכ"ם <bdi>${t}</bdi>: גשם מעל המיקום`;
     if (!isFinite(radar.nearestKm) || radar.nearestKm > 120) return `מכ"ם <bdi>${t}</bdi>: אין גשם באזור`;
     return `מכ"ם <bdi>${t}</bdi>: גשם הכי קרוב ${Math.round(radar.nearestKm)} ק"מ ${radar.dir}${radar.trend ? ' · ' + radar.trend : ''}`;
