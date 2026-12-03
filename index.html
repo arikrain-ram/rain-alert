@@ -319,11 +319,11 @@
     <span>לחיצה על יום פותחת פירוט שעתי.</span>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.23 · 03/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.24 · 03/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: RainViewer</div>
 
 <script>
-  const APP_VERSION = '4.23';
+  const APP_VERSION = '4.24';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -549,10 +549,12 @@
   // אייקון גדול לשעתיים הקרובות: מכ"ם קודם, אחר כך התחזית
   function nowIconSvg(now) {
     const S = 44;
+    let radarDry = false;
     if (radar && now - radar.time < 30 * 60000) {
       if (radar.here) return cloudRainIcon('#94a3b8', false, S);
       const cs = castSummary();
       if (cs && cs.cells && cs.cells.some(c => c === true)) return cloudRainIcon('#94a3b8', false, S);
+      if (cs) radarDry = true;      // המכ"ם לא רואה גשם לשעתיים – לא מציגים גשם
     }
     const src = store.mix || store.blend, h = src && src.hourly;
     if (!h) return '';
@@ -564,6 +566,7 @@
       if (h.is_day) isDay = h.is_day[j];
       if ((h.precipitation[j] ?? 0) >= 0.3) wet = true;
     }
+    if (radarDry) return skyIcon(code >= 3 ? 3 : Math.min(code, 2), isDay, S);
     return wet ? cloudRainIcon('#94a3b8', isThunderCode(code), S) : skyIcon(Math.min(code, 3), isDay, S);
   }
 
