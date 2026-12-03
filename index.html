@@ -281,7 +281,7 @@
   <div id="alertBanner"><button class="close" onclick="hideBanner()">✕</button><div id="alertText"></div></div>
 
   <div class="now-card" id="breakCard">
-    <div class="bc-title"><span>עכשיו ו-24 שעות קרובות</span><span id="bcClock"></span></div>
+    <div class="bc-title"><span>עכשיו ו-24 שעות קרובות</span><span style="display:flex;align-items:center;gap:6px"><span id="nowIcon"></span><span id="bcClock"></span></span></div>
     <div id="breakBody"><div class="bc-now none">מחשב...</div></div>
   </div>
 
@@ -309,11 +309,11 @@
     <span>לחיצה על יום פותחת פירוט שעתי.</span>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.21 · 03/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.22 · 03/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: RainViewer</div>
 
 <script>
-  const APP_VERSION = '4.21';
+  const APP_VERSION = '4.22';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -536,10 +536,32 @@
     return `<span class="conf-low">ודאות נמוכה</span>`;
   }
 
+  // אייקון גדול לשעתיים הקרובות: מכ"ם קודם, אחר כך התחזית
+  function nowIconSvg(now) {
+    const S = 44;
+    if (radar && now - radar.time < 30 * 60000) {
+      if (radar.here) return cloudRainIcon('#94a3b8', false, S);
+      const cs = castSummary();
+      if (cs && cs.cells && cs.cells.some(c => c === true)) return cloudRainIcon('#94a3b8', false, S);
+    }
+    const src = store.mix || store.blend, h = src && src.hourly;
+    if (!h) return '';
+    let code = 0, isDay = 1, wet = false;
+    for (let j = 0; j < h.time.length; j++) {
+      const end = parseLocal(h.time[j]).getTime();
+      if (end <= now || end > now + 2 * HOUR) continue;
+      code = Math.max(code, h.weather_code[j] ?? 0);
+      if (h.is_day) isDay = h.is_day[j];
+      if ((h.precipitation[j] ?? 0) >= 0.3) wet = true;
+    }
+    return wet ? cloudRainIcon('#94a3b8', isThunderCode(code), S) : skyIcon(Math.min(code, 3), isDay, S);
+  }
+
   function renderBreaks() {
     const body = document.getElementById('breakBody');
     const now = Date.now();
     document.getElementById('bcClock').textContent = hhmm(now);
+    document.getElementById('nowIcon').innerHTML = nowIconSvg(now);
     const a = analyzeBreaks(store.mix || store.blend, settings.minBreak, now);
     if (!a) { body.innerHTML = `<div class="bc-now none">אין נתונים שעתיים כרגע</div>`; return; }
 
