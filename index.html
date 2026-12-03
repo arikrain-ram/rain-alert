@@ -319,11 +319,11 @@
     <span>לחיצה על יום פותחת פירוט שעתי.</span>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.25 · 03/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.26 · 03/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.25';
+  const APP_VERSION = '4.26';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -589,11 +589,7 @@
     const rainNear = radarFresh && !radar.here && isFinite(radar.nearestKm) && radar.nearestKm <= 8 && radar.trend !== 'מתרחק';
 
     let head = '';
-    if (!radarFresh) {
-      // בלי מכ"ם – מצב "עכשיו" לפי מה שיש
-      const nowTxt = wetNow ? `יורד גשם עכשיו <small>(${escapeHtml(src)})</small>` : `לא יורד עכשיו <small>(${escapeHtml(src)})</small>`;
-      head += `<div class="bc-now ${wetNow ? 'wet' : 'dry'}">${nowTxt}</div>`;
-    }
+    if (!radar) head += `<div class="bc-note">אין כרגע נתוני מכ"ם</div>`;
     if (radar) head += `<div class="radar-line ${radar.here || radar.nearestKm <= 30 ? 'near' : ''}">${radarLine()}</div>${castHtml()}`;
 
     let list = '';
@@ -1148,7 +1144,7 @@
     if (!r.ok) return null;
     const j = await r.json();
     const time = new Date(j.time).getTime();
-    if (Date.now() - time > 45 * 60000) return null;            // ישן מדי
+    if (Date.now() - time > 120 * 60000) return null;           // ישן מדי
     const B = j.bounds, W = j.w, H = j.h;
     if (loc.lat > B.n || loc.lat < B.s || loc.lon > B.e || loc.lon < B.w) return null;
     const merc = l => Math.log(Math.tan(Math.PI / 4 + l * Math.PI / 360));
@@ -1231,7 +1227,8 @@
   }
 
   function radarLine() {
-    const t = hhmm(radar.time) + (radar.src === 'RainViewer' ? ' (RainViewer)' : '');
+    const age = Math.round((Date.now() - radar.time) / 60000);
+    const t = hhmm(radar.time) + (radar.src === 'RainViewer' ? ' (RainViewer)' : '') + (age > 20 ? ` · לפני ${age} דק'` : '');
     if (radar.here) return `מכ"ם <bdi>${t}</bdi>: גשם מעל המיקום`;
     if (!isFinite(radar.nearestKm) || radar.nearestKm > 120) return `מכ"ם <bdi>${t}</bdi>: אין גשם באזור`;
     return `מכ"ם <bdi>${t}</bdi>: גשם הכי קרוב ${Math.round(radar.nearestKm)} ק"מ ${radar.dir}${radar.trend ? ' · ' + radar.trend : ''}`;
