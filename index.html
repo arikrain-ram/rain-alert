@@ -241,6 +241,9 @@
     body.wdg #breakBody > :not(.radar-line):not(.cast-line) { display: none; }
     body.wdg .radar-line { animation: none; font-size: 0.85rem; text-align: center; }
     body.wdg .cast-line { font-size: 0.85rem; text-align: center; }
+    .radar-btn { display: inline-flex; flex-direction: column; align-items: center; gap: 0; text-decoration: none; background: var(--card-sub); border: 1px solid var(--border); border-radius: 12px; padding: 4px 8px 3px; }
+    .radar-btn:active { transform: scale(0.95); }
+    .radar-btn small { font-size: 0.62rem; color: var(--accent); font-weight: 700; line-height: 1; }
     .loader { text-align: center; padding: 36px 12px; color: var(--muted); font-size: 0.9rem; }
     bdi { unicode-bidi: isolate; direction: ltr; }
   </style>
@@ -291,7 +294,7 @@
   <div id="alertBanner"><button class="close" onclick="hideBanner()">✕</button><div id="alertText"></div></div>
 
   <div class="now-card" id="breakCard">
-    <div class="bc-title"><span>עכשיו ו-24 שעות קרובות</span><span style="display:flex;align-items:center;gap:6px"><span id="nowIcon"></span><span id="bcClock"></span></span></div>
+    <div class="bc-title"><span>עכשיו ו-24 שעות קרובות</span><span style="display:flex;align-items:center;gap:6px"><a id="radarLink" class="radar-btn" href="https://www.weather2day.co.il/rain-radar-google" target="_blank" rel="noopener" title="מכ&quot;ם גשם · Weather2day" onclick="event.stopPropagation()"><span id="nowIcon"></span><small>מכ"ם ↗</small></a><span id="bcClock"></span></span></div>
     <div id="breakBody"><div class="bc-now none">מחשב...</div></div>
   </div>
 
@@ -319,11 +322,11 @@
     <span>לחיצה על יום פותחת פירוט שעתי.</span>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.26 · 03/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.27 · 04/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.26';
+  const APP_VERSION = '4.27';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
