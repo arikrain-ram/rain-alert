@@ -244,6 +244,9 @@
     .radar-btn { display: inline-flex; flex-direction: column; align-items: center; gap: 0; text-decoration: none; background: var(--card-sub); border: 1px solid var(--border); border-radius: 12px; padding: 4px 8px 3px; }
     .radar-btn:active { transform: scale(0.95); }
     .radar-btn small { font-size: 0.62rem; color: var(--accent); font-weight: 700; line-height: 1; }
+    .fc-line { font-size: 0.88rem; font-weight: 700; padding: 6px 8px; margin: 4px 0 6px; border-radius: 8px; line-height: 1.5; }
+    .fc-line.wet { background: rgba(56,189,248,0.12); color: #7dd3fc; }
+    .fc-line.dry { background: rgba(34,197,94,0.1); color: #86efac; }
     .loader { text-align: center; padding: 36px 12px; color: var(--muted); font-size: 0.9rem; }
     bdi { unicode-bidi: isolate; direction: ltr; }
   </style>
@@ -322,11 +325,11 @@
     <span>לחיצה על יום פותחת פירוט שעתי.</span>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.28 · 04/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.29 · 04/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.28';
+  const APP_VERSION = '4.29';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -539,7 +542,72 @@
       const nr = runs.find(r => r.wet && r.start >= nowTs);
       if (nr) nextRain = nr.start;
     }
-    return { wetNow, anyRain, breaks, nextRain };
+    // רצפי גשם (wet runs) לשורת ניתוח
+    const rains = [];
+    for (const r of runs) {
+      if (!r.wet || r.end <= nowTs) continue;
+      const effStart = Math.max(r.start, nowTs);
+      const durMin = (r.end - effStart) / 60000;
+      // סכום מ"מ צפוי ברצף הזה
+      let mmSum = 0;
+      for (const s of slots) {
+        if (s.start >= r.start && s.end <= r.end && s.wet) {
+          const idx = h.time.indexOf(h.time.find((t, j) => parseLocal(t).getTime() === s.end));
+          if (idx >= 0) mmSum += h.precipitation[idx] || 0;
+        }
+      }
+      rains.push({ start: r.start, end: r.end, durMin, inProgress: r.start <= nowTs, mmSum });
+    }
+    return { wetNow, anyRain, breaks, nextRain, rains, runs };
+  }
+
+  // שורת ניתוח תחזית: מתי גשם, למשך כמה, הפוגות
+  function forecastAnalysis(a, nowTs = Date.now()) {
+    if (!a) return '';
+    const wetNow = a.wetNow;
+
+    if (!a.anyRain) return '<div class="fc-line dry">תחזית: לא צפוי גשם ב-24 שעות הקרובות</div>';
+
+    const parts = [];
+
+    if (wetNow) {
+      // יורד עכשיו - מתי ייפסק?
+      const curRain = a.rains.find(r => r.inProgress);
+      if (curRain) {
+        const stopIn = Math.round((curRain.end - nowTs) / 60000);
+        const mmStr = curRain.mmSum >= 1 ? ` · ${Math.round(curRain.mmSum)} מ"מ` : curRain.mmSum >= 0.3 ? ` · ${curRain.mmSum.toFixed(1)} מ"מ` : '';
+        parts.push(`יורד עכשיו · ייפסק בעוד ${fmtDur(stopIn)}${mmStr}`);
+
+        // מה אחרי?
+        const nextBreak = a.breaks.find(b => b.start >= curRain.end - HOUR);
+        const nextRain = a.rains.find(r => r.start > curRain.end);
+        if (nextBreak && !nextBreak.open && nextRain) {
+          parts.push(`הפוגה ${fmtDur(nextBreak.durMin)} ← גשם חוזר ${hhmm(nextRain.start)} למשך ${fmtDur(nextRain.durMin)}`);
+        } else if (nextBreak && nextBreak.open) {
+          parts.push('אחריו יבש עד סוף היממה');
+        }
+      }
+    } else {
+      // יבש עכשיו - מתי יתחיל?
+      const nextRain = a.rains[0];
+      if (nextRain) {
+        const startsIn = Math.round((nextRain.start - nowTs) / 60000);
+        const mmStr = nextRain.mmSum >= 1 ? ` · ${Math.round(nextRain.mmSum)} מ"מ` : nextRain.mmSum >= 0.3 ? ` · ${nextRain.mmSum.toFixed(1)} מ"מ` : '';
+        parts.push(`גשם יתחיל בעוד ${fmtDur(startsIn)} (${dayLabel(nextRain.start, nowTs)}${hhmm(nextRain.start)}) · למשך ${fmtDur(nextRain.durMin)}${mmStr}`);
+
+        // מה אחרי הגשם הראשון?
+        const afterBreak = a.breaks.find(b => b.start >= nextRain.end - HOUR);
+        const secondRain = a.rains.find(r => r.start > nextRain.end);
+        if (afterBreak && !afterBreak.open && secondRain) {
+          parts.push(`הפוגה ${fmtDur(afterBreak.durMin)} ← גשם נוסף ${hhmm(secondRain.start)} למשך ${fmtDur(secondRain.durMin)}`);
+        } else if (!afterBreak || (afterBreak && afterBreak.open)) {
+          parts.push('אחריו יבש');
+        }
+      }
+    }
+
+    if (!parts.length) return '';
+    return `<div class="fc-line ${wetNow ? 'wet' : 'dry'}">${parts.join('<br>')}</div>`;
   }
 
   function confLabel(maxP) {
@@ -594,6 +662,9 @@
     let head = '';
     if (!radar) head += `<div class="bc-note" style="font-size:0.85rem">אין כרגע מכ"ם עדכני באפליקציה · למכ"ם החי לחץ על הסמל ↖</div>`;
     if (radar) head += `<div class="radar-line ${radar.here || radar.nearestKm <= 30 ? 'near' : ''}">${radarLine()}</div>${castHtml()}`;
+
+    // שורת ניתוח תחזית
+    head += forecastAnalysis(a, now);
 
     let list = '';
     // אם בפועל יורד/מתקרב גשם – הפוגה "עכשיו" מהתחזית לא מתממשת, לא מציגים אותה
