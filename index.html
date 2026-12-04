@@ -322,11 +322,11 @@
     <span>לחיצה על יום פותחת פירוט שעתי.</span>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.27 · 04/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.28 · 04/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.27';
+  const APP_VERSION = '4.28';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -592,7 +592,7 @@
     const rainNear = radarFresh && !radar.here && isFinite(radar.nearestKm) && radar.nearestKm <= 8 && radar.trend !== 'מתרחק';
 
     let head = '';
-    if (!radar) head += `<div class="bc-note">אין כרגע נתוני מכ"ם</div>`;
+    if (!radar) head += `<div class="bc-note" style="font-size:0.85rem">אין כרגע מכ"ם עדכני באפליקציה · למכ"ם החי לחץ על הסמל ↖</div>`;
     if (radar) head += `<div class="radar-line ${radar.here || radar.nearestKm <= 30 ? 'near' : ''}">${radarLine()}</div>${castHtml()}`;
 
     let list = '';
@@ -1080,8 +1080,8 @@
   async function loadRadar() {
     try {
       const ims = await loadImsRadar();
-      if (ims) { radar = ims; radarTs = Date.now(); renderBreaks(); return; }
-    } catch (e) {}
+      radar = ims || null; radarTs = Date.now(); renderBreaks(); return;
+    } catch (e) { radar = null; renderBreaks(); return; }
     try {
       const meta = await (await fetch('https://api.rainviewer.com/public/weather-maps.json')).json();
       const past = meta.radar && meta.radar.past;
@@ -1147,7 +1147,7 @@
     if (!r.ok) return null;
     const j = await r.json();
     const time = new Date(j.time).getTime();
-    if (Date.now() - time > 120 * 60000) return null;           // ישן מדי
+    if (Date.now() - time > 20 * 60000) return null;            // מעל 20 דק' – לא מציגים
     const B = j.bounds, W = j.w, H = j.h;
     if (loc.lat > B.n || loc.lat < B.s || loc.lon > B.e || loc.lon < B.w) return null;
     const merc = l => Math.log(Math.tan(Math.PI / 4 + l * Math.PI / 360));
@@ -1231,7 +1231,7 @@
 
   function radarLine() {
     const age = Math.round((Date.now() - radar.time) / 60000);
-    const t = hhmm(radar.time) + (radar.src === 'RainViewer' ? ' (RainViewer)' : '') + (age > 20 ? ` · לפני ${age} דק'` : '');
+    const t = hhmm(radar.time) + (radar.src === 'RainViewer' ? ' (RainViewer)' : '');
     if (radar.here) return `מכ"ם <bdi>${t}</bdi>: גשם מעל המיקום`;
     if (!isFinite(radar.nearestKm) || radar.nearestKm > 120) return `מכ"ם <bdi>${t}</bdi>: אין גשם באזור`;
     return `מכ"ם <bdi>${t}</bdi>: גשם הכי קרוב ${Math.round(radar.nearestKm)} ק"מ ${radar.dir}${radar.trend ? ' · ' + radar.trend : ''}`;
