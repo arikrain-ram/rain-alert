@@ -566,21 +566,36 @@
   // שורת ניתוח תחזית: מתי גשם, למשך כמה, הפוגות
   // שורת תחזית ל-48 שעות מהשקלול (חציון 3 המודלים): תקופות גשם, איחוד הפסקות של עד שעתיים
   function forecastSummary48(nowTs) {
-    const src = store.mix || store.blend, h = src && src.hourly;
+    const src = store.mix || store.blend, h = src && src.hourly, dly = src && src.daily;
     if (!h) return '';
     const hrs = [];
     for (let j = 0; j < h.time.length; j++) {
       const end = parseLocal(h.time[j]).getTime();
       if (end <= nowTs || end > nowTs + 48 * HOUR) continue;
-      hrs.push({ start: end - HOUR, end, mm: h.precipitation[j] ?? 0 });
+      hrs.push({ start: end - HOUR, end, mm: h.precipitation[j] ?? 0, day: h.time[j].slice(0, 10) });
     }
     if (!hrs.length) return '';
+
+    // מקדם תיקון ליום: יחס בין precipitation_sum יומי (כמו בטבלה) לסכום חציוני שעתי
+    // פותר את הפער שנוצר כי median(סכומים יומיים) > sum(medians שעתיים)
+    const dayFactor = {};
+    if (dly && dly.time) {
+      for (let i = 0; i < dly.time.length; i++) {
+        const ds = dly.time[i], dm = dly.precipitation_sum[i] ?? 0;
+        let hSum = 0;
+        for (let j = 0; j < h.time.length; j++) { if (h.time[j].startsWith(ds)) hSum += h.precipitation[j] ?? 0; }
+        dayFactor[ds] = hSum >= 0.5 ? dm / hSum : 1;
+      }
+    }
+    const corrMm = x => x.mm * (dayFactor[x.day] || 1);
+
+    // זיהוי תקופות גשם (תזמון) עדיין לפי סף 0.2 מ"מ/שעה
     const per = [];
     for (const x of hrs) {
       if (x.mm < 0.2) continue;
       const last = per[per.length - 1];
-      if (last && x.start - last.end <= 2 * HOUR) { last.end = x.end; last.mm += x.mm; }
-      else per.push({ start: x.start, end: x.end, mm: x.mm });
+      if (last && x.start - last.end <= 2 * HOUR) { last.end = x.end; last.mm += corrMm(x); }
+      else per.push({ start: x.start, end: x.end, mm: corrMm(x) });
     }
     const big = per.filter(p => p.mm >= 0.5);
     const when = t => `<bdi>${dayLabel(t, nowTs)}${hhmm(t)}</bdi>`;
@@ -592,7 +607,7 @@
     else parts.push(`יבש עד ${when(first.start)} · אחר כך גשם עד ${when(first.end)} (${mm(first.mm)})`);
     if (big[1]) parts.push(`עוד גשם ${when(big[1].start)}–${when(big[1].end)} (${mm(big[1].mm)})`);
     if (big.length > 2) parts.push(`ועוד ${big.length - 2} תקופות גשם`);
-    const total = big.reduce((t, p) => t + p.mm, 0);
+    const total = hrs.reduce((t, x) => t + corrMm(x), 0);
     return `<div class="fc-line wet">תחזית המודלים ל-48 שעות: ${parts.join(' · ')}<br><small>סה"כ ${mm(total)}</small></div>`;
   }
 
@@ -944,7 +959,22 @@
     for (let i = 0; i < d.time.length; i++) {
       const dateStr = d.time[i];
       if (d.precipitation_sum[i] == null && d.wind_speed_10m_max[i] == null) continue; // מעבר לטווח המודל
-      const mm = d.precipitation_sum[i] ?? 0;
+      let mm = d.precipitation_sum[i] ?? 0;
+      // היום: להציג רק גשם שנותר (מעכשיו קדימה), לא כולל מה שכבר ירד
+      if (i === 0 && data.hourly) {
+        const hh = data.hourly;
+        let remaining = 0;
+        for (let j = 0; j < hh.time.length; j++) {
+          if (!hh.time[j].startsWith(dateStr)) continue;
+          const hEnd = parseLocal(hh.time[j]).getTime();
+          if (hEnd <= Date.now()) continue;
+          remaining += hh.precipitation[j] ?? 0;
+        }
+        // scale remaining hourly to match daily total ratio
+        let dayHourlyTotal = 0;
+        for (let j = 0; j < hh.time.length; j++) { if (hh.time[j].startsWith(dateStr)) dayHourlyTotal += hh.precipitation[j] ?? 0; }
+        mm = dayHourlyTotal >= 0.5 ? remaining * (mm / dayHourlyTotal) : remaining;
+      }
       const code = d.weather_code[i] ?? 0;
       const wind = d.wind_speed_10m_max[i] ?? 0;
       const gust = d.wind_gusts_10m_max ? d.wind_gusts_10m_max[i] : null;
