@@ -496,13 +496,14 @@
   function analyzeBreaks(data, minBreakMin, nowTs = Date.now()) {
     const h = data && data.hourly;
     if (!h || !h.time || !h.precipitation) return null;
-    const horizon = nowTs + 24 * HOUR;
+    const displayHorizon = nowTs + 24 * HOUR;
+    const slotHorizon = nowTs + 48 * HOUR;   // אוספים 48 שעות כדי לחשב נכון אם הגשם באמת נגמר
     const slots = [];
     for (let j = 0; j < h.time.length; j++) {
       const end = parseLocal(h.time[j]).getTime();
       const start = end - HOUR;
       if (end <= nowTs - HOUR) continue;      // שומרים שעה אחת אחורה כדי לדעת אם ירד גשם עכשיו
-      if (start >= horizon) break;
+      if (start >= slotHorizon) break;
       const mm = h.precipitation[j];
       if (mm == null) continue;
       const p = h.precipitation_probability ? h.precipitation_probability[j] : null;
@@ -530,9 +531,10 @@
     for (let i = 1; i < runs.length; i++) {
       const r = runs[i];
       if (r.wet || !runs[i - 1].wet || r.end <= nowTs) continue;
+      if (r.start > displayHorizon) continue;             // לא מציגים הפוגות מעבר ל-24 שעות
       const effStart = Math.max(r.start, nowTs);
       const durMin = (r.end - effStart) / 60000;
-      const open = !(runs[i + 1] && runs[i + 1].wet);   // אין גשם אחרי → הגשם נגמר
+      const open = !(runs[i + 1] && runs[i + 1].wet);   // אין גשם אחרי (ב-48 שעות) → הגשם נגמר
       if (!open && durMin < minBreakMin) continue;
       breaks.push({ start: r.start, end: r.end, durMin, open, inProgress: r.start <= nowTs, maxP: r.maxP });
     }
