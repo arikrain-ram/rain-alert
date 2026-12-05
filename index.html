@@ -585,7 +585,7 @@
     const big = per.filter(p => p.mm >= 0.5);
     const when = t => `<bdi>${dayLabel(t, nowTs)}${hhmm(t)}</bdi>`;
     const mm = v => v >= 1 ? `כ-${Math.round(v)} מ"מ` : 'מעט';
-    if (!big.length) return '<div class="fc-line dry">תחזית ל-48 שעות: לא צפוי גשם משמעותי</div>';
+    if (!big.length) return '<div class="fc-line dry">תחזית המודלים ל-48 שעות: לא צפוי גשם משמעותי</div>';
     const parts = [];
     const first = big[0];
     if (first.start <= nowTs) parts.push(`גשם עד ${when(first.end)} (${mm(first.mm)})`);
@@ -593,7 +593,7 @@
     if (big[1]) parts.push(`עוד גשם ${when(big[1].start)}–${when(big[1].end)} (${mm(big[1].mm)})`);
     if (big.length > 2) parts.push(`ועוד ${big.length - 2} תקופות גשם`);
     const total = big.reduce((t, p) => t + p.mm, 0);
-    return `<div class="fc-line wet">תחזית 48 שעות (שקלול 3 מודלים): ${parts.join(' · ')}<br><small>סה"כ ${mm(total)}</small></div>`;
+    return `<div class="fc-line wet">תחזית המודלים ל-48 שעות: ${parts.join(' · ')}<br><small>סה"כ ${mm(total)}</small></div>`;
   }
 
   function forecastAnalysis(a, nowTs = Date.now()) {
