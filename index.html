@@ -325,11 +325,11 @@
     <span>לחיצה על יום פותחת פירוט שעתי.</span>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.29 · 04/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.30 · 05/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.29';
+  const APP_VERSION = '4.30';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -562,6 +562,38 @@
   }
 
   // שורת ניתוח תחזית: מתי גשם, למשך כמה, הפוגות
+  // שורת תחזית ל-48 שעות מהשקלול (חציון 3 המודלים): תקופות גשם, איחוד הפסקות של עד שעתיים
+  function forecastSummary48(nowTs) {
+    const src = store.mix || store.blend, h = src && src.hourly;
+    if (!h) return '';
+    const hrs = [];
+    for (let j = 0; j < h.time.length; j++) {
+      const end = parseLocal(h.time[j]).getTime();
+      if (end <= nowTs || end > nowTs + 48 * HOUR) continue;
+      hrs.push({ start: end - HOUR, end, mm: h.precipitation[j] ?? 0 });
+    }
+    if (!hrs.length) return '';
+    const per = [];
+    for (const x of hrs) {
+      if (x.mm < 0.2) continue;
+      const last = per[per.length - 1];
+      if (last && x.start - last.end <= 2 * HOUR) { last.end = x.end; last.mm += x.mm; }
+      else per.push({ start: x.start, end: x.end, mm: x.mm });
+    }
+    const big = per.filter(p => p.mm >= 0.5);
+    const when = t => `<bdi>${dayLabel(t, nowTs)}${hhmm(t)}</bdi>`;
+    const mm = v => v >= 1 ? `כ-${Math.round(v)} מ"מ` : 'מעט';
+    if (!big.length) return '<div class="fc-line dry">תחזית ל-48 שעות: לא צפוי גשם משמעותי</div>';
+    const parts = [];
+    const first = big[0];
+    if (first.start <= nowTs) parts.push(`גשם עד ${when(first.end)} (${mm(first.mm)})`);
+    else parts.push(`יבש עד ${when(first.start)} · אחר כך גשם עד ${when(first.end)} (${mm(first.mm)})`);
+    if (big[1]) parts.push(`עוד גשם ${when(big[1].start)}–${when(big[1].end)} (${mm(big[1].mm)})`);
+    if (big.length > 2) parts.push(`ועוד ${big.length - 2} תקופות גשם`);
+    const total = big.reduce((t, p) => t + p.mm, 0);
+    return `<div class="fc-line wet">תחזית 48 שעות (שקלול 3 מודלים): ${parts.join(' · ')}<br><small>סה"כ ${mm(total)}</small></div>`;
+  }
+
   function forecastAnalysis(a, nowTs = Date.now()) {
     if (!a) return '';
     const wetNow = a.wetNow;
@@ -664,7 +696,7 @@
     if (radar) head += `<div class="radar-line ${radar.here || radar.nearestKm <= 30 ? 'near' : ''}">${radarLine()}</div>${castHtml()}`;
 
     // שורת ניתוח תחזית
-    head += forecastAnalysis(a, now);
+    head += forecastSummary48(now);
 
     let list = '';
     // אם בפועל יורד/מתקרב גשם – הפוגה "עכשיו" מהתחזית לא מתממשת, לא מציגים אותה
