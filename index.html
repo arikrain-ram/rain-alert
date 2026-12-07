@@ -204,6 +204,8 @@
     .pl-ctl { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; font-size: 0.85rem; color: var(--muted); }
     .pl-ctl .pl-lbl { min-width: 44px; }
     .pl-ctl select { flex: 1; min-width: 0; }
+    .pl-ctl select.pl-day { flex: 0 0 auto; width: 104px; }
+    .pl-sub { flex: 1; text-align: left; font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .pl-tiles { margin-top: 8px; }
     .pl-ctl select { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 5px 6px; font-size: 0.85rem; font-family: inherit; }
     .pl-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
@@ -327,8 +329,8 @@
   </div>
 
   <div class="pl-card" id="planCard">
-    <div class="pl-title">חלון זמן לפי 3 מודלים</div>
-    <div class="pl-ctl"><span class="pl-lbl">תאריך:</span><select id="plDay" onchange="planChanged()"></select></div>
+    <div class="pl-title">נרטב או לא נרטב?</div>
+    <div class="pl-ctl"><span class="pl-lbl">תאריך:</span><select id="plDay" class="pl-day" onchange="planChanged()"></select><span class="pl-sub">חלון זמן לפי 3 מודלים</span></div>
     <div class="pl-ctl"><span class="pl-lbl">משעה</span><select id="plFrom" onchange="planChanged()"></select><span class="pl-lbl">עד</span><select id="plTo" onchange="planChanged()"></select></div>
     <div id="planBody"><div class="st-msg">מחשב...</div></div>
   </div>
@@ -352,11 +354,11 @@
     <span>לחיצה על יום פותחת פירוט שעתי.</span>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.34 · 07/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.35 · 07/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.34';
+  const APP_VERSION = '4.35';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
