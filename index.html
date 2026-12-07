@@ -213,6 +213,9 @@
     .pl-tile .m { font-size: 0.72rem; color: var(--muted); }
     .pl-tile b { display: block; font-size: 1.35rem; line-height: 1.2; margin: 2px 0; }
     .pl-tile .w { font-size: 0.75rem; font-weight: 700; }
+    .pl-tile b.pl-num { display: flex; align-items: center; justify-content: center; gap: 4px; direction: ltr; }
+    .pl-ic svg { width: 20px; height: 20px; display: block; }
+    .pl-tic svg { width: 20px; height: 20px; vertical-align: -4px; }
     .pl-tile.dry .w { color: var(--green); } .pl-tile.lt .w { color: #7dd3fc; }
     .pl-tile.y { border-color: var(--yellow); } .pl-tile.y .w { color: var(--yellow); }
     .pl-tile.r { border-color: var(--red); } .pl-tile.r .w { color: var(--red); }
@@ -387,7 +390,7 @@
   </div>
 
   <div class="pl-card" id="planCard">
-    <div class="pl-title">נרטב או לא נרטב?</div>
+    <div class="pl-title">נרטב או לא נרטב? <span id="plTitleIc" class="pl-tic"></span></div>
     <div class="pl-ctl"><span class="pl-lbl">תאריך:</span><select id="plDay" class="pl-day" onchange="planChanged()"></select><span class="pl-sub">חלון זמן לפי 3 מודלים</span></div>
     <div class="pl-ctl"><span class="pl-lbl">משעה</span><select id="plFrom" onchange="planChanged()"></select><span class="pl-lbl">עד</span><select id="plTo" onchange="planChanged()"></select></div>
     <div id="planBody"><div class="st-msg">מחשב...</div></div>
@@ -440,11 +443,11 @@
     </ul>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.44 · 07/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.45 · 07/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.44';
+  const APP_VERSION = '4.45';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -497,6 +500,15 @@
     return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
       <path d="M9 11.5h8.5a3.6 3.6 0 0 0 .4-7.18A4.8 4.8 0 0 0 8.8 5.5 3 3 0 0 0 9 11.5z" fill="#cbd5e1"/>
       <path d="M4.5 19.5h11a4.5 4.5 0 0 0 .5-8.97A6 6 0 0 0 4.2 12 3.8 3.8 0 0 0 4.5 19.5z" fill="#94a3b8" stroke="#0f172a" stroke-width="0.8"/></svg>`;
+  }
+  // הפוגה עכשיו וגשם בדרך: שמש (או ירח) מאחורי ענן גשם
+  function sunRainIcon(isDay, size = 44) {
+    const back = isDay
+      ? `<circle cx="8" cy="7" r="4.5" fill="#facc15"/><g stroke="#facc15" stroke-width="1.6" stroke-linecap="round"><line x1="8" y1="0.5" x2="8" y2="1.6"/><line x1="1.2" y1="7" x2="2.3" y2="7"/><line x1="3.2" y1="2.2" x2="4" y2="3"/><line x1="12.8" y1="2.2" x2="12" y2="3"/></g>`
+      : `<path d="M9 1.5a5.5 5.5 0 1 0 4.2 8.8A4.6 4.6 0 0 1 9 1.5z" fill="#f1f5f9"/>`;
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">${back}
+      <path d="M8.5 17h10a4 4 0 0 0 .4-7.98A5.4 5.4 0 0 0 8.3 10.3 3.4 3.4 0 0 0 8.5 17z" fill="#94a3b8" stroke="#0f172a" stroke-width="0.8"/>
+      <g stroke="#7dd3fc" stroke-width="1.6" stroke-linecap="round"><line x1="11" y1="19" x2="10.3" y2="22"/><line x1="14.5" y1="19" x2="13.8" y2="22"/><line x1="18" y1="19" x2="17.3" y2="22"/></g></svg>`;
   }
   // סופת רעמים: ענן כהה, ברק וטיפות
   function stormIcon(size = 36) {
@@ -824,6 +836,13 @@
       const thunder = /<polygon/.test(wxIcon(now, now + 2 * HOUR));
       const rainIc = () => thunder ? stormIcon(S) : cloudRainIcon('#94a3b8', false, S);
       if (radar.here) return rainIc();
+      const cs = castSummary();
+      if (cs && cs.cells && cs.cells.some(c => c === true)) {    // יבש עכשיו, המכ"ם צופה גשם בשעתיים
+        const src0 = store.mix || store.blend, h0 = src0 && src0.hourly;
+        let d0 = 1;
+        if (h0 && h0.is_day) for (let j = 0; j < h0.time.length; j++) { const e = parseLocal(h0.time[j]).getTime(); if (e > now && e - HOUR <= now) { d0 = h0.is_day[j]; break; } }
+        return sunRainIcon(d0, S);
+      }
       radarDry = true;              // המכ"ם לא רואה גשם במיקום – האייקון מראה את השמיים עכשיו (הצפי בטקסט ובציר)
     }
     const src = store.mix || store.blend, h = src && src.hourly;
@@ -1282,6 +1301,23 @@
     if (v < 5) return ['y', v < 10 ? v.toFixed(1).replace(/\.0$/, '') : Math.round(v), 'גשם'];
     return ['r', v < 10 ? v.toFixed(1).replace(/\.0$/, '') : Math.round(v), 'גשם חזק'];
   }
+  // ענן לבן קטן; מספר הטיפות = עוצמה (2 = גשם מועט, 4 = גשם חזק)
+  function dropsCloudIcon(n, size = 20) {
+    const xs = n >= 4 ? [6, 10, 14, 18] : [9, 15];
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+      <path d="M6.5 14h11a4.5 4.5 0 0 0 .5-8.97A6 6 0 0 0 6.2 6.5 3.8 3.8 0 0 0 6.5 14z" fill="#f1f5f9"/>
+      <g stroke="#38bdf8" stroke-width="2" stroke-linecap="round">${xs.map(x => `<line x1="${x}" y1="16.5" x2="${x - 1}" y2="20.5"/>`).join('')}</g></svg>`;
+  }
+  // אייקון לקוביית מודל: לפי הקודים והכמות של המודל עצמו בחלון
+  function planIcon(k, hrs, sum) {
+    const hh = store[k] && store[k].hourly; if (!hh) return '';
+    let code = 0, day = 0;
+    for (const x of hrs) { const j = hh.time.indexOf(x.t); if (j < 0) continue; const c = hh.weather_code[j] ?? 0; code = isThunderCode(c) ? 95 : (code === 95 ? 95 : Math.max(code, c)); if (hh.is_day && hh.is_day[j]) day++; }
+    if (isThunderCode(code)) return stormIcon(20);
+    if (sum != null && sum >= 5) return dropsCloudIcon(4, 20);     // גשם חזק: 5 מ"מ ומעלה בחלון
+    if (sum != null && sum >= 0.2) return dropsCloudIcon(2, 20);   // מעט גשם/טפטוף: 0.2-5 מ"מ
+    return skyIcon(code >= 3 ? 3 : code, day > 0, 20);
+  }
   function renderPlan() {
     const body = document.getElementById('planBody');
     const days = planFill();
@@ -1294,7 +1330,7 @@
     });
     const tiles = per.map(p => {
       const [c, num, w] = planWord(p.sum);
-      return `<div class="pl-tile ${c}"><div class="m">${MODELS[p.k].label.split(' · ')[0]} · ${MODELS[p.k].label.split(' · ')[1].split(' ')[0]}</div><b>${num}</b><div class="w">${w}${p.partial ? ' *' : ''}</div></div>`;
+      return `<div class="pl-tile ${c}"><div class="m">${MODELS[p.k].label.split(' · ')[0]} · ${MODELS[p.k].label.split(' · ')[1].split(' ')[0]}</div><b class="pl-num">${num}<span class="pl-ic">${planIcon(p.k, hrs, p.sum)}</span></b><div class="w">${w}${p.partial ? ' *' : ''}</div></div>`;
     }).join('');
     const sums = per.map(p => p.sum).filter(v => v != null);
     const wet = sums.filter(v => v >= 0.2).length;
@@ -1302,6 +1338,7 @@
     if (sums.length) {
       const med = median(sums);
       const txt = wet === 0 ? 'כל המודלים: יבש' : wet === sums.length ? `כל המודלים צופים גשם` : `${wet} מתוך ${sums.length} מודלים צופים גשם`;
+      document.getElementById('plTitleIc').innerHTML = wet * 2 > sums.length ? dropsCloudIcon(median(sums) >= 5 ? 4 : 2, 20) : wet ? sunRainIcon(1, 20) : sunIcon(20);
       verdict = `<div class="pl-sum">${txt} · חציון <b>${med < 0.2 ? '0' : med.toFixed(1).replace(/\.0$/, '')} מ"מ</b> ב-${hrs.length} שעות</div>`;
     }
     let table = '';
