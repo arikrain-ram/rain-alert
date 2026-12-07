@@ -281,8 +281,9 @@
     /* כרטיס "עכשיו" 4.43: סטטוס גדול, ציר שעתיים, תיבת תחזית אחת */
     .hero { display: flex; align-items: center; gap: 10px; margin: 2px 0 8px; }
     .hero-txt { flex: 1; min-width: 0; }
-    .hero .radar-line { font-size: 1.22rem; line-height: 1.3; margin: 0 0 3px; }
-    .hero .cast-line { font-size: 0.9rem; line-height: 1.4; margin: 0; }
+    .hero .cast-line { font-size: 1.12rem; font-weight: 800; line-height: 1.35; margin: 0 0 4px; }
+    .hero .radar-line { font-size: 0.86rem; line-height: 1.35; margin: 0; }
+    .hero .radar-line.calm { animation: none; }
     .hero-age { font-size: 0.7rem; color: var(--muted); margin-top: 3px; }
     .hero .bc-note { margin: 0; }
     .now-card .bc-title { align-items: flex-start; }
@@ -823,9 +824,7 @@
       const thunder = /<polygon/.test(wxIcon(now, now + 2 * HOUR));
       const rainIc = () => thunder ? stormIcon(S) : cloudRainIcon('#94a3b8', false, S);
       if (radar.here) return rainIc();
-      const cs = castSummary();
-      if (cs && cs.cells && cs.cells.some(c => c === true)) return rainIc();
-      if (cs) radarDry = true;      // המכ"ם לא רואה גשם לשעתיים – לא מציגים גשם
+      radarDry = true;              // המכ"ם לא רואה גשם במיקום – האייקון מראה את השמיים עכשיו (הצפי בטקסט ובציר)
     }
     const src = store.mix || store.blend, h = src && src.hourly;
     if (!h) return '';
@@ -837,7 +836,14 @@
       if (h.is_day) isDay = h.is_day[j];
       if ((h.precipitation[j] ?? 0) >= 0.3) wet = true;
     }
-    if (radarDry) return skyIcon(code >= 3 ? 3 : Math.min(code, 2), isDay, S);
+    if (radarDry) {
+      let c = 0, d = 1;
+      for (let j = 0; j < h.time.length; j++) {
+        const end = parseLocal(h.time[j]).getTime();
+        if (end > now && end - HOUR <= now) { c = h.weather_code[j] ?? 0; if (h.is_day) d = h.is_day[j]; break; }
+      }
+      return skyIcon(c >= 3 ? 3 : c, d, S);
+    }
     if (isThunderCode(code)) return stormIcon(S);
     return wet ? cloudRainIcon('#94a3b8', false, S) : skyIcon(code >= 3 ? 3 : code, isDay, S);
   }
@@ -852,7 +858,8 @@
     if (radar) {
       const age = Math.max(0, Math.round((now - radar.time) / 60000));
       const cs = castSummary();
-      hero.innerHTML = `<div class="radar-line">${radarLine()}</div>${cs ? `<div class="cast-line">${cs.text}</div>` : ''}<div class="hero-age">מכ"ם ${age < 1 ? 'מעכשיו' : `לפני ${age} דק'`}</div>`;
+      // סיכום המצב (תכלת) למעלה; שורת המכ"ם בצהוב קטן מתחתיו, מהבהבת רק כשיורד גשם במיקום
+      hero.innerHTML = `${cs ? `<div class="cast-line">${cs.text}</div>` : ''}<div class="radar-line${radar.here ? '' : ' calm'}">${radarLine()}</div><div class="hero-age">מכ"ם ${age < 1 ? 'מעכשיו' : `לפני ${age} דק'`}</div>`;
     } else {
       hero.innerHTML = `<div class="bc-note" style="font-size:0.85rem">אין כרגע מכ"ם עדכני באפליקציה · למכ"ם החי לחץ על הסמל ←</div>`;
     }
@@ -1631,7 +1638,7 @@
       else {
         const stop = pts.find(p => p.m > start.m && !p.wet);
         mkSeg(start.m, stop ? stop.m : null, 'wet');
-        text = `צפי מכ"ם: יבש עכשיו · גשם ${start.m < 5 ? 'בדקות הקרובות' : fmt(start.m)}` + (stop ? ` למשך ~${Math.max(5, Math.round((stop.m - start.m) / 5) * 5)} דק'` : '');
+        text = `צפי מכ"ם: הפוגה עכשיו · הגשם יתחדש ${start.m < 5 ? 'בדקות הקרובות' : fmt(start.m)}` + (stop ? ` למשך ~${Math.max(5, Math.round((stop.m - start.m) / 5) * 5)} דק'` : '');
       }
     }
     const cells = [];
