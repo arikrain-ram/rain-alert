@@ -267,6 +267,7 @@
     body.wdg > *:not(#breakCard) { display: none !important; }
     body.wdg #breakCard { margin: 0; padding: 8px 10px; border: none; }
     body.wdg #breakCard .bc-title, body.wdg #breakBody { display: none; }
+    body.wdg .hero-ic { width: auto; }
     body.wdg .hero { flex-direction: column-reverse; align-items: center; text-align: center; margin: 0; }
     body.wdg #nowIcon svg { width: 64px; height: 64px; }
     body.wdg .radar-line { animation: none; font-size: 0.85rem; }
@@ -284,8 +285,11 @@
     .hero .cast-line { font-size: 0.9rem; line-height: 1.4; margin: 0; }
     .hero-age { font-size: 0.7rem; color: var(--muted); margin-top: 3px; }
     .hero .bc-note { margin: 0; }
-    .hero-btn { flex: none; min-width: 76px; min-height: 76px; justify-content: center; gap: 2px; padding: 6px 8px; }
+    .now-card .bc-title { align-items: flex-start; }
+    .hero-btn { flex: none; min-width: 72px; min-height: 60px; justify-content: center; gap: 1px; padding: 4px 8px; }
     .hero-btn small { font-size: 0.68rem; }
+    .hero-ic { flex: none; width: 56px; display: flex; justify-content: center; }
+    .hero-ic svg { width: 56px; height: 56px; }
     .cast-wrap { margin: 0 0 8px; }
     .cast-h { font-size: 0.7rem; color: var(--muted); margin-bottom: 4px; }
     .cast-wrap .cast-bar { direction: rtl; margin: 0; }
@@ -311,6 +315,7 @@
     .fc-txt.wet { color: #7dd3fc; }
     .fc-txt.dry { color: #86efac; }
     .fc-txt small { color: var(--muted); font-weight: 500; }
+    .fc-brk { display: flex; align-items: center; gap: 8px; }
     .fc-brk + .fc-brk { margin-top: 6px; }
     .fc-brk.active { border-inline-start: 3px solid var(--green); padding-inline-start: 6px; }
     .fc-brk .bc-range { display: block; font-size: 0.92rem; }
@@ -367,10 +372,10 @@
   <div id="alertBanner"><button class="close" onclick="hideBanner()">✕</button><div id="alertText"></div></div>
 
   <div class="now-card" id="breakCard">
-    <div class="bc-title"><span>עכשיו ו-24 שעות קרובות</span></div>
+    <div class="bc-title"><span>עכשיו ו-24 שעות קרובות</span><a id="radarLink" class="radar-btn hero-btn" href="https://www.weather2day.co.il/rain-radar-google" target="_blank" rel="noopener" title="מכ&quot;ם עננים · Weather2day" onclick="event.stopPropagation()"><span id="radarIcon"></span><small>מכ"ם עננים ↗</small></a></div>
     <div class="hero">
       <div class="hero-txt" id="heroTxt"><div class="bc-now none">מחשב...</div></div>
-      <a id="radarLink" class="radar-btn hero-btn" href="https://www.weather2day.co.il/rain-radar-google" target="_blank" rel="noopener" title="מכ&quot;ם עננים · Weather2day" onclick="event.stopPropagation()"><span id="nowIcon"></span><small>מכ"ם עננים ↗</small></a>
+      <span class="hero-ic" id="nowIcon"></span>
     </div>
     <div id="breakBody"></div>
   </div>
@@ -434,11 +439,11 @@
     </ul>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.43 · 07/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.44 · 07/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.43';
+  const APP_VERSION = '4.44';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -486,13 +491,36 @@
   }
 
   // ---------- icons ----------
-  // מטרייה עם טיפות – לשורת 48 השעות
-  function umbrellaIcon(size = 36) {
+  // כמה עננים – לכפתור "מכ"ם עננים"
+  function cloudsIcon(size = 36) {
     return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
-      <path d="M12 4a8.5 8.5 0 0 0-8.5 8h17A8.5 8.5 0 0 0 12 4z" fill="#3b82f6"/>
-      <path d="M12 4c-2.2 2-3 5-3 8M12 4c2.2 2 3 5 3 8" stroke="#1e3a8a" stroke-width="0.9"/>
-      <path d="M12 12v6.5a1.8 1.8 0 0 1-3.6 0" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/>
-      <g stroke="#7dd3fc" stroke-width="1.5" stroke-linecap="round"><line x1="5" y1="1.5" x2="4.4" y2="3"/><line x1="19.5" y1="1.5" x2="18.9" y2="3"/><line x1="18" y1="15" x2="17.4" y2="16.6"/><line x1="5.5" y1="15" x2="4.9" y2="16.6"/></g></svg>`;
+      <path d="M9 11.5h8.5a3.6 3.6 0 0 0 .4-7.18A4.8 4.8 0 0 0 8.8 5.5 3 3 0 0 0 9 11.5z" fill="#cbd5e1"/>
+      <path d="M4.5 19.5h11a4.5 4.5 0 0 0 .5-8.97A6 6 0 0 0 4.2 12 3.8 3.8 0 0 0 4.5 19.5z" fill="#94a3b8" stroke="#0f172a" stroke-width="0.8"/></svg>`;
+  }
+  // סופת רעמים: ענן כהה, ברק וטיפות
+  function stormIcon(size = 36) {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+      <path d="M6.5 14h11a4.5 4.5 0 0 0 .5-8.97A6 6 0 0 0 6.2 6.5 3.8 3.8 0 0 0 6.5 14z" fill="#64748b"/>
+      <polygon points="12.5,12.5 9.5,18 12,18 11,23 15.5,16 13,16 14,12.5" fill="#facc15" stroke="#0f172a" stroke-width="0.5"/>
+      <g stroke="#7dd3fc" stroke-width="1.6" stroke-linecap="round"><line x1="7.5" y1="16" x2="6.7" y2="19.5"/><line x1="17.5" y1="16" x2="16.7" y2="19.5"/></g></svg>`;
+  }
+  // אייקון לפי מזג האוויר הצפוי בחלון זמן (שקלול): סופה > גשם > שמיים לפי קוד וקיום יום
+  function wxIcon(start, end, size = 38) {
+    const src = store.mix || store.blend, h = src && src.hourly;
+    if (!h) return cloudIcon(size);
+    let code = 0, wet = false, day = 0, n = 0;
+    for (let j = 0; j < h.time.length; j++) {
+      const e = parseLocal(h.time[j]).getTime();
+      if (e <= start || e - HOUR >= end) continue;
+      const c = h.weather_code[j] ?? 0;
+      if (isThunderCode(c)) code = 95; else if (code !== 95) code = Math.max(code, c);
+      if ((h.precipitation[j] ?? 0) >= 0.3) wet = true;
+      if (h.is_day) day += h.is_day[j] ? 1 : 0;
+      n++;
+    }
+    if (isThunderCode(code)) return stormIcon(size);
+    if (wet || isRainCode(code)) return cloudRainIcon('#94a3b8', false, size);
+    return skyIcon(code >= 3 ? 3 : code, n ? day > 0 : 1, size);   // שמש אם יש בהפוגה שעות יום
   }
   function moonIcon(size = 20) {
     return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
@@ -719,7 +747,7 @@
     const mmTxt = v => v >= 1 ? `כ-${Math.round(v)} מ"מ` : 'מעט';
     const mm = v => `<span class="pill mm">${mmTxt(v)}</span>`;
     const row = (cls, ic, txt) => `<div class="fc-row"><span class="fc-ic">${ic}</span><div class="fc-body"><div class="fc-lbl">תחזית המודלים ל-48 שעות</div><div class="fc-txt ${cls}">${txt}</div></div></div>`;
-    if (!big.length) return row('dry', partlyIcon(1, 38), 'לא צפוי גשם משמעותי');
+    if (!big.length) return row('dry', wxIcon(nowTs, nowTs + 48 * HOUR), 'לא צפוי גשם משמעותי');
     const parts = [];
     const first = big[0];
     if (first.start <= nowTs) parts.push(`גשם עד ${when(first.end)} ${mm(first.mm)}`);
@@ -729,7 +757,7 @@
     // הכמות מופיעה פעם אחת, ליד כל תקופה. סה"כ רק כשיש תקופות שלא פורטו
     const total = hrs.reduce((t, x) => t + corrMm(x), 0);
     const tail = big.length > 2 ? `<br><small>סה"כ ${mmTxt(total)}</small>` : '';
-    return row('wet', umbrellaIcon(38), parts.join(' · ') + tail);
+    return row('wet', wxIcon(first.start, first.end), parts.join(' · ') + tail);
   }
 
   function forecastAnalysis(a, nowTs = Date.now()) {
@@ -792,9 +820,11 @@
     const S = 44;
     let radarDry = false;
     if (radar && now - radar.time < 30 * 60000) {
-      if (radar.here) return cloudRainIcon('#94a3b8', false, S);
+      const thunder = /<polygon/.test(wxIcon(now, now + 2 * HOUR));
+      const rainIc = () => thunder ? stormIcon(S) : cloudRainIcon('#94a3b8', false, S);
+      if (radar.here) return rainIc();
       const cs = castSummary();
-      if (cs && cs.cells && cs.cells.some(c => c === true)) return cloudRainIcon('#94a3b8', false, S);
+      if (cs && cs.cells && cs.cells.some(c => c === true)) return rainIc();
       if (cs) radarDry = true;      // המכ"ם לא רואה גשם לשעתיים – לא מציגים גשם
     }
     const src = store.mix || store.blend, h = src && src.hourly;
@@ -808,7 +838,8 @@
       if ((h.precipitation[j] ?? 0) >= 0.3) wet = true;
     }
     if (radarDry) return skyIcon(code >= 3 ? 3 : Math.min(code, 2), isDay, S);
-    return wet ? cloudRainIcon('#94a3b8', isThunderCode(code), S) : skyIcon(Math.min(code, 3), isDay, S);
+    if (isThunderCode(code)) return stormIcon(S);
+    return wet ? cloudRainIcon('#94a3b8', false, S) : skyIcon(code >= 3 ? 3 : code, isDay, S);
   }
 
   function renderBreaks() {
@@ -816,6 +847,7 @@
     const now = Date.now();
     const hero = document.getElementById('heroTxt');
     document.getElementById('nowIcon').innerHTML = nowIconSvg(now);
+    document.getElementById('radarIcon').innerHTML = cloudsIcon(44);
     // סטטוס גדול: מה המכ"ם רואה, הצפי שלו, ובקטן כמה המכ"ם טרי (שעה אחת בלבד בכרטיס)
     if (radar) {
       const age = Math.max(0, Math.round((now - radar.time) / 60000));
@@ -849,12 +881,13 @@
       const from = b.inProgress ? 'מעכשיו' : `מ${at(b.start)}`;
       const range = b.open ? from : `${from} עד ${at(b.end)}`;
       const meta = b.open ? 'הגשם נגמר' : `${fmtDur(b.durMin)} ללא גשם`;
-      list += `<div class="fc-brk ${b.inProgress ? 'active' : ''}">
+      const bEnd = b.open ? Math.min(b.end, now + 24 * HOUR) : b.end;
+      list += `<div class="fc-brk ${b.inProgress ? 'active' : ''}"><div class="fc-body">
         <span class="bc-range">${range}</span>
         <span class="pill dry">${meta}</span>
-      </div>`;
+      </div><span class="fc-ic">${wxIcon(Math.max(b.start, now), bEnd)}</span></div>`;
     }
-    if (list) list = `<div class="fc-row"><span class="fc-ic">${partlyIcon(1, 38)}</span><div class="fc-body"><div class="fc-lbl">הפוגות לפי התחזית</div>${list}</div></div>`;
+    if (list) list = `<div class="fc-row fc-brks"><div class="fc-body"><div class="fc-lbl">הפוגות לפי התחזית</div>${list}</div></div>`;
     const box = forecastSummary48(now) + list;
     body.innerHTML = head + (box ? `<div class="fc-box">${box}</div>` : '');
   }
