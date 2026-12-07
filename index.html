@@ -200,7 +200,11 @@
     .set-h { font-size: 0.8rem; color: var(--text); font-weight: 700; margin: 4px 0 6px; }
     .set-panel .st-form { display: flex; }
     .pl-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
-    .pl-ctl { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; font-size: 0.8rem; color: var(--muted); }
+    .pl-title { font-size: 0.95rem; font-weight: 800; margin-bottom: 8px; }
+    .pl-ctl { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; font-size: 0.85rem; color: var(--muted); }
+    .pl-ctl .pl-lbl { min-width: 44px; }
+    .pl-ctl select { flex: 1; min-width: 0; }
+    .pl-tiles { margin-top: 8px; }
     .pl-ctl select { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 5px 6px; font-size: 0.85rem; font-family: inherit; }
     .pl-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .pl-tile { border: 1px solid var(--border); border-radius: 10px; padding: 8px 4px; text-align: center; background: var(--bg); }
@@ -323,12 +327,9 @@
   </div>
 
   <div class="pl-card" id="planCard">
-    <div class="bc-title"><span>נרטב או לא? · חלון זמן לפי מודל</span></div>
-    <div class="pl-ctl">
-      <select id="plDay" onchange="planChanged()"></select>
-      <span>משעה</span><select id="plFrom" onchange="planChanged()"></select>
-      <span>עד</span><select id="plTo" onchange="planChanged()"></select>
-    </div>
+    <div class="pl-title">חלון זמן לפי 3 מודלים</div>
+    <div class="pl-ctl"><span class="pl-lbl">תאריך:</span><select id="plDay" onchange="planChanged()"></select></div>
+    <div class="pl-ctl"><span class="pl-lbl">משעה</span><select id="plFrom" onchange="planChanged()"></select><span class="pl-lbl">עד</span><select id="plTo" onchange="planChanged()"></select></div>
     <div id="planBody"><div class="st-msg">מחשב...</div></div>
   </div>
 
@@ -351,11 +352,11 @@
     <span>לחיצה על יום פותחת פירוט שעתי.</span>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.33 · 07/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.34 · 07/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.33';
+  const APP_VERSION = '4.34';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
