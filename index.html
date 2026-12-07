@@ -197,6 +197,20 @@
     .set-panel.show { display: block; }
     .set-h { font-size: 0.8rem; color: var(--text); font-weight: 700; margin: 4px 0 6px; }
     .set-panel .st-form { display: flex; }
+    .pl-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+    .pl-ctl { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; font-size: 0.8rem; color: var(--muted); }
+    .pl-ctl select { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 5px 6px; font-size: 0.85rem; font-family: inherit; }
+    .pl-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .pl-tile { border: 1px solid var(--border); border-radius: 10px; padding: 8px 4px; text-align: center; background: var(--bg); }
+    .pl-tile .m { font-size: 0.72rem; color: var(--muted); }
+    .pl-tile b { display: block; font-size: 1.35rem; line-height: 1.2; margin: 2px 0; }
+    .pl-tile .w { font-size: 0.75rem; font-weight: 700; }
+    .pl-tile.dry .w { color: var(--green); } .pl-tile.lt .w { color: #7dd3fc; }
+    .pl-tile.y { border-color: var(--yellow); } .pl-tile.y .w { color: var(--yellow); }
+    .pl-tile.r { border-color: var(--red); } .pl-tile.r .w { color: var(--red); }
+    .pl-sum { margin-top: 8px; font-size: 0.85rem; text-align: center; }
+    .pl-more { background: none; border: none; color: var(--accent); font-size: 0.78rem; cursor: pointer; display: block; margin: 6px auto 0; font-family: inherit; }
+    .pl-card table.cmp { margin-top: 6px; }
     .now-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
     .now-card .bc-now { margin-bottom: 4px; font-size: 1.08rem; font-weight: 800; line-height: 1.35; }
     .now-card .bc-now.wet, .now-card .bc-now.dry { color: #7dd3fc; }
@@ -306,6 +320,16 @@
     <div id="stBody"></div>
   </div>
 
+  <div class="pl-card" id="planCard">
+    <div class="bc-title"><span>נרטב או לא? · חלון זמן לפי מודל</span></div>
+    <div class="pl-ctl">
+      <select id="plDay" onchange="planChanged()"></select>
+      <span>משעה</span><select id="plFrom" onchange="planChanged()"></select>
+      <span>עד</span><select id="plTo" onchange="planChanged()"></select>
+    </div>
+    <div id="planBody"><div class="st-msg">מחשב...</div></div>
+  </div>
+
   <div class="sum-line" id="sumLine"></div>
 
   <div class="tabs2">
@@ -325,11 +349,11 @@
     <span>לחיצה על יום פותחת פירוט שעתי.</span>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.31 · 05/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.32 · 07/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.31';
+  const APP_VERSION = '4.32';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -1061,7 +1085,93 @@
     store.mix = { daily, hourly };
   }
 
-  function renderAll() { buildMix(); renderTable(); renderBreaks(); checkAlerts(); loadRadar(); }
+  // ---------- נרטב או לא? חלון זמן לפי מודל ----------
+  const PLAN_KEY = 'rain_plan_v1';
+  let plan = null, planOpen = false;
+  function planDefault() {
+    const n = new Date(); let f = n.getHours() + 1; if (f > 23) f = 23;
+    return { day: 0, from: f, to: Math.min(24, f + 4) };
+  }
+  function planFill() {
+    const base = store.mix || store.blend || store.ecmwf;
+    const dEl = document.getElementById('plDay'), fEl = document.getElementById('plFrom'), tEl = document.getElementById('plTo');
+    if (!base || !base.daily) return false;
+    if (!plan) { plan = safeParse(lsGet(PLAN_KEY)) || planDefault(); }
+    const days = base.daily.time.slice(0, 10);
+    if (plan.day >= days.length) plan.day = 0;
+    dEl.innerHTML = days.map((d, i) => {
+      const [yy, mo, dd] = d.split('-').map(Number);
+      const l = i === 0 ? 'היום' : i === 1 ? 'מחר' : DAYS_HE[new Date(yy, mo - 1, dd).getDay()];
+      return `<option value="${i}">${l} ${dd}.${mo}</option>`;
+    }).join('');
+    const hh = h => String(h).padStart(2, '0') + ':00';
+    fEl.innerHTML = Array.from({ length: 24 }, (_, h) => `<option value="${h}">${hh(h)}</option>`).join('');
+    tEl.innerHTML = Array.from({ length: 24 }, (_, h) => `<option value="${h + 1}">${hh(h + 1)}</option>`).join('');
+    if (plan.to <= plan.from) plan.to = Math.min(24, plan.from + 1);
+    dEl.value = plan.day; fEl.value = plan.from; tEl.value = plan.to;
+    return days;
+  }
+  function planChanged() {
+    plan = { day: +document.getElementById('plDay').value, from: +document.getElementById('plFrom').value, to: +document.getElementById('plTo').value };
+    if (plan.to <= plan.from) plan.to = Math.min(24, plan.from + 1);
+    try { localStorage.setItem(PLAN_KEY, JSON.stringify(plan)); } catch (e) {}
+    renderPlan();
+  }
+  function togglePlan() { planOpen = !planOpen; renderPlan(); }
+  // Open-Meteo: ערך שעתי בשעה T = גשם בשעה שלפני T. חלון 14-18 = הערכים של 15:00..18:00
+  function planHourTimes(dateStr, from, to) {
+    const [yy, mo, dd] = dateStr.split('-').map(Number);
+    const out = [];
+    for (let h = from + 1; h <= to; h++) {
+      const dt = new Date(yy, mo - 1, dd, h);
+      const t = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}T${String(dt.getHours()).padStart(2, '0')}:00`;
+      out.push({ t, label: `${String(h - 1).padStart(2, '0')}–${String(h).padStart(2, '0')}` });
+    }
+    return out;
+  }
+  function planVal(k, t) {
+    const hh = store[k] && store[k].hourly; if (!hh) return null;
+    const j = hh.time.indexOf(t); return j < 0 ? null : hh.precipitation[j];
+  }
+  function planWord(v) {
+    if (v == null) return ['', '–', 'אין נתון'];
+    if (v < 0.2) return ['dry', '0', 'יבש'];
+    if (v < 1) return ['lt', v.toFixed(1), 'טפטוף'];
+    if (v < 5) return ['y', v < 10 ? v.toFixed(1).replace(/\.0$/, '') : Math.round(v), 'גשם'];
+    return ['r', v < 10 ? v.toFixed(1).replace(/\.0$/, '') : Math.round(v), 'גשם חזק'];
+  }
+  function renderPlan() {
+    const body = document.getElementById('planBody');
+    const days = planFill();
+    if (!days) { body.innerHTML = '<div class="st-msg">אין נתוני מודלים כרגע.</div>'; return; }
+    const hrs = planHourTimes(days[plan.day], plan.from, plan.to);
+    const per = CMP.map(k => {
+      const vals = hrs.map(h => planVal(k, h.t));
+      const got = vals.filter(v => v != null);
+      return { k, vals, sum: got.length ? got.reduce((a, b) => a + b, 0) : null, partial: got.length > 0 && got.length < vals.length };
+    });
+    const tiles = per.map(p => {
+      const [c, num, w] = planWord(p.sum);
+      return `<div class="pl-tile ${c}"><div class="m">${MODELS[p.k].label.split(' · ')[0]} · ${MODELS[p.k].label.split(' · ')[1].split(' ')[0]}</div><b>${num}</b><div class="w">${w}${p.partial ? ' *' : ''}</div></div>`;
+    }).join('');
+    const sums = per.map(p => p.sum).filter(v => v != null);
+    const wet = sums.filter(v => v >= 0.2).length;
+    let verdict = '';
+    if (sums.length) {
+      const med = median(sums);
+      const txt = wet === 0 ? 'כל המודלים: יבש' : wet === sums.length ? `כל המודלים צופים גשם` : `${wet} מתוך ${sums.length} מודלים צופים גשם`;
+      verdict = `<div class="pl-sum">${txt} · חציון <b>${med < 0.2 ? '0' : med.toFixed(1).replace(/\.0$/, '')} מ"מ</b> ב-${hrs.length} שעות</div>`;
+    }
+    let table = '';
+    if (planOpen) {
+      const rows = hrs.map((h, i) => `<tr><td>${h.label}</td>${per.map(p => { const v = p.vals[i]; return v == null ? '<td class="z">·</td>' : `<td class="${v >= 4 ? 'r' : v >= 1.5 ? 'y' : v < 0.1 ? 'z' : ''}">${v < 0.1 ? '0' : v.toFixed(1).replace(/\.0$/, '')}</td>`; }).join('')}</tr>`).join('');
+      table = `<table class="cmp"><thead><tr><th>שעה</th>${CMP.map(k => `<th>${MODELS[k].short}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
+    }
+    const note = per.some(p => p.partial) ? '<div class="st-msg">* חלק מהשעות מחוץ לטווח המודל</div>' : '';
+    body.innerHTML = `<div class="pl-tiles">${tiles}</div>${verdict}${note}<button class="pl-more" onclick="togglePlan()">${planOpen ? 'סגור פירוט שעתי ▲' : 'פירוט שעתי ▼'}</button>${table}`;
+  }
+
+  function renderAll() { buildMix(); renderTable(); renderBreaks(); renderPlan(); checkAlerts(); loadRadar(); }
 
   async function loadAllData() {
     const statusEl = document.getElementById('lastUpdated');
@@ -1591,7 +1701,7 @@
     initLocation();
     loadSettings();
     const parsed = safeParse(lsGet(CACHE_KEY));
-    if (parsed && parsed.store && parsed.key === locKey()) { store = parsed.store; lastFetchTs = parsed.ts || 0; buildMix(); renderTable(); renderBreaks(); }
+    if (parsed && parsed.store && parsed.key === locKey()) { store = parsed.store; lastFetchTs = parsed.ts || 0; buildMix(); renderTable(); renderBreaks(); renderPlan(); }
     loadAllData();
     setInterval(() => { renderBreaks(); checkAlerts(); if (Date.now() - radarTs > (RADAR_WORKER ? 3 : 10) * 60000) loadRadar(); }, 60 * 1000);        // כל דקה
     setInterval(loadAllData, 30 * 60 * 1000);                                  // רענון נתונים כל 30 דק'
