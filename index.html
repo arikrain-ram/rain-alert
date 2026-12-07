@@ -295,15 +295,16 @@
     .cast-seg span { border-top: 2px solid; font-size: 0.62rem; font-weight: 700; text-align: center; padding-top: 1px; white-space: nowrap; }
     .cast-seg .dry { border-color: #86efac; color: #86efac; }
     .cast-seg .wet { border-color: #38bdf8; color: #7dd3fc; }
-    .cast-wrap .cast-axis { display: block; position: relative; height: 13px; margin: 3px 0 0; }
+    .cast-wrap .cast-axis { display: block; direction: rtl; position: relative; height: 13px; margin: 3px 0 0; }
     .cast-wrap .cast-axis span { position: absolute; top: 0; transform: translateX(50%); white-space: nowrap; }
     .cast-wrap .cast-axis span:first-child { transform: none; }
     .cast-wrap .cast-axis span:last-child { transform: none; right: auto !important; left: 0; }
     .fc-box { background: var(--card-sub); border-radius: 10px; padding: 2px 10px; }
     .fc-row { display: flex; gap: 8px; align-items: flex-start; padding: 8px 0; }
     .fc-row + .fc-row { border-top: 1px solid var(--border); }
-    .fc-ic { flex: none; width: 22px; padding-top: 1px; }
-    .fc-ic svg { width: 22px; height: 22px; }
+    .fc-row { align-items: center; }
+    .fc-ic { flex: none; order: 2; width: 40px; display: flex; justify-content: center; }
+    .fc-ic svg { width: 38px; height: 38px; }
     .fc-body { flex: 1; min-width: 0; }
     .fc-lbl { font-size: 0.7rem; color: var(--muted); font-weight: 600; margin-bottom: 2px; }
     .fc-txt { font-size: 0.9rem; font-weight: 700; line-height: 1.6; }
@@ -369,7 +370,7 @@
     <div class="bc-title"><span>עכשיו ו-24 שעות קרובות</span></div>
     <div class="hero">
       <div class="hero-txt" id="heroTxt"><div class="bc-now none">מחשב...</div></div>
-      <a id="radarLink" class="radar-btn hero-btn" href="https://www.weather2day.co.il/rain-radar-google" target="_blank" rel="noopener" title="מכ&quot;ם גשם · Weather2day" onclick="event.stopPropagation()"><span id="nowIcon"></span><small>מכ"ם גשם ↗</small></a>
+      <a id="radarLink" class="radar-btn hero-btn" href="https://www.weather2day.co.il/rain-radar-google" target="_blank" rel="noopener" title="מכ&quot;ם עננים · Weather2day" onclick="event.stopPropagation()"><span id="nowIcon"></span><small>מכ"ם עננים ↗</small></a>
     </div>
     <div id="breakBody"></div>
   </div>
@@ -412,7 +413,7 @@
     <ul>
       <li>תחזית: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (רישיון CC BY 4.0), שלושה מודלים: אירופאי ECMWF IFS 9 ק"מ, גרמני ICON (DWD), אמריקאי GFS (NOAA).</li>
       <li>מכ"ם: השירות המטאורולוגי הישראלי (שמ"ט), דרך שרת ביניים שמתעדכן כל כמה דקות, וגיבוי מ-GitHub. תמונה ישנה מ-20 דקות לא מוצגת.</li>
-      <li>מכ"ם חי (כפתור "מכ"ם גשם"): <a href="https://www.weather2day.co.il/rain-radar-google" target="_blank" rel="noopener">Weather2day</a>, אתר חיצוני.</li>
+      <li>מכ"ם חי (כפתור "מכ"ם עננים"): <a href="https://www.weather2day.co.il/rain-radar-google" target="_blank" rel="noopener">Weather2day</a>, אתר חיצוני.</li>
       <li>תחנה מקומית: Weather Underground, כשהתחנה משדרת.</li>
       <li>חיפוש מיקום: © תורמי <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (Nominatim), Open-Meteo Geocoding, BigDataCloud.</li>
     </ul>
@@ -485,6 +486,14 @@
   }
 
   // ---------- icons ----------
+  // מטרייה עם טיפות – לשורת 48 השעות
+  function umbrellaIcon(size = 36) {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+      <path d="M12 4a8.5 8.5 0 0 0-8.5 8h17A8.5 8.5 0 0 0 12 4z" fill="#3b82f6"/>
+      <path d="M12 4c-2.2 2-3 5-3 8M12 4c2.2 2 3 5 3 8" stroke="#1e3a8a" stroke-width="0.9"/>
+      <path d="M12 12v6.5a1.8 1.8 0 0 1-3.6 0" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/>
+      <g stroke="#7dd3fc" stroke-width="1.5" stroke-linecap="round"><line x1="5" y1="1.5" x2="4.4" y2="3"/><line x1="19.5" y1="1.5" x2="18.9" y2="3"/><line x1="18" y1="15" x2="17.4" y2="16.6"/><line x1="5.5" y1="15" x2="4.9" y2="16.6"/></g></svg>`;
+  }
   function moonIcon(size = 20) {
     return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
       <path d="M14.5 3.5a8.5 8.5 0 1 0 6 13.5A7 7 0 0 1 14.5 3.5z" fill="#f1f5f9"/></svg>`;
@@ -710,7 +719,7 @@
     const mmTxt = v => v >= 1 ? `כ-${Math.round(v)} מ"מ` : 'מעט';
     const mm = v => `<span class="pill mm">${mmTxt(v)}</span>`;
     const row = (cls, ic, txt) => `<div class="fc-row"><span class="fc-ic">${ic}</span><div class="fc-body"><div class="fc-lbl">תחזית המודלים ל-48 שעות</div><div class="fc-txt ${cls}">${txt}</div></div></div>`;
-    if (!big.length) return row('dry', skyIcon(1, 1, 22), 'לא צפוי גשם משמעותי');
+    if (!big.length) return row('dry', partlyIcon(1, 38), 'לא צפוי גשם משמעותי');
     const parts = [];
     const first = big[0];
     if (first.start <= nowTs) parts.push(`גשם עד ${when(first.end)} ${mm(first.mm)}`);
@@ -720,7 +729,7 @@
     // הכמות מופיעה פעם אחת, ליד כל תקופה. סה"כ רק כשיש תקופות שלא פורטו
     const total = hrs.reduce((t, x) => t + corrMm(x), 0);
     const tail = big.length > 2 ? `<br><small>סה"כ ${mmTxt(total)}</small>` : '';
-    return row('wet', cloudRainIcon('#7dd3fc', false, 22), parts.join(' · ') + tail);
+    return row('wet', umbrellaIcon(38), parts.join(' · ') + tail);
   }
 
   function forecastAnalysis(a, nowTs = Date.now()) {
@@ -845,7 +854,7 @@
         <span class="pill dry">${meta}</span>
       </div>`;
     }
-    if (list) list = `<div class="fc-row"><span class="fc-ic">${skyIcon(1, 1, 22)}</span><div class="fc-body"><div class="fc-lbl">הפוגות לפי התחזית</div>${list}</div></div>`;
+    if (list) list = `<div class="fc-row"><span class="fc-ic">${partlyIcon(1, 38)}</span><div class="fc-body"><div class="fc-lbl">הפוגות לפי התחזית</div>${list}</div></div>`;
     const box = forecastSummary48(now) + list;
     body.innerHTML = head + (box ? `<div class="fc-box">${box}</div>` : '');
   }
