@@ -76,12 +76,12 @@
     .bc-now.dry { color: var(--green); }
     .bc-now.none { color: var(--muted); font-weight: 600; }
     .bc-item {
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
       padding: 7px 8px; border-radius: 8px; background: var(--card-sub); margin-bottom: 4px; font-size: 0.88rem;
     }
     .bc-item.active { border: 1px solid var(--green); }
-    .bc-range { font-weight: 700; }
-    .bc-meta { color: var(--muted); font-size: 0.78rem; text-align: left; }
+    .bc-range { font-weight: 700; color: var(--text); white-space: nowrap; }
+    .bc-meta { color: var(--muted); font-size: 0.82rem; }
     .conf-high { color: var(--green); }
     .conf-mid { color: var(--yellow); }
     .conf-low { color: var(--red); }
@@ -354,11 +354,11 @@
     <span>לחיצה על יום פותחת פירוט שעתי.</span>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.38 · 07/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.39 · 07/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.38';
+  const APP_VERSION = '4.39';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
