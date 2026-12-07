@@ -443,11 +443,11 @@
     </ul>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.45 · 07/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.46 · 07/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.45';
+  const APP_VERSION = '4.46';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -1667,7 +1667,7 @@
       else {
         const back = pts.find(p => p.m > stop.m && p.wet);
         mkSeg(stop.m, back ? back.m : null, 'dry');
-        text = (stop.m < 5 ? `צפי מכ"ם: הגשם נפסק כנראה` : `צפי מכ"ם: יורד עכשיו · הפסקה ${fmt(stop.m)}`) + (back ? ` למשך ~${Math.max(5, Math.round((back.m - stop.m) / 5) * 5)} דק'` : ' · אחריה יבש עד שעתיים');
+        text = `צפי מכ"ם: יורד עכשיו · הפסקה ${stop.m < 5 ? 'בדקות הקרובות' : fmt(stop.m)}` + (back ? ` למשך ~${Math.max(5, Math.round((back.m - stop.m) / 5) * 5)} דק'` : ' · אחריה יבש עד שעתיים');
       }
     } else {
       const start = pts.find(p => p.m > 0 && p.wet);
