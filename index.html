@@ -266,18 +266,56 @@
     body.wdg { padding: 6px; max-width: none; }
     body.wdg > *:not(#breakCard) { display: none !important; }
     body.wdg #breakCard { margin: 0; padding: 8px 10px; border: none; }
-    body.wdg #breakCard .bc-title > span:first-child { display: none; }
-    body.wdg #breakCard .bc-title { justify-content: center; font-size: 1rem; }
+    body.wdg #breakCard .bc-title, body.wdg #breakBody { display: none; }
+    body.wdg .hero { flex-direction: column-reverse; align-items: center; text-align: center; margin: 0; }
     body.wdg #nowIcon svg { width: 64px; height: 64px; }
-    body.wdg #breakBody > :not(.radar-line):not(.cast-line) { display: none; }
-    body.wdg .radar-line { animation: none; font-size: 0.85rem; text-align: center; }
-    body.wdg .cast-line { font-size: 0.85rem; text-align: center; }
+    body.wdg .radar-line { animation: none; font-size: 0.85rem; }
+    body.wdg .cast-line { font-size: 0.85rem; }
     .radar-btn { display: inline-flex; flex-direction: column; align-items: center; gap: 0; text-decoration: none; background: var(--card-sub); border: 1px solid var(--border); border-radius: 12px; padding: 4px 8px 3px; }
     .radar-btn:active { transform: scale(0.95); }
     .radar-btn small { font-size: 0.62rem; color: var(--accent); font-weight: 700; line-height: 1; }
     .fc-line { font-size: 0.88rem; font-weight: 700; padding: 6px 8px; margin: 4px 0 6px; border-radius: 8px; line-height: 1.5; }
     .fc-line.wet { background: rgba(56,189,248,0.12); color: #7dd3fc; }
     .fc-line.dry { background: rgba(34,197,94,0.1); color: #86efac; }
+    /* כרטיס "עכשיו" 4.43: סטטוס גדול, ציר שעתיים, תיבת תחזית אחת */
+    .hero { display: flex; align-items: center; gap: 10px; margin: 2px 0 8px; }
+    .hero-txt { flex: 1; min-width: 0; }
+    .hero .radar-line { font-size: 1.22rem; line-height: 1.3; margin: 0 0 3px; }
+    .hero .cast-line { font-size: 0.9rem; line-height: 1.4; margin: 0; }
+    .hero-age { font-size: 0.7rem; color: var(--muted); margin-top: 3px; }
+    .hero .bc-note { margin: 0; }
+    .hero-btn { flex: none; min-width: 76px; min-height: 76px; justify-content: center; gap: 2px; padding: 6px 8px; }
+    .hero-btn small { font-size: 0.68rem; }
+    .cast-wrap { margin: 0 0 8px; }
+    .cast-h { font-size: 0.7rem; color: var(--muted); margin-bottom: 4px; }
+    .cast-wrap .cast-bar { direction: rtl; margin: 0; }
+    .cast-wrap .cast-bar i { height: 14px; }
+    .cast-wrap .cast-bar i.now { outline: 2px solid #f8fafc; outline-offset: 1px; }
+    .cast-seg { display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; direction: rtl; margin-top: 3px; }
+    .cast-seg span { border-top: 2px solid; font-size: 0.62rem; font-weight: 700; text-align: center; padding-top: 1px; white-space: nowrap; }
+    .cast-seg .dry { border-color: #86efac; color: #86efac; }
+    .cast-seg .wet { border-color: #38bdf8; color: #7dd3fc; }
+    .cast-wrap .cast-axis { display: block; position: relative; height: 13px; margin: 3px 0 0; }
+    .cast-wrap .cast-axis span { position: absolute; top: 0; transform: translateX(50%); white-space: nowrap; }
+    .cast-wrap .cast-axis span:first-child { transform: none; }
+    .cast-wrap .cast-axis span:last-child { transform: none; right: auto !important; left: 0; }
+    .fc-box { background: var(--card-sub); border-radius: 10px; padding: 2px 10px; }
+    .fc-row { display: flex; gap: 8px; align-items: flex-start; padding: 8px 0; }
+    .fc-row + .fc-row { border-top: 1px solid var(--border); }
+    .fc-ic { flex: none; width: 22px; padding-top: 1px; }
+    .fc-ic svg { width: 22px; height: 22px; }
+    .fc-body { flex: 1; min-width: 0; }
+    .fc-lbl { font-size: 0.7rem; color: var(--muted); font-weight: 600; margin-bottom: 2px; }
+    .fc-txt { font-size: 0.9rem; font-weight: 700; line-height: 1.6; }
+    .fc-txt.wet { color: #7dd3fc; }
+    .fc-txt.dry { color: #86efac; }
+    .fc-txt small { color: var(--muted); font-weight: 500; }
+    .fc-brk + .fc-brk { margin-top: 6px; }
+    .fc-brk.active { border-inline-start: 3px solid var(--green); padding-inline-start: 6px; }
+    .fc-brk .bc-range { display: block; font-size: 0.92rem; }
+    .pill { display: inline-block; font-size: 0.76rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; line-height: 1.5; white-space: nowrap; vertical-align: 1px; }
+    .pill.mm { background: #1e3a5f; color: #bae6fd; }
+    .pill.dry { background: rgba(34,197,94,0.16); color: #86efac; }
     .loader { text-align: center; padding: 36px 12px; color: var(--muted); font-size: 0.9rem; }
     bdi { unicode-bidi: isolate; direction: ltr; }
   </style>
@@ -328,8 +366,12 @@
   <div id="alertBanner"><button class="close" onclick="hideBanner()">✕</button><div id="alertText"></div></div>
 
   <div class="now-card" id="breakCard">
-    <div class="bc-title"><span>עכשיו ו-24 שעות קרובות</span><span style="display:flex;align-items:center;gap:6px"><a id="radarLink" class="radar-btn" href="https://www.weather2day.co.il/rain-radar-google" target="_blank" rel="noopener" title="מכ&quot;ם גשם · Weather2day" onclick="event.stopPropagation()"><span id="nowIcon"></span><small>מכ"ם גשם ↗</small></a><span id="bcClock"></span></span></div>
-    <div id="breakBody"><div class="bc-now none">מחשב...</div></div>
+    <div class="bc-title"><span>עכשיו ו-24 שעות קרובות</span></div>
+    <div class="hero">
+      <div class="hero-txt" id="heroTxt"><div class="bc-now none">מחשב...</div></div>
+      <a id="radarLink" class="radar-btn hero-btn" href="https://www.weather2day.co.il/rain-radar-google" target="_blank" rel="noopener" title="מכ&quot;ם גשם · Weather2day" onclick="event.stopPropagation()"><span id="nowIcon"></span><small>מכ"ם גשם ↗</small></a>
+    </div>
+    <div id="breakBody"></div>
   </div>
 
   <div class="st-card" id="stCard" style="display:none">
@@ -391,11 +433,11 @@
     </ul>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.42 · 07/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.43 · 07/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.42';
+  const APP_VERSION = '4.43';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -665,18 +707,20 @@
     }
     const big = per.filter(p => p.mm >= 0.5);
     const when = t => `<bdi>${dayLabel(t, nowTs)}${hhmm(t)}</bdi>`;
-    const mm = v => v >= 1 ? `כ-${Math.round(v)} מ"מ` : 'מעט';
-    if (!big.length) return '<div class="fc-line dry">תחזית המודלים ל-48 שעות: לא צפוי גשם משמעותי</div>';
+    const mmTxt = v => v >= 1 ? `כ-${Math.round(v)} מ"מ` : 'מעט';
+    const mm = v => `<span class="pill mm">${mmTxt(v)}</span>`;
+    const row = (cls, ic, txt) => `<div class="fc-row"><span class="fc-ic">${ic}</span><div class="fc-body"><div class="fc-lbl">תחזית המודלים ל-48 שעות</div><div class="fc-txt ${cls}">${txt}</div></div></div>`;
+    if (!big.length) return row('dry', skyIcon(1, 1, 22), 'לא צפוי גשם משמעותי');
     const parts = [];
     const first = big[0];
-    if (first.start <= nowTs) parts.push(`גשם עד ${when(first.end)} (${mm(first.mm)})`);
-    else parts.push(`יבש עד ${when(first.start)} · אחר כך גשם עד ${when(first.end)} (${mm(first.mm)})`);
-    if (big[1]) parts.push(`עוד גשם ${when(big[1].start)}–${when(big[1].end)} (${mm(big[1].mm)})`);
+    if (first.start <= nowTs) parts.push(`גשם עד ${when(first.end)} ${mm(first.mm)}`);
+    else parts.push(`יבש עד ${when(first.start)} · אחר כך גשם עד ${when(first.end)} ${mm(first.mm)}`);
+    if (big[1]) parts.push(`עוד גשם ${when(big[1].start)}–${when(big[1].end)} ${mm(big[1].mm)}`);
     if (big.length > 2) parts.push(`ועוד ${big.length - 2} תקופות גשם`);
     // הכמות מופיעה פעם אחת, ליד כל תקופה. סה"כ רק כשיש תקופות שלא פורטו
     const total = hrs.reduce((t, x) => t + corrMm(x), 0);
-    const tail = big.length > 2 ? `<br><small>סה"כ ${mm(total)}</small>` : '';
-    return `<div class="fc-line wet">תחזית המודלים ל-48 שעות: ${parts.join(' · ')}${tail}</div>`;
+    const tail = big.length > 2 ? `<br><small>סה"כ ${mmTxt(total)}</small>` : '';
+    return row('wet', cloudRainIcon('#7dd3fc', false, 22), parts.join(' · ') + tail);
   }
 
   function forecastAnalysis(a, nowTs = Date.now()) {
@@ -761,8 +805,16 @@
   function renderBreaks() {
     const body = document.getElementById('breakBody');
     const now = Date.now();
-    document.getElementById('bcClock').textContent = hhmm(now);
+    const hero = document.getElementById('heroTxt');
     document.getElementById('nowIcon').innerHTML = nowIconSvg(now);
+    // סטטוס גדול: מה המכ"ם רואה, הצפי שלו, ובקטן כמה המכ"ם טרי (שעה אחת בלבד בכרטיס)
+    if (radar) {
+      const age = Math.max(0, Math.round((now - radar.time) / 60000));
+      const cs = castSummary();
+      hero.innerHTML = `<div class="radar-line">${radarLine()}</div>${cs ? `<div class="cast-line">${cs.text}</div>` : ''}<div class="hero-age">מכ"ם ${age < 1 ? 'מעכשיו' : `לפני ${age} דק'`}</div>`;
+    } else {
+      hero.innerHTML = `<div class="bc-note" style="font-size:0.85rem">אין כרגע מכ"ם עדכני באפליקציה · למכ"ם החי לחץ על הסמל ←</div>`;
+    }
     const a = analyzeBreaks(store.mix || store.blend, settings.minBreak, now);
     if (!a) { body.innerHTML = `<div class="bc-now none">אין נתונים שעתיים כרגע</div>`; return; }
 
@@ -776,17 +828,11 @@
     const radarFresh = radar && now - radar.time < 30 * 60000;
     const rainNear = radarFresh && !radar.here && isFinite(radar.nearestKm) && radar.nearestKm <= 8 && radar.trend !== 'מתרחק';
 
-    let head = '';
-    if (!radar) head += `<div class="bc-note" style="font-size:0.85rem">אין כרגע מכ"ם עדכני באפליקציה · למכ"ם החי לחץ על הסמל ↖</div>`;
-    if (radar) head += `<div class="radar-line ${radar.here || radar.nearestKm <= 30 ? 'near' : ''}">${radarLine()}</div>${castHtml()}`;
-
-    // שורת ניתוח תחזית
-    head += forecastSummary48(now);
+    const head = radar ? castHtml() : '';
 
     let list = '';
     // אם בפועל יורד/מתקרב גשם – הפוגה "עכשיו" מהתחזית לא מתממשת, לא מציגים אותה
     const shown = a.breaks.filter(b => !(b.inProgress && (wetNow || rainNear)));
-    if (shown.length) list += `<div class="bc-note" style="margin:4px 0">הפוגות לפי התחזית:</div>`;
     // ניסוח אחד: יום ושעה בשני הקצוות ("ממחר 02:00 עד יום ד' 06:00 · 28 שעות ללא גשם")
     const dayWord = ts => { const d = dayLabel(ts, now).trim(); return d === '' ? 'היום' : d === 'מחר' ? 'מחר' : `יום ${d}`; };
     const at = ts => `${dayWord(ts)} <bdi>${hhmm(ts)}</bdi>`;
@@ -794,12 +840,14 @@
       const from = b.inProgress ? 'מעכשיו' : `מ${at(b.start)}`;
       const range = b.open ? from : `${from} עד ${at(b.end)}`;
       const meta = b.open ? 'הגשם נגמר' : `${fmtDur(b.durMin)} ללא גשם`;
-      list += `<div class="bc-item ${b.inProgress ? 'active' : ''}">
+      list += `<div class="fc-brk ${b.inProgress ? 'active' : ''}">
         <span class="bc-range">${range}</span>
-        <span class="bc-meta">${meta}</span>
+        <span class="pill dry">${meta}</span>
       </div>`;
     }
-    body.innerHTML = head + list;
+    if (list) list = `<div class="fc-row"><span class="fc-ic">${skyIcon(1, 1, 22)}</span><div class="fc-body"><div class="fc-lbl">הפוגות לפי התחזית</div>${list}</div></div>`;
+    const box = forecastSummary48(now) + list;
+    body.innerHTML = head + (box ? `<div class="fc-box">${box}</div>` : '');
   }
 
   // ---------- alerts ----------
@@ -1525,12 +1573,14 @@
     if (pts.length < 4) return null;
     const nowWet = !!radar.here;   // מצב עכשיו = מה שהמכ"ם רואה בפועל; הצפי רק לעתיד
     const fmt = m => m < 5 ? 'עכשיו' : `בעוד ~${Math.round(m / 5) * 5} דק'`;
-    let text;
+    let text, seg = null;
+    const mkSeg = (from, to, kind) => { const f = Math.max(0, Math.round(from / 5)), t = Math.min(24, Math.round((to ?? 120) / 5)); if (t > f) seg = { f, t, kind, min: Math.round(((to ?? 120) - from) / 5) * 5, open: to == null }; };
     if (nowWet) {
       const stop = pts.find(p => p.m > 0 && !p.wet);
       if (!stop) text = 'צפי מכ"ם: יורד עכשיו, הגשם נמשך לפחות שעתיים';
       else {
         const back = pts.find(p => p.m > stop.m && p.wet);
+        mkSeg(stop.m, back ? back.m : null, 'dry');
         text = (stop.m < 5 ? `צפי מכ"ם: הגשם נפסק כנראה` : `צפי מכ"ם: יורד עכשיו · הפסקה ${fmt(stop.m)}`) + (back ? ` למשך ~${Math.max(5, Math.round((back.m - stop.m) / 5) * 5)} דק'` : ' · אחריה יבש עד שעתיים');
       }
     } else {
@@ -1538,6 +1588,7 @@
       if (!start) text = 'צפי מכ"ם: יבש עכשיו, לא צפוי גשם בשעתיים הקרובות';
       else {
         const stop = pts.find(p => p.m > start.m && !p.wet);
+        mkSeg(start.m, stop ? stop.m : null, 'wet');
         text = `צפי מכ"ם: יבש עכשיו · גשם ${start.m < 5 ? 'בדקות הקרובות' : fmt(start.m)}` + (stop ? ` למשך ~${Math.max(5, Math.round((stop.m - start.m) / 5) * 5)} דק'` : '');
       }
     }
@@ -1546,25 +1597,23 @@
       const p = pts.reduce((a, b) => Math.abs(b.m - m) < Math.abs(a.m - m) ? b : a);
       cells.push(Math.abs(p.m - m) <= 5 ? p.wet : null);
     }
-    return { text, cells, speed: Math.round(c.speedKmh) };
+    return { text, cells, seg, speed: Math.round(c.speedKmh) };
   }
+  // ציר שעתיים (הטקסט עצמו בסטטוס למעלה): משבצת = 5 דק', הראשונה מסומנת "עכשיו", קו תחתון למקטע שהטקסט מדבר עליו
   function castHtml() {
     const cs = castSummary();
-    if (!cs) return '';
-    let bar = '';
-    if (cs.cells) {
-      bar = `<div class="cast-bar">${cs.cells.map(w => `<i class="${w === true ? 'w' : w === false ? 'd' : 'n'}"></i>`).join('')}</div>
-        <div class="cast-axis"><span>עכשיו</span><span>+30</span><span>+60</span><span>+90</span><span>+120 דק'</span></div>`;
-    }
-    return `<div class="cast-line">${cs.text}</div>${bar}`;
+    if (!cs || !cs.cells) return '';
+    const bar = `<div class="cast-bar">${cs.cells.map((w, i) => `<i class="${w === true ? 'w' : w === false ? 'd' : 'n'}${i === 0 ? ' now' : ''}"></i>`).join('')}</div>`;
+    const s = cs.seg;
+    const seg = s ? `<div class="cast-seg"><span class="${s.kind}" style="grid-column:${s.f + 1} / ${s.t + 1}">${s.kind === 'dry' ? 'יבש' : 'גשם'} ${s.open ? '' : '~'}${s.min}${s.open ? '+' : ''} דק'</span></div>` : '';
+    return `<div class="cast-wrap"><div class="cast-h">צפי מכ"ם לשעתיים הקרובות</div>${bar}${seg}
+      <div class="cast-axis"><span style="right:0">עכשיו</span><span style="right:25%"><bdi>+30</bdi></span><span style="right:50%"><bdi>+60</bdi></span><span style="right:75%"><bdi>+90</bdi></span><span><bdi>+120</bdi> דק'</span></div></div>`;
   }
 
   function radarLine() {
-    const age = Math.round((Date.now() - radar.time) / 60000);
-    const t = hhmm(radar.time) + (radar.src === 'RainViewer' ? ' (RainViewer)' : '');
-    if (radar.here) return `מכ"ם <bdi>${t}</bdi>: גשם מעל המיקום`;
-    if (!isFinite(radar.nearestKm) || radar.nearestKm > 120) return `מכ"ם <bdi>${t}</bdi>: אין גשם באזור`;
-    return `מכ"ם <bdi>${t}</bdi>: גשם הכי קרוב ${Math.round(radar.nearestKm)} ק"מ ${radar.dir}${radar.trend ? ' · ' + radar.trend : ''}`;
+    if (radar.here) return 'גשם מעל המיקום';
+    if (!isFinite(radar.nearestKm) || radar.nearestKm > 120) return 'אין גשם באזור';
+    return `גשם הכי קרוב ${Math.round(radar.nearestKm)} ק"מ ${radar.dir}${radar.trend ? ' · ' + radar.trend : ''}`;
   }
 
   // ---------- location ----------
