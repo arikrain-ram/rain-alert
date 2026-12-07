@@ -354,11 +354,11 @@
     <span>לחיצה על יום פותחת פירוט שעתי.</span>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.37 · 07/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.38 · 07/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.37';
+  const APP_VERSION = '4.38';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -750,15 +750,16 @@
     // אם בפועל יורד/מתקרב גשם – הפוגה "עכשיו" מהתחזית לא מתממשת, לא מציגים אותה
     const shown = a.breaks.filter(b => !(b.inProgress && (wetNow || rainNear)));
     if (shown.length) list += `<div class="bc-note" style="margin:4px 0">הפוגות לפי התחזית:</div>`;
+    // ניסוח אחד: יום ושעה בשני הקצוות ("ממחר 02:00 עד יום ד' 06:00 · 28 שעות ללא גשם")
+    const dayWord = ts => { const d = dayLabel(ts, now).trim(); return d === '' ? 'היום' : d === 'מחר' ? 'מחר' : `יום ${d}`; };
+    const at = ts => `${dayWord(ts)} <bdi>${hhmm(ts)}</bdi>`;
     for (const b of shown.slice(0, 4)) {
-      const range = b.open
-        ? `${dayLabel(b.start, now)}מ-<bdi>${hhmm(b.start)}</bdi> · הגשם נגמר`
-        : `<bdi>${dayLabel(b.start, now)}${hhmm(b.start)}–${hhmm(b.end)}</bdi>`;
-      const when = b.inProgress ? 'עכשיו' : `בעוד ${fmtDur((b.start - now) / 60000)}`;
-      const dur = b.open ? '' : ` · ${fmtDur(b.durMin)}`;
+      const from = b.inProgress ? 'מעכשיו' : `מ${at(b.start)}`;
+      const range = b.open ? from : `${from} עד ${at(b.end)}`;
+      const meta = b.open ? 'הגשם נגמר' : `${fmtDur(b.durMin)} ללא גשם`;
       list += `<div class="bc-item ${b.inProgress ? 'active' : ''}">
         <span class="bc-range">${range}</span>
-        <span class="bc-meta">${when}${dur}<br>${confLabel(b.maxP)}</span>
+        <span class="bc-meta">${meta}</span>
       </div>`;
     }
     body.innerHTML = head + list;
