@@ -354,11 +354,11 @@
     <span>לחיצה על יום פותחת פירוט שעתי.</span>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.36 · 07/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.37 · 07/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.36';
+  const APP_VERSION = '4.37';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -636,8 +636,10 @@
     else parts.push(`יבש עד ${when(first.start)} · אחר כך גשם עד ${when(first.end)} (${mm(first.mm)})`);
     if (big[1]) parts.push(`עוד גשם ${when(big[1].start)}–${when(big[1].end)} (${mm(big[1].mm)})`);
     if (big.length > 2) parts.push(`ועוד ${big.length - 2} תקופות גשם`);
+    // הכמות מופיעה פעם אחת, ליד כל תקופה. סה"כ רק כשיש תקופות שלא פורטו
     const total = hrs.reduce((t, x) => t + corrMm(x), 0);
-    return `<div class="fc-line wet">תחזית המודלים ל-48 שעות: ${parts.join(' · ')}<br><small>סה"כ ${mm(total)}</small></div>`;
+    const tail = big.length > 2 ? `<br><small>סה"כ ${mm(total)}</small>` : '';
+    return `<div class="fc-line wet">תחזית המודלים ל-48 שעות: ${parts.join(' · ')}${tail}</div>`;
   }
 
   function forecastAnalysis(a, nowTs = Date.now()) {
