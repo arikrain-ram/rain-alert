@@ -234,6 +234,15 @@
     @keyframes softblink { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
     @media (prefers-reduced-motion: reduce) { .radar-line { animation: none; } }
     .now-card .bc-now small { font-weight: 500; color: var(--muted); font-size: 0.75rem; }
+    .src-bar { background: rgba(234,179,8,0.10); border: 1px solid rgba(234,179,8,0.45); border-radius: 10px; padding: 6px 10px; margin: 8px 0; font-size: 0.78rem; color: #fde68a; }
+    .src-bar summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 8px; line-height: 1.4; }
+    .src-bar summary::-webkit-details-marker { display: none; }
+    .src-bar summary small { color: var(--yellow); white-space: nowrap; font-weight: 700; }
+    .src-bar[open] summary small .o { display: none; } .src-bar:not([open]) summary small .c { display: none; }
+    .src-bar ul { margin: 6px 0 2px; padding-inline-start: 16px; color: #fef3c7; }
+    .src-bar li { margin-bottom: 4px; line-height: 1.45; }
+    .src-bar h4 { margin: 8px 0 2px; font-size: 0.8rem; color: var(--yellow); }
+    .src-bar a { color: #fde68a; }
     .sum-line { font-size: 0.82rem; color: var(--muted); padding: 2px 4px 8px; }
     .sum-line b { color: var(--text); }
     .tabs2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--card); padding: 4px; border-radius: 10px; margin-bottom: 8px; border: 1px solid var(--border); }
@@ -355,11 +364,33 @@
     <span>לחיצה על יום פותחת פירוט שעתי.</span>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.40 · 07/12/2026</div>
+  <details class="src-bar" id="srcBar">
+    <summary><span>תחזית בלבד, לא ודאית. מקורות: Open-Meteo (ECMWF, ICON, GFS) ומכ"ם השירות המטאורולוגי (שמ"ט).</span><small><span class="o">פירוט ▾</span><span class="c">סגירה ▴</span></small></summary>
+    <h4>מאיפה הנתונים</h4>
+    <ul>
+      <li>תחזית: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (רישיון CC BY 4.0), שלושה מודלים: אירופאי ECMWF IFS 9 ק"מ, גרמני ICON (DWD), אמריקאי GFS (NOAA).</li>
+      <li>מכ"ם: השירות המטאורולוגי הישראלי (שמ"ט), דרך שרת ביניים שמתעדכן כל כמה דקות, וגיבוי מ-GitHub. תמונה ישנה מ-20 דקות לא מוצגת.</li>
+      <li>מכ"ם חי (כפתור "מכ"ם גשם"): <a href="https://www.weather2day.co.il/rain-radar-google" target="_blank" rel="noopener">Weather2day</a>, אתר חיצוני.</li>
+      <li>תחנה מקומית: Weather Underground, כשהתחנה משדרת.</li>
+      <li>חיפוש מיקום: © תורמי <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (Nominatim), Open-Meteo Geocoding, BigDataCloud.</li>
+    </ul>
+    <h4>איך מחושב</h4>
+    <ul>
+      <li>גשם: חציון של 3 המודלים. רוח וטמפרטורה: ממוצע של 3 המודלים.</li>
+      <li>"יורד עכשיו" נקבע רק לפי מכ"ם או תחנה, לא לפי תחזית.</li>
+    </ul>
+    <h4>הסתייגות</h4>
+    <ul>
+      <li>המודלים חלוקים לפעמים, והתחזית יכולה להשתנות עד הרגע האחרון. לשימוש אישי, לא להחלטות בטיחות, חקלאות או כסף.</li>
+      <li>שמ"ט אינו צד לפרסום המידע באפליקציה ואינו אחראי לו או לשימוש בו.</li>
+    </ul>
+  </details>
+
+  <div class="status-bar" id="appVersion">גרסה 4.41 · 07/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.40';
+  const APP_VERSION = '4.41';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
