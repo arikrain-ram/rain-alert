@@ -1278,7 +1278,7 @@
     return m;
   }
   // Cloudflare Worker שמביא את תמונת המכ"ם הכי חדשה מ-IMS (ריק = רק הגיבוי מ-GitHub)
-  var RADAR_WORKER = '';
+  var RADAR_WORKER = 'https://rain-radar.arik-rain.workers.dev';
   // אותו כלל כמו radar_ims.py: פיקסל אטום וצבעוני = גשם
   async function imgToRuns(url) {
     const r = await fetch(url);
