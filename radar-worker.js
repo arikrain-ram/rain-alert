@@ -1,6 +1,7 @@
 // rain-radar: פרוקסי למכ"ם השירות המטאורולוגי (IMS) עבור אפליקציית rain-alert.
 // GET /radar          -> JSON: התמונה האחרונה ותמונה מלפני ~20 דק' (cache דקה)
 // GET /img/<ts>.png   -> תמונת המכ"ם עצמה, עם CORS (cache יום, התמונה לא משתנה)
+// GET /station?id=IBUSTA11 -> תצפית נוכחית מתחנת WU (המפתח נשמר כ-secret בשם WU_KEY, לא בקוד)
 // אין צורך ב-cron: כל בקשה מהאפליקציה מביאה את התמונה הכי חדשה שקיימת.
 
 const BASE = 'https://ims.gov.il/sites/default/files/ims_data/map_images/IMSRadar4GIS/IMSRadar4GIS_';
@@ -8,6 +9,8 @@ const HDRS = { 'User-Agent': 'Mozilla/5.0 (rain-alert personal app)', 'Referer':
 // גבולות התמונה כפי שמוגדרים באתר השירות (זהה ל-radar_ims.py)
 const BOUNDS = { n: 34.5318966003582659, e: 37.864813247553009, s: 29.4468656950938161, w: 31.7662931774178858 };
 const STEP = 5 * 60000;
+// תחנות WU מותרות בלבד, כדי שאף אחד לא ישתמש במפתח לתחנות אחרות
+const STATIONS = ['IBUSTA11', 'IACRE5', 'ISHAVE3'];
 const CORS = { 'Access-Control-Allow-Origin': '*' };
 
 const fmt = new Intl.DateTimeFormat('en-GB', {
@@ -74,6 +77,27 @@ export default {
       });
     }
 
+    if (url.pathname === '/station') {
+      const id = (url.searchParams.get('id') || '').toUpperCase();
+      if (!STATIONS.includes(id)) return json({ error: 'unknown station' }, 400, 300);
+      if (!env.WU_KEY) return json({ error: 'WU_KEY secret missing' }, 500, 30);
+      const cache = caches.default;
+      const key = new Request(origin + '/station?id=' + id);
+      const hit = await cache.match(key);
+      if (hit) return hit;
+      const r = await fetch('https://api.weather.com/v2/pws/observations/current?stationId=' + id +
+        '&format=json&units=m&numericPrecision=decimal&apiKey=' + env.WU_KEY);
+      // גם תשובת "לא משדרת" נשמרת 5 דק', כדי לא לשרוף מכסה
+      const res = r.status === 204 ? json({ error: 'offline' }, 404, 300)
+        : !r.ok ? json({ error: 'wu http ' + r.status }, 502, 30)
+        : new Response(await r.text(), {
+            headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=300' }, // 5 דק': מכסת WU היא 1,500 קריאות ביום
+          });
+      if (!r.ok) return res; // 204 נחשב ok ונשמר
+      ctx.waitUntil(cache.put(key, res.clone()));
+      return res;
+    }
+
     if (url.pathname === '/radar') {
       const cache = caches.default;
       const key = new Request(origin + '/radar');
@@ -91,6 +115,6 @@ export default {
       return res;
     }
 
-    return new Response('rain-radar: /radar', { headers: CORS });
+    return new Response('rain-radar: /radar, /station', { headers: CORS });
   },
 };
