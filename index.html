@@ -443,11 +443,11 @@
     </ul>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.48 · 08/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.49 · 08/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.48';
+  const APP_VERSION = '4.49';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -1553,6 +1553,10 @@
         if (curM[y * W + x] && prevM[(y - dy) * W + (x - dx)]) hit++;
       if (hit > best || (hit === best && Math.hypot(dx, dy) < Math.hypot(bx, by))) { best = hit; bx = dx; by = dy; }
     }
+    // התאמה חלשה או בקצה טווח החיפוש = לא נמצאה תנועה אמיתית (תאי גשם שנוצרו/התפוגגו). לא מנחשים
+    let rainS = 0;
+    for (let y = y0; y <= y1; y += 2) for (let x = x0; x <= x1; x += 2) rainS += curM[y * W + x];
+    if (best < 0.25 * rainS || Math.max(Math.abs(bx), Math.abs(by)) >= S - st) return null;
     const vx = bx / dtMin, vy = by / dtMin;    // פיקסלים לדקה
     const speedKmh = Math.hypot(vx, vy) * kmPx * 60;
     const rr = Math.max(1, Math.round(1.5 / kmPx));
