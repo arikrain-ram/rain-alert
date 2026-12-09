@@ -486,11 +486,11 @@
     </ul>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.62 · 09/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.63 · 09/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.62';
+  const APP_VERSION = '4.63';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -934,7 +934,7 @@
 
     // "עכשיו" לפי מדידה בפועל: תחנה > מכ"ם > תחזית
     let obsWet = null, src = 'לפי תחזית';
-    if (typeof stationObs !== 'undefined' && stationObs) { obsWet = (stationObs.rate || 0) > 0; src = 'תחנה ' + stationObs.id; }
+    if (typeof stationObs !== 'undefined' && stationObs) { obsWet = (stationObs.rate || 0) > 0; src = stName(stationObs.id); }
     else if (radar && now - radar.time < 30 * 60000) { obsWet = radar.here; src = 'מכ"ם'; }
     const wetNow = obsWet ?? a.wetNow;
 
@@ -1489,6 +1489,8 @@
     renderBreaks();
   }
 
+  const ST_NAMES = { IBUSTA11: 'תחנת בוסתן הגליל', ISHAVE3: 'תחנת שבי ציון', IACRE5: 'תחנת עכו' };
+  function stName(id) { return ST_NAMES[id] || ('תחנה ' + id); }
   function renderStation(mainErr) {
     const body = document.getElementById('stBody');
     const title = document.getElementById('stTitle');
@@ -1498,7 +1500,7 @@
       return;
     }
     const n = v => v == null ? '-' : (Math.round(v * 10) / 10);
-    title.textContent = `תחנה ${o.id}${o.isBackup ? ' (גיבוי)' : ''} · ${String(o.time).slice(11, 16)}`;
+    title.textContent = `${stName(o.id)}${o.isBackup ? ' (גיבוי)' : ''} · ${String(o.time).slice(11, 16)}`;
     const raining = (o.rate || 0) > 0;
     body.innerHTML = `
       <div class="st-grid">
