@@ -465,11 +465,11 @@
     </ul>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.51 · 09/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.52 · 09/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.51';
+  const APP_VERSION = '4.52';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -1711,15 +1711,15 @@
     html += `<i class="rm-me" style="left:${((gx(loc.lon) - L) * k).toFixed(1)}px;top:${((gy(loc.lat) - T) * k).toFixed(1)}px"></i>`;
     return `<div class="rmap" style="width:${size}px;height:${size}px"><div class="rm-in" style="position:absolute;left:${(-ex * size).toFixed(1)}px;top:${(-ey * size).toFixed(1)}px;width:${(VW * k).toFixed(1)}px;height:${(VH * k).toFixed(1)}px">${html}</div></div>`;
   }
-  // חלון גדול: ברירת מחדל צפון הארץ (חיפה-זיכרון-נהריה), גרירה לכל כיוון
-  const RM_CENTER = { lat: 32.79, lon: 35.02 }, RM_EX = 0.6, RM_EY = 1.5;
+  // חלון גדול: ממורכז על המיקום שנבחר, גרירה לכל כיוון
+  const RM_EX = 0.6, RM_EY = 1.5;
   let rmOff = { x: 0, y: 0 };
   function fillRadarModal() {
     const age = Math.max(0, Math.round((Date.now() - radar.time) / 60000));
     document.getElementById('rmTitle').textContent = `מכ"ם גשם ${hhmm(radar.time)} · לפני ${age} דק'`;
     const size = Math.round(Math.min(window.innerWidth * 0.94, 520) - 22);
     const box = document.getElementById('rmMap');
-    box.innerHTML = radarMapHtml(size, 90, RM_CENTER, RM_EX, RM_EY);
+    box.innerHTML = radarMapHtml(size, 90, loc, RM_EX, RM_EY);
     const map = box.querySelector('.rmap'), inner = box.querySelector('.rm-in');
     const clamp = (v, m) => Math.max(-m, Math.min(m, v));
     const apply = () => { inner.style.transform = `translate(${rmOff.x}px,${rmOff.y}px)`; };
