@@ -294,6 +294,19 @@
     .hero-btn small { font-size: 0.68rem; }
     .hero-ic { flex: none; width: 56px; display: flex; justify-content: center; }
     .hero-ic svg { width: 56px; height: 56px; }
+    /* 4.50: תמונת מכ"ם מוקטנת בכפתור, הגדלה בלחיצה */
+    .rmap { position: relative; overflow: hidden; background: #aad3df; border-radius: 8px; direction: ltr; }
+    .rmap img { position: absolute; max-width: none; pointer-events: none; }
+    .rmap .rm-tile { opacity: 0.85; }
+    .rmap .rm-me { position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -6px 0 0 -6px; border-radius: 50%; background: #ef4444; border: 2px solid #fff; box-shadow: 0 0 0 1px #0008; }
+    .radar-btn.has-map { padding: 3px 3px 2px; cursor: pointer; font: inherit; }
+    #radarModal { position: fixed; inset: 0; z-index: 9999; background: rgba(2,6,23,0.85); display: none; align-items: center; justify-content: center; padding: 12px; }
+    #radarModal.show { display: flex; }
+    .rm-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px; width: min(94vw, 520px); }
+    .rm-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; font-weight: 700; font-size: 0.9rem; }
+    .rm-head button { background: none; border: none; color: var(--muted); font-size: 1.2rem; cursor: pointer; }
+    .rm-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; font-size: 0.72rem; color: var(--muted); }
+    .rm-foot a { color: var(--accent); font-weight: 700; font-size: 0.85rem; text-decoration: none; }
     .cast-wrap { margin: 0 0 8px; }
     .cast-h { font-size: 0.7rem; color: var(--muted); margin-bottom: 4px; }
     .cast-wrap .cast-bar { direction: rtl; margin: 0; }
@@ -376,12 +389,20 @@
   <div id="alertBanner"><button class="close" onclick="hideBanner()">✕</button><div id="alertText"></div></div>
 
   <div class="now-card" id="breakCard">
-    <div class="bc-title"><span>עכשיו ו-24 שעות קרובות</span><a id="radarLink" class="radar-btn hero-btn" href="https://www.weather2day.co.il/rain-radar-google" target="_blank" rel="noopener" title="מכ&quot;ם עננים · Weather2day" onclick="event.stopPropagation()"><span id="radarIcon"></span><small>מכ"ם עננים ↗</small></a></div>
+    <div class="bc-title"><span>עכשיו ו-24 שעות קרובות</span><a id="radarLink" class="radar-btn hero-btn" href="https://www.weather2day.co.il/rain-radar-google" target="_blank" rel="noopener" title="מכ&quot;ם עננים · Weather2day" onclick="return openRadar(event)"><span id="radarIcon"></span><small id="radarCap">מכ"ם עננים ↗</small></a></div>
     <div class="hero">
       <div class="hero-txt" id="heroTxt"><div class="bc-now none">מחשב...</div></div>
-      <a class="hero-ic" id="nowIcon" href="https://www.weather2day.co.il/rain-radar-google" target="_blank" rel="noopener" title="מכ&quot;ם עננים · Weather2day" onclick="event.stopPropagation()"></a>
+      <a class="hero-ic" id="nowIcon" href="https://www.weather2day.co.il/rain-radar-google" target="_blank" rel="noopener" title="מכ&quot;ם עננים · Weather2day" onclick="return openRadar(event)"></a>
     </div>
     <div id="breakBody"></div>
+  </div>
+
+  <div id="radarModal" onclick="if (event.target === this) closeRadar()">
+    <div class="rm-box">
+      <div class="rm-head"><span id="rmTitle">מכ"ם גשם</span><button onclick="closeRadar()" title="סגור">✕</button></div>
+      <div id="rmMap"></div>
+      <div class="rm-foot"><span>מכ"ם: השירות המטאורולוגי · מפה: © OpenStreetMap</span><a href="https://www.weather2day.co.il/rain-radar-google" target="_blank" rel="noopener">מכ"ם חי ב-Weather2day ↗</a></div>
+    </div>
   </div>
 
   <div class="st-card" id="stCard" style="display:none">
@@ -443,11 +464,11 @@
     </ul>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.49 · 08/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.50 · 09/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.49';
+  const APP_VERSION = '4.50';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -872,7 +893,11 @@
     const now = Date.now();
     const hero = document.getElementById('heroTxt');
     document.getElementById('nowIcon').innerHTML = nowIconSvg(now);
-    document.getElementById('radarIcon').innerHTML = cloudsIcon(44);
+    const rImg = radar && radar.img && now - radar.time < 30 * 60000;
+    document.getElementById('radarIcon').innerHTML = rImg ? radarMapHtml(66, 34) : cloudsIcon(44);
+    document.getElementById('radarLink').classList.toggle('has-map', !!rImg);
+    document.getElementById('radarCap').textContent = rImg ? 'מכ"ם ' + hhmm(radar.time) : 'מכ"ם עננים ↗';
+    if (document.getElementById('radarModal').classList.contains('show')) fillRadarModal();
     // סטטוס גדול: מה המכ"ם רואה, הצפי שלו, ובקטן כמה המכ"ם טרי (שעה אחת בלבד בכרטיס)
     if (radar) {
       const age = Math.max(0, Math.round((now - radar.time) / 60000));
@@ -1610,7 +1635,7 @@
     const j = await r.json();
     if (Date.now() - new Date(j.time).getTime() > 20 * 60000) throw new Error('stale');
     const [cur, prev] = await Promise.all([imgToRuns(j.img), j.prevImg ? imgToRuns(j.prevImg).catch(() => null) : null]);
-    const out = { bounds: j.bounds, w: cur.W, h: cur.H, time: j.time, runs: cur.runs };
+    const out = { bounds: j.bounds, w: cur.W, h: cur.H, time: j.time, runs: cur.runs, img: j.img };
     if (prev && prev.W === cur.W && prev.H === cur.H) { out.prevTime = j.prevTime; out.prevRuns = prev.runs; }
     return out;
   }
@@ -1658,8 +1683,45 @@
       const S = Math.min(60, Math.round(70 / 60 * mins / kmPx));
       cast = nowcast(prevM, cur, t, mins, kmPx, W, H, S, Math.round(45 / kmPx));
     }
-    return { time, here: now.here, nearestKm: now.nearestKm, dir: dirHe(now.bdx, now.bdy), trend, etaMin, cast, src: 'השירות המטאורולוגי' };
+    return { time, here: now.here, nearestKm: now.nearestKm, dir: dirHe(now.bdx, now.bdy), trend, etaMin, cast, src: 'השירות המטאורולוגי', img: j.img || null, bounds: B };
   }
+
+  // תמונת המכ"ם האחרונה על מפת OSM, ממורכזת על המיקום. size בפיקסלים, spanKm רוחב התצוגה
+  function radarMapHtml(size, spanKm) {
+    const B = radar.bounds;
+    const kmPerWorldPx0 = 40075 * Math.cos(loc.lat * Math.PI / 180) / 256;
+    let z = Math.round(Math.log2(kmPerWorldPx0 * size / spanKm));
+    z = Math.max(6, Math.min(11, z));
+    const n = 256 * Math.pow(2, z);
+    const gx = lon => (lon + 180) / 360 * n;
+    const gy = lat => (1 - Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) / Math.PI) / 2 * n;
+    const view = spanKm / (kmPerWorldPx0 / Math.pow(2, z));       // רוחב התצוגה בפיקסלים של זום z
+    const k = size / view, cx = gx(loc.lon), cy = gy(loc.lat);
+    const L = cx - view / 2, T = cy - view / 2;
+    const pos = (x, y, w, h) => `left:${((x - L) * k).toFixed(1)}px;top:${((y - T) * k).toFixed(1)}px;width:${(w * k).toFixed(1)}px;height:${(h * k).toFixed(1)}px`;
+    let html = '';
+    for (let ty = Math.floor(T / 256); ty <= Math.floor((T + view) / 256); ty++)
+      for (let tx = Math.floor(L / 256); tx <= Math.floor((L + view) / 256); tx++)
+        html += `<img class="rm-tile" alt="" src="https://tile.openstreetmap.org/${z}/${tx}/${ty}.png" style="${pos(tx * 256, ty * 256, 256, 256)}">`;
+    const rx = gx(B.w), ry = gy(B.n);
+    html += `<img alt="" src="${radar.img}" style="${pos(rx, ry, gx(B.e) - rx, gy(B.s) - ry)};image-rendering:pixelated">`;
+    return `<div class="rmap" style="width:${size}px;height:${size}px">${html}<i class="rm-me"></i></div>`;
+  }
+  function fillRadarModal() {
+    const age = Math.max(0, Math.round((Date.now() - radar.time) / 60000));
+    document.getElementById('rmTitle').textContent = `מכ"ם גשם ${hhmm(radar.time)} · לפני ${age} דק'`;
+    const w = Math.min(window.innerWidth * 0.94, 520) - 22;
+    document.getElementById('rmMap').innerHTML = radarMapHtml(Math.round(w), 90);
+  }
+  function openRadar(ev) {
+    ev.stopPropagation();
+    if (!(radar && radar.img && Date.now() - radar.time < 30 * 60000)) return true;   // אין תמונה: ממשיכים ל-Weather2day
+    ev.preventDefault();
+    fillRadarModal();
+    document.getElementById('radarModal').classList.add('show');
+    return false;
+  }
+  function closeRadar() { document.getElementById('radarModal').classList.remove('show'); }
 
   // מה המכ"ם צופה לשעתיים הקרובות, מנקודת זמן "עכשיו"
   function castSummary() {
@@ -1900,7 +1962,8 @@
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
         checkVersion();
-        if (Date.now() - lastFetchTs > 15 * 60 * 1000) loadAllData(); else { renderBreaks(); checkAlerts(); }
+        // כל כניסה: מכ"ם טרי (loadAllData מושך גם אותו), תחזית אם עברו 5 דק'
+        if (Date.now() - lastFetchTs > 5 * 60 * 1000) loadAllData(); else { renderBreaks(); checkAlerts(); if (Date.now() - radarTs > 60 * 1000) loadRadar(); }
       }
     });
   })();
