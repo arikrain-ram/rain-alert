@@ -349,7 +349,7 @@
   <header>
     <button class="loc-btn" onclick="toggleLocPanel()"><span id="locName">📍 בוסתן הגליל</span><small>החלף מיקום ▾</small></button>
     <div class="hdr-actions">
-      <button class="icon-btn loc-gps" onclick="useGps()" title="המיקום שלי">◎</button>
+      <button class="icon-btn loc-gps" onclick="useGps()" title="המיקום שלי - GPS">◎</button>
       <button class="icon-btn" onclick="loadAllData()" title="רענן">↻</button>
       <button class="icon-btn" onclick="toggleSettings()" title="הגדרות">⚙</button>
     </div>
@@ -465,11 +465,11 @@
     </ul>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.53 · 09/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.54 · 09/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.53';
+  const APP_VERSION = '4.54';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -1813,16 +1813,18 @@
     renderSaved();
   }
   function renderLocUi() {
-    document.getElementById('locName').textContent = '📍 ' + loc.name + (gpsMode ? ' (GPS)' : '');
+    document.getElementById('locName').innerHTML = gpsMode
+      ? `📍 המיקום שלי - GPS<small style="display:block;font-weight:500">${escapeHtml(loc.name)}</small>`
+      : '📍 ' + escapeHtml(loc.name);
   }
   function renderSaved() {
     const el = document.getElementById('locSaved');
-    el.innerHTML = getPlaces().map((p, i) => `
-      <div class="loc-item ${Math.abs(p.lat - loc.lat) < 0.01 && Math.abs(p.lon - loc.lon) < 0.01 ? 'cur' : ''}" data-i="${i}">
+    el.innerHTML = `<div class="loc-item ${gpsMode ? 'cur' : ''}" onclick="toggleLocPanel(); useGps()"><span>◎ המיקום שלי - GPS</span></div>` + getPlaces().map((p, i) => `
+      <div class="loc-item ${!gpsMode && Math.abs(p.lat - loc.lat) < 0.01 && Math.abs(p.lon - loc.lon) < 0.01 ? 'cur' : ''}" data-i="${i}">
         <span>${escapeHtml(p.name)}</span>
         <button class="loc-del" onclick="deletePlace(${i}, event)" title="הסר">✕</button>
       </div>`).join('');
-    el.querySelectorAll('.loc-item').forEach(n => n.addEventListener('click', () => {
+    el.querySelectorAll('.loc-item[data-i]').forEach(n => n.addEventListener('click', () => {
       const p = getPlaces()[Number(n.dataset.i)]; setLocation(p, false);
     }));
   }
