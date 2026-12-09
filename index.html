@@ -112,7 +112,7 @@
     .st-det.show { display: block; }
     .st-det table { width: 100%; border-collapse: collapse; }
     .st-det td { padding: 4px 6px; border-bottom: 1px solid var(--card-sub); }
-    .st-det td:last-child { text-align: left; direction: ltr; font-weight: 700; }
+    .st-det td:last-child { text-align: left; font-weight: 700; }
     .st-det a { display: inline-block; margin-top: 6px; color: var(--accent); font-weight: 700; text-decoration: none; }
     .st-form { display: none; margin-top: 8px; gap: 6px; flex-direction: column; font-size: 0.84rem; color: var(--muted); }
     .st-form.show { display: flex; }
@@ -493,11 +493,11 @@
     </ul>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.64 · 09/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.65 · 09/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.64';
+  const APP_VERSION = '4.65';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -1503,26 +1503,26 @@
   // כל מה ש-WU מחזיר על התחנה, בטבלה
   function stDetails(o) {
     const r = o.raw || {}, m = r.metric || {};
-    const v = (x, u = '') => x == null || x === '' ? null : `${Math.round(x * 10) / 10}${u}`;
+    const v = (x, u = '') => x == null || x === '' ? null : `<bdi dir="ltr">${Math.round(x * 10) / 10}${u.startsWith('°') || u === '%' ? u : ''}</bdi>${u && !u.startsWith('°') && u !== '%' ? ' ' + u.trim() : ''}`;
+    const same = x => x != null && Math.abs(x - m.temp) < 0.05;   // מדד חום/צינה זהים לטמפ' - לא מציגים
     const rows = [
-      ['קוד התחנה', o.id],
+      ['קוד התחנה', `<bdi dir="ltr">${escapeHtml(o.id)}</bdi>`],
       ['שעת מדידה', String(o.time).slice(11, 16)],
       ['טמפרטורה', v(m.temp, '°')],
       ['לחות', v(r.humidity, '%')],
       ['נקודת טל', v(m.dewpt, '°')],
-      ['מדד חום', v(m.heatIndex, '°')],
-      ['צינת רוח', v(m.windChill, '°')],
+      ['מדד חום', same(m.heatIndex) ? null : v(m.heatIndex, '°')],
+      ['צינת רוח', same(m.windChill) ? null : v(m.windChill, '°')],
       ['רוח', v(m.windSpeed, ' קמ"ש')],
       ['משב', v(m.windGust, ' קמ"ש')],
-      ['כיוון רוח', r.winddir == null ? null : `${r.winddir}° ${degToCompassHe(r.winddir)}`],
+      ['כיוון רוח', r.winddir == null ? null : `${degToCompassHe(r.winddir)} <bdi dir="ltr">${r.winddir}°</bdi>`],
       ['לחץ אוויר', v(m.pressure, ' mb')],
       ['עוצמת גשם', v(m.precipRate, ' מ"מ/ש')],
       ['גשם היום', v(m.precipTotal, ' מ"מ')],
       ['קרינת שמש', v(r.solarRadiation, ' W/m²')],
       ['UV', v(r.uv)],
-      ['גובה', v(m.elev, ' מ\'')],
     ].filter(x => x[1] != null);
-    return `<table>${rows.map(([k, x]) => `<tr><td>${k}</td><td>${escapeHtml(x)}</td></tr>`).join('')}</table>
+    return `<table>${rows.map(([k, x]) => `<tr><td>${k}</td><td>${x}</td></tr>`).join('')}</table>
       <a href="https://www.wunderground.com/dashboard/pws/${encodeURIComponent(o.id)}" target="_blank" rel="noopener">עמוד התחנה ב-Weather Underground ↗</a>`;
   }
   function renderStation(mainErr) {
