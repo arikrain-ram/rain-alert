@@ -540,6 +540,15 @@ p { font-size: 12.5px; line-height: 1.7; margin: 4px 0; color: var(--text2); }
 .quiz-opt{display:block;width:100%;text-align:right;margin:6px 0;padding:10px 12px;border-radius:10px;border:1.5px solid var(--border2);background:var(--surface);color:var(--text);font-family:inherit;font-size:13.5px;cursor:pointer}
 .quiz-opt.ok{background:var(--green-bg);border-color:var(--green)}
 .quiz-opt.bad{background:var(--red-bg);border-color:var(--red)}
+
+#comboModal{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.4);direction:rtl}
+.modal-box{position:absolute;inset:0;background:var(--surface);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px 24px;max-width:640px;margin:0 auto}
+@media(min-width:700px){#comboModal{padding:4vh 0}.modal-box{position:relative;inset:auto;max-height:92vh;border-radius:14px;border:1.5px solid var(--border2)}}
+.modal-top{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--surface);padding:12px 0;border-bottom:1.5px solid var(--border2)}
+.modal-x{flex:none;padding:8px 14px;border-radius:20px;border:none;background:var(--blue);color:#fff;font-weight:800;font-family:inherit;font-size:14px;cursor:pointer}
+.modal-bottom-close{display:block;width:100%;margin-top:18px;padding:12px;border-radius:12px;border:none;background:var(--green);color:#fff;font-weight:800;font-family:inherit;font-size:15px;cursor:pointer}
+@media(max-width:520px){.header-search{min-width:0;flex:1 1 auto;max-width:55%}.header-search input,.header-search input:focus{width:100%;min-width:0;box-sizing:border-box}}
+html,body{overflow-x:hidden}
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -726,14 +735,15 @@ p { font-size: 12.5px; line-height: 1.7; margin: 4px 0; color: var(--text2); }
 <div class="content">
 
   <!-- COMBO MODAL -->
-  <div id="comboModal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:500;background:rgba(0,0,0,0.35);backdrop-filter:blur(2px);" onclick="if(event.target===this)closeModal()">
-    <div id="comboModalBox" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--surface);border-radius:14px;border:1.5px solid var(--border2);padding:20px;max-width:500px;width:92%;max-height:82vh;overflow-y:auto;">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
-        <div id="modalTitle" style="font-size:16px;font-weight:900;color:var(--blue);"></div>
-        <button onclick="closeModal()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text3);line-height:1;">✕</button>
+  <div id="comboModal" style="display:none" onclick="if(event.target===this)closeModal()">
+    <div id="comboModalBox" class="modal-box">
+      <div class="modal-top">
+        <div id="modalTitle" style="font-size:17px;font-weight:900;color:var(--blue);"></div>
+        <button class="modal-x" onclick="closeModal()" aria-label="סגור">✕ סגור</button>
       </div>
-      <div id="modalTags" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;"></div>
+      <div id="modalTags" style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;"></div>
       <div id="modalBody"></div>
+      <button class="modal-bottom-close" onclick="closeModal()">חזרה למדריך</button>
     </div>
   </div>
 
@@ -3684,5 +3694,6 @@ document.addEventListener('DOMContentLoaded',quizRender);
 quizRender();
 
 </script>
+<script>document.body.appendChild(document.getElementById("comboModal"));</script>
 </body>
 </html>
