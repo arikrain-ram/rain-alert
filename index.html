@@ -465,11 +465,11 @@
     </ul>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.54 · 09/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.55 · 09/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.54';
+  const APP_VERSION = '4.55';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -1459,12 +1459,11 @@
     const card = document.getElementById('stCard');
     // התחנות בבוסתן הגליל: במיקום אחר הן לא מעידות על מה שקורה שם
     if (!isHome() || (!c.key && !RADAR_WORKER) || (!c.main && !c.backup)) { stationObs = null; card.style.display = 'none'; return; }
-    card.style.display = 'block';
-    body.innerHTML = `<div class="st-msg">מתחבר לתחנה...</div>`;
     let obs = null, mainErr = null;
     if (c.main) { try { obs = await fetchObs(c.main, c.key); } catch (e) { mainErr = e.message; } }
     if (!obs && c.backup) { try { obs = await fetchObs(c.backup, c.key); obs.isBackup = true; } catch (e) {} }
     stationObs = obs;
+    card.style.display = obs ? 'block' : 'none';      // תחנה שלא משדרת פשוט לא מוצגת
     renderStation(mainErr);
     renderBreaks();
   }
@@ -1474,8 +1473,7 @@
     const title = document.getElementById('stTitle');
     const o = stationObs;
     if (!o) {
-      title.textContent = 'תחנה מקומית';
-      body.innerHTML = `<div class="st-msg">אין נתונים מהתחנות. בדוק את קוד התחנה והמפתח, או שהתחנה לא משדרת.</div>`;
+      document.getElementById('stCard').style.display = 'none';
       return;
     }
     const n = v => v == null ? '-' : (Math.round(v * 10) / 10);
@@ -1488,7 +1486,7 @@
         <div class="${raining ? 'st-rain-now' : ''}"><b>${raining ? n(o.rate) : '0'}</b><span>${raining ? 'יורד עכשיו מ"מ/ש' : 'לא יורד עכשיו'}</span></div>
         <div><b>${n(o.total)}</b><span>גשם היום מ"מ</span></div>
       </div>
-      ${o.isBackup && mainErr ? `<div class="st-msg">התחנה הראשית לא משדרת – מוצגת תחנת הגיבוי.</div>` : ''}`;
+      `;
   }
 
   // ---------- radar (RainViewer) ----------
