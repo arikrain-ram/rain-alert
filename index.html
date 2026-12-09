@@ -465,11 +465,11 @@
     </ul>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.52 · 09/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.53 · 09/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.52';
+  const APP_VERSION = '4.53';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -1975,7 +1975,7 @@
     const parsed = safeParse(lsGet(CACHE_KEY));
     if (parsed && parsed.store && parsed.key === locKey()) { store = parsed.store; lastFetchTs = parsed.ts || 0; buildMix(); renderTable(); renderBreaks(); renderPlan(); }
     loadAllData();
-    setInterval(() => { renderBreaks(); checkAlerts(); if (Date.now() - radarTs > (RADAR_WORKER ? 3 : 10) * 60000) loadRadar(); }, 60 * 1000);        // כל דקה
+    setInterval(() => { renderBreaks(); checkAlerts(); if (Date.now() - radarTs > (RADAR_WORKER ? 1 : 10) * 60000 - 5000) loadRadar(); }, 60 * 1000);        // כל דקה (IMS מפרסם במנות, לא לפספס)
     setInterval(loadAllData, 30 * 60 * 1000);                                  // רענון נתונים כל 30 דק'
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
