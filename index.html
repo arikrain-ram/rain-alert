@@ -107,6 +107,13 @@
     .st-grid b { display: block; font-size: 1.05rem; direction: ltr; }
     .st-grid span { font-size: 0.74rem; color: var(--muted); }
     .st-rain-now b { color: var(--accent); }
+    .st-more { display: block; margin: 6px auto 0; background: none; border: none; color: var(--accent); font-size: 0.84rem; font-weight: 700; cursor: pointer; }
+    .st-det { display: none; margin-top: 6px; font-size: 0.86rem; }
+    .st-det.show { display: block; }
+    .st-det table { width: 100%; border-collapse: collapse; }
+    .st-det td { padding: 4px 6px; border-bottom: 1px solid var(--card-sub); }
+    .st-det td:last-child { text-align: left; direction: ltr; font-weight: 700; }
+    .st-det a { display: inline-block; margin-top: 6px; color: var(--accent); font-weight: 700; text-decoration: none; }
     .st-form { display: none; margin-top: 8px; gap: 6px; flex-direction: column; font-size: 0.84rem; color: var(--muted); }
     .st-form.show { display: flex; }
     .st-form input { background: var(--card-sub); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 8px; font-size: 16px; direction: ltr; }
@@ -486,11 +493,11 @@
     </ul>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.63 · 09/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.64 · 09/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.63';
+  const APP_VERSION = '4.64';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -1471,7 +1478,7 @@
     const ageMin = (Date.now() - new Date(o.obsTimeUtc).getTime()) / 60000;
     if (ageMin > 60) throw new Error('stale');
     return { id, temp: o.metric.temp, wind: o.metric.windSpeed, gust: o.metric.windGust,
-             dir: o.winddir, rate: o.metric.precipRate, total: o.metric.precipTotal, time: o.obsTimeLocal };
+             dir: o.winddir, rate: o.metric.precipRate, total: o.metric.precipTotal, time: o.obsTimeLocal, raw: o };
   }
 
   async function loadStation() {
@@ -1491,6 +1498,33 @@
 
   const ST_NAMES = { IBUSTA11: 'תחנת בוסתן הגליל', ISHAVE3: 'תחנת שבי ציון', IACRE5: 'תחנת עכו' };
   function stName(id) { return ST_NAMES[id] || ('תחנה ' + id); }
+  let stDetOpen = false;
+  function toggleStDet() { stDetOpen = !stDetOpen; renderStation(); }
+  // כל מה ש-WU מחזיר על התחנה, בטבלה
+  function stDetails(o) {
+    const r = o.raw || {}, m = r.metric || {};
+    const v = (x, u = '') => x == null || x === '' ? null : `${Math.round(x * 10) / 10}${u}`;
+    const rows = [
+      ['קוד התחנה', o.id],
+      ['שעת מדידה', String(o.time).slice(11, 16)],
+      ['טמפרטורה', v(m.temp, '°')],
+      ['לחות', v(r.humidity, '%')],
+      ['נקודת טל', v(m.dewpt, '°')],
+      ['מדד חום', v(m.heatIndex, '°')],
+      ['צינת רוח', v(m.windChill, '°')],
+      ['רוח', v(m.windSpeed, ' קמ"ש')],
+      ['משב', v(m.windGust, ' קמ"ש')],
+      ['כיוון רוח', r.winddir == null ? null : `${r.winddir}° ${degToCompassHe(r.winddir)}`],
+      ['לחץ אוויר', v(m.pressure, ' mb')],
+      ['עוצמת גשם', v(m.precipRate, ' מ"מ/ש')],
+      ['גשם היום', v(m.precipTotal, ' מ"מ')],
+      ['קרינת שמש', v(r.solarRadiation, ' W/m²')],
+      ['UV', v(r.uv)],
+      ['גובה', v(m.elev, ' מ\'')],
+    ].filter(x => x[1] != null);
+    return `<table>${rows.map(([k, x]) => `<tr><td>${k}</td><td>${escapeHtml(x)}</td></tr>`).join('')}</table>
+      <a href="https://www.wunderground.com/dashboard/pws/${encodeURIComponent(o.id)}" target="_blank" rel="noopener">עמוד התחנה ב-Weather Underground ↗</a>`;
+  }
   function renderStation(mainErr) {
     const body = document.getElementById('stBody');
     const title = document.getElementById('stTitle');
@@ -1509,7 +1543,8 @@
         <div class="${raining ? 'st-rain-now' : ''}"><b>${raining ? n(o.rate) : '0'}</b><span>${raining ? 'יורד עכשיו מ"מ/ש' : 'לא יורד עכשיו'}</span></div>
         <div><b>${n(o.total)}</b><span>גשם היום מ"מ</span></div>
       </div>
-      `;
+      <button class="st-more" onclick="toggleStDet()">${stDetOpen ? 'סגור פירוט ▴' : 'פירוט התחנה ▾'}</button>
+      <div class="st-det${stDetOpen ? ' show' : ''}">${stDetails(o)}</div>`;
   }
 
   // ---------- radar (RainViewer) ----------
