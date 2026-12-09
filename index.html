@@ -493,11 +493,11 @@
     </ul>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.65 · 09/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.66 · 09/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.65';
+  const APP_VERSION = '4.66';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -1516,7 +1516,7 @@
       ['רוח', v(m.windSpeed, ' קמ"ש')],
       ['משב', v(m.windGust, ' קמ"ש')],
       ['כיוון רוח', r.winddir == null ? null : `${degToCompassHe(r.winddir)} <bdi dir="ltr">${r.winddir}°</bdi>`],
-      ['לחץ אוויר', v(m.pressure, ' mb')],
+      ['לחץ אוויר', v(m.pressure, ' מיליבר')],
       ['עוצמת גשם', v(m.precipRate, ' מ"מ/ש')],
       ['גשם היום', v(m.precipTotal, ' מ"מ')],
       ['קרינת שמש', v(r.solarRadiation, ' W/m²')],
