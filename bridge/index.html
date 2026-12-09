@@ -533,6 +533,13 @@ p { font-size: 12.5px; line-height: 1.7; margin: 4px 0; color: var(--text2); }
 .deep-ul{margin:4px 0;padding-right:18px;font-size:12.5px;line-height:1.7}
 .start-banner{display:flex;align-items:center;gap:10px;margin:8px 0;padding:10px 12px;border-radius:12px;background:var(--green-bg);border:1.5px solid var(--green);font-size:13px}
 .start-banner button{margin-right:auto;padding:6px 14px;border-radius:20px;border:none;background:var(--green);color:#fff;font-weight:800;cursor:pointer;font-family:inherit}
+.hand-in{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.hand-in label{display:flex;align-items:center;gap:6px;font-weight:800}
+.hand-in input{flex:1;min-width:0;padding:7px 9px;border:1.5px solid var(--border2);border-radius:8px;font-size:15px;font-family:inherit;background:var(--surface);color:var(--text)}
+.start-btn{padding:8px 18px;border-radius:20px;border:none;background:var(--green);color:#fff;font-weight:800;cursor:pointer;font-family:inherit;margin-top:6px}
+.quiz-opt{display:block;width:100%;text-align:right;margin:6px 0;padding:10px 12px;border-radius:10px;border:1.5px solid var(--border2);background:var(--surface);color:var(--text);font-family:inherit;font-size:13.5px;cursor:pointer}
+.quiz-opt.ok{background:var(--green-bg);border-color:var(--green)}
+.quiz-opt.bad{background:var(--red-bg);border-color:var(--red)}
 </style>
 </head>
 <body>
@@ -2104,6 +2111,160 @@ p { font-size: 12.5px; line-height: 1.7; margin: 4px 0; color: var(--text2); }
   </div>
 </div>
 
+<!-- ════ ROUND 9 — למתקדמים ════ -->
+<div id="pg_8_0" class="page">
+  <div class="card"><div class="card-head open" onclick="tog(this)"><span class="card-head-icon">🔝</span><span class="card-head-title">Smolen ו-Texas Transfer</span><span class="card-chevron">▼</span></div>
+  <div class="card-body open">
+    <div class="info info-blue"><strong>הסיטואציה:</strong> השותף פתח 1NT. יש לך 5 קלפים במייג'ור אחד ו-4 בשני, וכוח למשחק (10+). Stayman רגיל לא מספיק, כי לא ברור מי יהיה הכרוז.</div>
+    <h3><button class="combo-btn" onclick="openComboModal('Smolen')">Smolen</button></h3>
+    <ol class="deep-ol">
+      <li>אתה מכריז 2♣ (Stayman). הפותח עונה 2♦: אין לו מייג'ור של 4 קלפים.</li>
+      <li>אתה קופץ ל-3 במייג'ור <strong>הקצר</strong> (הרביעייה שלך): 3♥ = 5 ספייד ו-4 לב. 3♠ = 5 לב ו-4 ספייד. ההכרזה מחייבת משחק.</li>
+      <li>הפותח בוחר: 4 במייג'ור הארוך שלך אם יש לו 3 קלפים בו, אחרת 3NT.</li>
+    </ol>
+    <div class="example-box">📋 <strong>דוגמה:</strong> משיב <span class="bid-s">♠</span>KJ853 <span class="bid-h">♥</span>AQ64 <span class="bid-d">♦</span>74 <span class="bid-c">♣</span>82 (11 נק"ג). 1NT-2♣-2♦-3♥. עם 3 קלפי ספייד הפותח מכריז 4♠, אחרת 3NT.</div>
+    <h3><button class="combo-btn" onclick="openComboModal('Texas Transfer')">Texas Transfer</button></h3>
+    <div class="tbl-scroll"><table class="tbl"><tr><th>הכרזה</th><th>משמעות</th><th>הפותח</th></tr>
+      <tr><td>4♦</td><td>6+ קלפי לב ומשחק, בלי עניין בסלאם</td><td>מכריז 4♥</td></tr>
+      <tr><td>4♥</td><td>6+ קלפי ספייד ומשחק, בלי עניין בסלאם</td><td>מכריז 4♠</td></tr></table></div>
+    <div class="info info-gold">היתרון: היד החזקה היא הכרוז. עם עניין בסלאם עושים העברה רגילה (2♦/2♥) ואחר כך מכריזים 4NT או סדרה חדשה.</div>
+    <div class="info info-orange">צריך להסכים עם השותף שהקונבנציות האלה בשימוש.</div>
+  </div></div>
+
+  <div class="card"><div class="card-head" onclick="tog(this)"><span class="card-head-icon">❓</span><span class="card-head-title">Gerber ו-Blackwood: שאלות אסים</span><span class="card-chevron">▼</span></div>
+  <div class="card-body">
+    <div class="tbl-scroll"><table class="tbl"><tr><th>כשמשתמשים</th><th>הכרזה</th><th>תשובות</th></tr>
+      <tr><td>אחרי הכרזת NT (בלי שליט)</td><td><strong><button class="combo-btn" onclick="openComboModal('Gerber')">Gerber</button></strong> 4♣</td><td>4♦=0 או 4 אסים | 4♥=1 | 4♠=2 | 4NT=3</td></tr>
+      <tr><td>שליט לא מוסכם, או אחרי הכרזות שאינן NT</td><td><strong>Blackwood</strong> 4NT</td><td>5♣=0 או 4 | 5♦=1 | 5♥=2 | 5♠=3</td></tr>
+      <tr><td>שליט מוסכם</td><td><strong>RKCB</strong> 4NT (1430)</td><td>ראה כרטיס RKCB</td></tr></table></div>
+    <div class="info info-blue">אחרי תשובה שאלת מלכים: 5♣ ב-Gerber, 5NT ב-Blackwood. בודקים אם כל האסים קיימים, ואז מחליטים על 6 או 7.</div>
+    <div class="info info-red"><strong>טעות נפוצה:</strong> 4♣ אחרי שהשותף הכריז סדרה (לא NT) איננו Gerber.</div>
+  </div></div>
+</div>
+
+<div id="pg_8_1" class="page">
+  <div class="card"><div class="card-head open" onclick="tog(this)"><span class="card-head-icon">🛡️</span><span class="card-head-title">הגנה כשהיריב פתח 1NT</span><span class="card-chevron">▼</span></div>
+  <div class="card-body open">
+    <div class="info info-blue">היריב מימינך פתח 1NT (15–17). אתה בכוונה להפריע לו. הכלי הנפוץ הוא Landy או Cappelletti, ויש גם DONT.</div>
+    <h3><button class="combo-btn" onclick="openComboModal('Cappelletti')">Cappelletti</button></h3>
+    <div class="tbl-scroll"><table class="tbl"><tr><th>הכרזה</th><th>משמעות</th></tr>
+      <tr><td>כפל</td><td>לעונשין (יד חזקה)</td></tr>
+      <tr><td>2♣</td><td>יד חד-סדרתית: סדרה אחת ארוכה (השותף מכריז 2♦ ומתקן)</td></tr>
+      <tr><td>2♦</td><td>שני המייג'ורים</td></tr>
+      <tr><td>2♥</td><td>לב + מינור</td></tr>
+      <tr><td>2♠</td><td>ספייד + מינור</td></tr>
+      <tr><td>2NT</td><td>שני המינורים</td></tr></table></div>
+    <h3><button class="combo-btn" onclick="openComboModal('DONT')">DONT</button></h3>
+    <div class="tbl-scroll"><table class="tbl"><tr><th>הכרזה</th><th>משמעות</th></tr>
+      <tr><td>כפל</td><td>סדרה אחת (השותף מכריז 2♣ ואתה מתקן)</td></tr>
+      <tr><td>2♣</td><td>קלאב + סדרה גבוהה יותר</td></tr>
+      <tr><td>2♦</td><td>יהלום + מייג'ור</td></tr>
+      <tr><td>2♥</td><td>לב + ספייד</td></tr>
+      <tr><td>2♠</td><td>ספייד טבעי</td></tr></table></div>
+    <div class="info info-gold">Landy (2♣ = שני המייג'ורים) כבר נמצא בכרטיס ההגנה. כשבוחרים שיטה, כולם משחקים אותה. כדאי לבדוק מה הזוג שלך משחק.</div>
+  </div></div>
+
+  <div class="card"><div class="card-head" onclick="tog(this)"><span class="card-head-icon">🪜</span><span class="card-head-title">Lebensohl: כשהיריב מתערב על 1NT של השותף</span><span class="card-chevron">▼</span></div>
+  <div class="card-body">
+    <div class="info info-blue"><strong>הסיטואציה:</strong> אתה פתחת 1NT והיריב משמאלך התערב בסדרה (למשל 2♥). השותף שלך צריך לתאר יד חלשה או חזקה, ואין לו הרבה מקום.</div>
+    <div class="tbl-scroll"><table class="tbl"><tr><th>הכרזת המשיב</th><th>משמעות</th></tr>
+      <tr><td>סדרה חדשה בגובה 2</td><td>חלשה, לשחק (5+ קלפים)</td></tr>
+      <tr><td>סדרה חדשה בגובה 3</td><td>מחייבת משחק (5+ קלפים)</td></tr>
+      <tr><td>2NT (<button class="combo-btn" onclick="openComboModal('Lebensohl')">Lebensohl</button>)</td><td>העברה: הפותח מכריז 3♣. אחר כך המשיב מראה סדרה חלשה (3 מעל) או מכריז 3NT עם עצירה</td></tr>
+      <tr><td>3NT ישיר</td><td>משחק בלי עצירה או עם? בקורסים רבים: ישיר = עצירה כפולה. לכן יש לסכם עם השותף</td></tr></table></div>
+    <div class="info info-red">Lebensohl דורש הסכמה מלאה, כי אפשר לטעות בקלות. מתאים לזוגות שמתרגלים.</div>
+  </div></div>
+</div>
+
+<div id="pg_8_2" class="page">
+  <div class="card"><div class="card-head open" onclick="tog(this)"><span class="card-head-icon">🎯</span><span class="card-head-title">משיב מתקדם אחרי פתיחה בסדרה</span><span class="card-chevron">▼</span></div>
+  <div class="card-body open">
+    <h3><button class="combo-btn" onclick="openComboModal('FSF')">FSF</button></h3>
+    <div class="info info-blue"><strong>הסיטואציה:</strong> כבר הוכרזו שלוש סדרות שונות (למשל 1♦-1♠-2♣), והמשיב עם 12+ לא יודע לאן ללכת. הסדרה הרביעית (כאן 2♥) איננה אמיתית: היא מחייבת משחק ושואלת "ספר לי עוד".</div>
+    <div class="example-box">📋 <strong>זרימה:</strong> 1♦ - 1♠ - 2♣ - 2♥(FSF). הפותח עונה לפי מה שיש לו: עצירה בלב (2NT/3NT), תמיכה בספייד, או סדרה חוזרת.</div>
+    <h3>Jump Shift של המשיב</h3>
+    <div class="info info-gold">קפיצה בסדרה חדשה (1♣-2♠) מראה יד חזקה מאוד ופוטנציאל סלאם. הפותח צריך להמשיך לדבר. בדוק מול הקורס את הנקודות (בדרך כלל 17+).</div>
+    <h3><button class="combo-btn" onclick="openComboModal('Inverted Minors')">Inverted Minors</button></h3>
+    <div class="tbl-scroll"><table class="tbl"><tr><th>אחרי פתיחה 1♣ או 1♦</th><th>משמעות</th></tr>
+      <tr><td>2 במינור (העלאה פשוטה)</td><td>מחייבת: 10+ נקודות ותמיכה 5+</td></tr>
+      <tr><td>3 במינור (קפיצה)</td><td>חוסמת: חלשה עם תמיכה ארוכה</td></tr></table></div>
+    <div class="info info-orange">ההפך מהמקובל בשיטה הרגילה. צריך הסכמה.</div>
+  </div></div>
+</div>
+
+<div id="pg_8_3" class="page">
+  <div class="card"><div class="card-head open" onclick="tog(this)"><span class="card-head-icon">⚔️</span><span class="card-head-title">תחרות והחלטות</span><span class="card-chevron">▼</span></div>
+  <div class="card-body open">
+    <ol class="deep-ol">
+      <li><strong>כפל לעונשין:</strong> כשהיריב הכריז גבוה ויש לך 4 קלפים בשליט שלו עם מכובדים, ואתה מאמין שנפיל אותו.</li>
+      <li><strong>Redouble:</strong> אחרי כפל על שותפך או עליך, מראה 10+ נקודות.</li>
+      <li><strong>הקרבה:</strong> מכריזים גבוה כדי למנוע חוזה משחק של היריב, אם ההפסד שלנו קטן מהניקוד שלהם.</li>
+      <li><strong>סיבוב שלישי:</strong> אחרי ששני הצדדים הכריזו והיריב עצר בגובה נמוך, תחרה עם התאמה. עם LOTT: 9 שליטים = גובה 3.</li>
+    </ol>
+  </div></div>
+  <div class="card"><div class="card-head" onclick="tog(this)"><span class="card-head-icon">🧾</span><span class="card-head-title">ניקוד</span><span class="card-chevron">▼</span></div>
+  <div class="card-body">
+    <div class="tbl-scroll"><table class="tbl"><tr><th>ערך לקיחה (מעל 6)</th><th>נקודות</th></tr>
+      <tr><td>קלאב / יהלום</td><td>20 ללקיחה</td></tr>
+      <tr><td>לב / ספייד</td><td>30 ללקיחה</td></tr>
+      <tr><td>NT</td><td>40 ללקיחה ראשונה, 30 לכל הבאה</td></tr></table></div>
+    <div class="tbl-scroll"><table class="tbl"><tr><th>בונוס (דופליקט)</th><th>לא פגיע</th><th>פגיע</th></tr>
+      <tr><td>חלקי (Partscore)</td><td>50</td><td>50</td></tr>
+      <tr><td>משחק (Game)</td><td>300</td><td>500</td></tr>
+      <tr><td>סלאם קטן</td><td>+500</td><td>+750</td></tr>
+      <tr><td>סלאם גדול</td><td>+1000</td><td>+1500</td></tr></table></div>
+    <div class="info info-blue">משחק מלא דורש 100 נקודות מהחוזה: 3NT, 4♥, 4♠, 5♣, 5♦. נפילה לא כפולה: 50 לא פגיע, 100 פגיע, לכל נפילה.</div>
+    <div class="info info-gold">MP (נקודות מחזור): משווים את הניקוד לשאר הזוגות. IMP: ההפרש בניקוד מומר לנקודות לפי טבלה.</div>
+  </div></div>
+</div>
+
+<div id="pg_8_4" class="page">
+  <div class="card"><div class="card-head open" onclick="tog(this)"><span class="card-head-icon">🧠</span><span class="card-head-title">משחק הקלפים</span><span class="card-chevron">▼</span></div>
+  <div class="card-body open">
+    <div class="info info-blue"><strong>לפני הקלף הראשון:</strong> ספור לקיחות בטוחות (חוזה NT) או מפסידים (חוזה שליט), וקבע תוכנית. רוב הטעויות נובעות מהוצאה מהירה.</div>
+    <h3>חמש טכניקות</h3>
+    <ol class="deep-ol">
+      <li><strong>Finesse:</strong> משחקים לכיוון המכובד כדי שהיריב שמולו יצטרך לפעול ראשון. מצליח כשהמכובד אצל היריב הנכון (50%).</li>
+      <li><strong>Entries (כניסות):</strong> שמור כניסה לידך או ליד השותף כדי ליהנות מסדרה ארוכה.</li>
+      <li><strong>הוצאת שליטים:</strong> טפל תחילה במפסידים, ואז הוצא שליטים. השאר מספיק לחתוך.</li>
+      <li><strong>Safety play:</strong> עם 9 קלפים שמחסרת בהם מלכה, שחק בלי finesse (הפל). עם 8, finesse.</li>
+      <li><strong>Endplay:</strong> אילוץ יריב לשחק קלף שפותח לך לקיחה.</li>
+    </ol>
+    <div class="info info-gold">זכור "8 ever 9 never": עם 8 קלפים מחפשים את המלכה בfinesse, עם 9 משחקים להפלה.</div>
+  </div></div>
+  <div class="card"><div class="card-head" onclick="tog(this)"><span class="card-head-icon">🔑</span><span class="card-head-title">הגנה: הובלות וסימנים</span><span class="card-chevron">▼</span></div>
+  <div class="card-body">
+    <div class="tbl-scroll"><table class="tbl"><tr><th>סימן</th><th>גבוה</th><th>נמוך</th></tr>
+      <tr><td>עמדה (Attitude)</td><td>אוהב את הסדרה</td><td>לא אוהב</td></tr>
+      <tr><td>ספירה (Count)</td><td>מספר זוגי</td><td>אי-זוגי</td></tr>
+      <tr><td>העדפת סדרה</td><td>הוצא את הגבוה</td><td>הוצא את הנמוך</td></tr></table></div>
+    <div class="info info-blue">מול NT: הוביל רביעי מהארוכה והחזקה. מול שליט: הוביל סדרה עצמאית או אס/מלך.</div>
+  </div></div>
+</div>
+
+<!-- ════ ROUND 10 — תרגול ════ -->
+<div id="pg_9_0" class="page">
+  <div class="card"><div class="card-head open" onclick="tog(this)"><span class="card-head-icon">🧮</span><span class="card-head-title">מחשבון יד: מה לפתוח?</span><span class="card-chevron">▼</span></div>
+  <div class="card-body open">
+    <div class="info info-blue">הקלד את הקלפים בכל סדרה (A K Q J 10 וספרות; 10 אפשר כ-T). לדוגמה: ספייד <b>AKJ95</b>.</div>
+    <div class="hand-in">
+      <label><span class="bid-s">♠</span> <input id="hs" dir="ltr" value="AKJ95" autocomplete="off"></label>
+      <label><span class="bid-h">♥</span> <input id="hh" dir="ltr" value="Q2" autocomplete="off"></label>
+      <label><span class="bid-d">♦</span> <input id="hd" dir="ltr" value="T84" autocomplete="off"></label>
+      <label><span class="bid-c">♣</span> <input id="hc" dir="ltr" value="AJ3" autocomplete="off"></label>
+    </div>
+    <button class="start-btn" onclick="evalHand()">חשב</button>
+    <div id="handOut" class="info info-green" style="margin-top:8px"></div>
+  </div></div>
+</div>
+
+<div id="pg_9_1" class="page">
+  <div class="card"><div class="card-head open" onclick="tog(this)"><span class="card-head-icon">❓</span><span class="card-head-title">חידון הכרזות</span><span class="card-chevron">▼</span></div>
+  <div class="card-body open">
+    <div id="quizBox"></div>
+  </div></div>
+</div>
+
 <div id="pg_0_3" class="page">
 <div class="content">
 
@@ -2328,6 +2489,8 @@ const rounds = [
   { label: '🛡️ הגנה', subs: ['הובלות', 'חיתוך', 'סימונים', 'Drury+OC'] },
   { label: '🎓 למתחילים', subs: ['התחלה מכאן', 'מה מכריזים מתי'] },
   { label: 'ℹ️ אודות', subs: ['זכויות ומקורות'] },
+  { label: '🏅 למתקדמים', subs: ['NT מתקדם','הגנה מול NT','משיב מתקדם','תחרות וניקוד','משחק קלפים'] },
+  { label: '🧪 תרגול', subs: ['מחשבון יד','חידון'] },
 ];
 
 const combos = [
@@ -3429,6 +3592,93 @@ Object.assign(deepDive,{
  mistakes:['להעביר בלי חמישייה.']
 })
 });
+
+</script>
+<script>
+
+Object.assign(modalCombos,{
+'Smolen':{bid:'3♥/3♠',pts:'10+',when:'אחרי 1NT-2♣-2♦',sections:[
+ {type:'info',cls:'info-blue',text:'<strong>הסיטואציה:</strong> שותפך פתח 1NT, ענית Stayman (2♣) והוא ענה 2♦: אין לו מייג׳ור של 4 קלפים. לך יש 5-4 במייג׳ורים וכוח למשחק. השאלה: איזה מייג׳ור יהיה השליט, והפותח (היד המוסתרת) הוא זה שיבחר.'},
+ {type:'title',text:'מה מכריזים'},
+ {type:'table',rows:[['3♥','5 ספייד ו-4 לב (מחייב משחק)'],['3♠','5 לב ו-4 ספייד (מחייב משחק)']]},
+ {type:'title',text:'מה הפותח עונה'},
+ {type:'table',rows:[['עם 3 קלפים בחמישייה שלך','4 במייג׳ור החמישייה'],['בלי 3 קלפים','3NT']]},
+ {type:'flow',steps:['1NT','2♣','2♦','3♥']},
+ {type:'info',cls:'info-gold',text:'ההכרזה היא בסדרה הרביעית שלך (הקצרה): זה ה"טריק". הפותח מבין שהחמישייה היא המייג׳ור השני.'}]},
+'Texas Transfer':{bid:'4♦/4♥',pts:'10+',when:'אחרי 1NT',sections:[
+ {type:'info',cls:'info-blue',text:'<strong>הסיטואציה:</strong> שותפך פתח 1NT. יש לך 6+ קלפים במייג׳ור וכוח למשחק (ללא עניין בסלאם). אפשר לקפוץ ישר, אבל אז היד החלשה (שלך) היא הכרוז. Texas מעביר לפותח.'},
+ {type:'table',rows:[['4♦','מבקש 4♥ מהפותח'],['4♥','מבקש 4♠ מהפותח']]},
+ {type:'info',cls:'info-gold',text:'עם עניין בסלאם עושים העברה רגילה (2♦/2♥) ואחר כך ממשיכים.'}]},
+'Gerber':{bid:'4♣',pts:'—',when:'אחרי NT',sections:[
+ {type:'info',cls:'info-blue',text:'<strong>הסיטואציה:</strong> הוכרז NT (למשל 1NT-4♣), ושואלים כמה אסים יש לשותף. אסור להתבלבל: 4♣ אחרי הכרזת סדרה אינו Gerber.'},
+ {type:'table',rows:[['4♦','0 או 4 אסים'],['4♥','1 אס'],['4♠','2 אסים'],['4NT','3 אסים'],['5♣ (אחרי התשובה)','שואל כמה מלכים']]}]},
+'Lebensohl':{bid:'2NT',pts:'—',when:'אחרי התערבות על 1NT שלנו',sections:[
+ {type:'info',cls:'info-blue',text:'<strong>הסיטואציה:</strong> פתחת 1NT והיריב משמאלך התערב (למשל 2♥). השותף צריך דרך להבדיל בין יד חלשה (לשחק בגובה נמוך) ליד חזקה (משחק).'},
+ {type:'table',rows:[['סדרה חדשה בגובה 2','חלשה, לשחק'],['סדרה חדשה בגובה 3','מחייבת משחק'],['2NT','בקשה שהפותח יכריז 3♣, ואז המשיב מראה סדרה חלשה או עצירה']]},
+ {type:'info',cls:'info-red',text:'דורש הסכמה מלאה עם השותף.'}]},
+'Cappelletti':{bid:'2♣-2NT',pts:'8+',when:'אחרי 1NT יריב',sections:[
+ {type:'info',cls:'info-blue',text:'<strong>הסיטואציה:</strong> היריב מימינך פתח 1NT. אתה רוצה להפריע לו, ויש לך חלוקה.'},
+ {type:'table',rows:[['כפל','לעונשין'],['2♣','סדרה אחת ארוכה'],['2♦','שני המייג׳ורים'],['2♥','לב + מינור'],['2♠','ספייד + מינור'],['2NT','שני המינורים']]}]},
+'DONT':{bid:'כפל-2♠',pts:'8+',when:'אחרי 1NT יריב',sections:[
+ {type:'info',cls:'info-blue',text:'<strong>הסיטואציה:</strong> היריב מימינך פתח 1NT. שיטה לתאר יד לא-מאוזנת בהכרזה נמוכה.'},
+ {type:'table',rows:[['כפל','סדרה אחת (השותף מכריז 2♣ ואתה מתקן)'],['2♣','קלאב + סדרה גבוהה'],['2♦','יהלום + מייג׳ור'],['2♥','לב + ספייד'],['2♠','ספייד טבעי']]}]},
+'FSF':{bid:'סדרה רביעית',pts:'12+',when:'אחרי 3 סדרות',sections:[
+ {type:'info',cls:'info-blue',text:'<strong>הסיטואציה:</strong> הוכרזו שלוש סדרות שונות (1♦-1♠-2♣), והמשיב עם 12+ לא יודע לאן ללכת. הסדרה הרביעית (2♥) מלאכותית ומחייבת משחק.'},
+ {type:'flow',steps:['1♦','1♠','2♣','2♥']},
+ {type:'table',rows:[['הפותח עם עצירה בלב','2NT/3NT'],['הפותח עם תמיכה בספייד','מכריז אותה'],['אחרת','סדרה חוזרת']]}]},
+'Inverted Minors':{bid:'2♣/2♦',pts:'10+',when:'אחרי 1♣/1♦',sections:[
+ {type:'info',cls:'info-blue',text:'<strong>הסיטואציה:</strong> השותף פתח 1♣ או 1♦, ויש לך תמיכה של 5+ קלפים במינור שלו.'},
+ {type:'table',rows:[['2 במינור','10+ נק׳, מחייב'],['3 במינור','חלש, חוסם']]},
+ {type:'info',cls:'info-orange',text:'הפוך מהמקובל. צריך הסכמה.'}]}
+});
+function parseSuit(s){return (s||'').toUpperCase().replace(/10/g,'T').replace(/[^AKQJT2-9]/g,'');}
+function evalHand(){
+  const g=id=>parseSuit(document.getElementById(id).value);
+  const sp=g('hs'),hr=g('hh'),di=g('hd'),cl=g('hc'),all=[sp,hr,di,cl];
+  const n=all.reduce((a,x)=>a+x.length,0);const out=document.getElementById('handOut');
+  if(n!==13){out.className='info info-red';out.textContent='צריך בדיוק 13 קלפים. הוזנו '+n+'.';return;}
+  const v={A:4,K:3,Q:2,J:1};const hcp=all.join('').split('').reduce((a,c)=>a+(v[c]||0),0);
+  const L=all.map(x=>x.length),sh=[...L].sort((a,b)=>b-a);
+  const balanced=sh[3]>=2&&(sh[0]<=5)&&(sh.filter(x=>x===2).length<=1);
+  const long2=sh[0]+sh[1];
+  const m5=sp.length>=5||hr.length>=5;
+  let r='';
+  if(hcp>=23)r='2♣ (יד חזקה מאוד, 23+)';
+  else if(balanced&&hcp>=20&&hcp<=22&&!m5)r='2NT (20–22, מאוזן)';
+  else if(balanced&&hcp>=15&&hcp<=17&&!m5)r='1NT (15–17, מאוזן, בלי חמישייה במייג\'ור)';
+  else if(hcp>=12&&m5){r=(sp.length>=hr.length&&sp.length>=5)?'1♠':'1♥';if(sp.length===hr.length&&sp.length>=5)r='1♠ (שתי חמישיות: הגבוהה)';}
+  else if(hcp>=12){r=(di.length>cl.length)?'1♦':(di.length===cl.length&&di.length>=4?'1♦ (4-4: הנמוכה? בדוק בקורס)':'1♣');if(di.length===cl.length&&di.length===3)r='1♣ (3-3 במינורים)';}
+  else if(hcp+long2>=20)r='אפשר לפתוח לפי כלל 20 ('+(hcp+long2)+'): ב'+(sp.length>=5?'♠':hr.length>=5?'♥':'סדרה הארוכה');
+  else if(hcp>=6&&hcp<=10){const six=[['♠',sp],['♥',hr],['♦',di]].find(x=>x[1].length===6);r=six?'Weak Two ב-2'+six[0]+' (6 קלפים, 6–10)':'Pass';}
+  else r='Pass';
+  out.className='info info-green';
+  out.innerHTML='<b>נקודות:</b> '+hcp+'<br><b>חלוקה:</b> '+L.join('-')+' ('+(balanced?'מאוזנת':'לא מאוזנת')+')<br><b>הכרזה מוצעת:</b> '+r;
+}
+const quizQs=[
+ {q:'שותפך פתח 1NT. יש לך 9 נקודות ורביעייה בספייד. מה מכריזים?',o:['2♣ (Stayman)','2♦','3NT','Pass'],a:0,e:'עם 8+ ורביעייה במייג\'ור שואלים Stayman.'},
+ {q:'שותפך פתח 1NT. יש לך 5 לב ו-4 נקודות. מה מכריזים?',o:['2♥','2♦ (העברה)','2♣','Pass'],a:1,e:'2♦ הוא העברה ללב, והפותח יהיה הכרוז.'},
+ {q:'כמה נקודות צריך לפתוח 1NT לפי השיטה?',o:['12–14','15–17','18–19','20–22'],a:1,e:'1NT = 15–17 נקודות, מאוזן, בלי חמישייה במייג\'ור.'},
+ {q:'שותפך פתח 1♠ ויש לך 4 קלפי ספייד ו-8 נקודות. מה מכריזים ב-Bergen?',o:['3♣','3♦','3♠','2♠'],a:0,e:'3♣ = 7–9 נקודות עם 4 קלפים.'},
+ {q:'ביד של 6 קלפי לב טובים ו-7 נקודות, מה פותחים?',o:['1♥','2♥ (Weak Two)','Pass','3♥'],a:1,e:'6 קלפים ו-6–10 נקודות = Weak Two.'},
+ {q:'פתחת 1♦ וענית 1♠. מה 2♥ בסדרה הרביעית אומר?',o:['חמישייה בלב','FSF: מחייב משחק','הזמנה','חלש'],a:1,e:'סדרה רביעית מחייבת (FSF): מבקשת מידע נוסף.'},
+ {q:'מה 4♣ אחרי 1NT?',o:['Stayman','Gerber','סדרה טבעית','העברה'],a:1,e:'4♣ אחרי הכרזת NT הוא Gerber, שאלת אסים.'},
+ {q:'ביד עם 11 נק\' וחלוקה 5-4-2-2, האם פותחים לפי כלל 20?',o:['כן (20)','לא','רק במושב 4','תלוי בפגיעות'],a:0,e:'11 + 5 + 4 = 20, ולכן אפשר.'}
+];
+let qi=0,qs=0;
+function quizRender(){
+  const b=document.getElementById('quizBox');if(!b)return;
+  if(qi>=quizQs.length){b.innerHTML='<div class="info info-green"><b>סיום:</b> '+qs+' מתוך '+quizQs.length+'.</div><button class="start-btn" onclick="qi=0;qs=0;quizRender()">שוב</button>';return;}
+  const q=quizQs[qi];
+  b.innerHTML='<div class="info info-blue">שאלה '+(qi+1)+' מתוך '+quizQs.length+'<br><b>'+q.q+'</b></div>'+q.o.map((t,i)=>'<button class="quiz-opt" onclick="quizPick('+i+')">'+t+'</button>').join('')+'<div id="quizFb"></div>';
+}
+function quizPick(i){
+  const q=quizQs[qi],fb=document.getElementById('quizFb');
+  document.querySelectorAll('.quiz-opt').forEach((x,j)=>{x.disabled=true;if(j===q.a)x.classList.add('ok');else if(j===i)x.classList.add('bad');});
+  if(i===q.a)qs++;
+  fb.innerHTML='<div class="info '+(i===q.a?'info-green':'info-red')+'">'+(i===q.a?'נכון. ':'לא נכון. ')+q.e+'</div><button class="start-btn" onclick="qi++;quizRender()">הבא</button>';
+}
+document.addEventListener('DOMContentLoaded',quizRender);
+quizRender();
 
 </script>
 </body>
