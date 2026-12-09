@@ -30,7 +30,7 @@
       --card-sub: #162032;
       --border: #334155;
       --text: #f8fafc;
-      --muted: #bcc6d4;
+      --muted: #d1d9e4;
       --green: #22c55e;
       --yellow: #eab308;
       --red: #ef4444;
@@ -323,7 +323,7 @@
     .cast-seg { display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; direction: rtl; margin-top: 3px; }
     .cast-seg span { border-top: 2px solid; font-size: 0.62rem; font-weight: 700; text-align: center; padding-top: 1px; white-space: nowrap; }
     .cast-seg .dry { border-color: #86efac; color: #86efac; }
-    .cast-seg .wet { border-color: #38bdf8; color: #7dd3fc; }
+    .cast-seg .wet { border-color: #f87171; color: #f87171; }
     .cast-wrap .cast-axis { display: block; direction: rtl; position: relative; height: 13px; margin: 3px 0 0; color: #f87171; font-weight: 700; }
     .cast-wrap .cast-axis span { position: absolute; top: 0; transform: translateX(50%); white-space: nowrap; }
     .cast-wrap .cast-axis span:first-child { transform: none; }
@@ -472,11 +472,11 @@
     </ul>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.57 · 09/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.58 · 09/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.57';
+  const APP_VERSION = '4.58';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
