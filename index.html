@@ -298,7 +298,8 @@
     .rmap { position: relative; overflow: hidden; background: #aad3df; border-radius: 8px; direction: ltr; }
     .rmap img { position: absolute; max-width: none; pointer-events: none; }
     .rmap .rm-tile { opacity: 0.85; }
-    .rmap .rm-me { position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -6px 0 0 -6px; border-radius: 50%; background: #ef4444; border: 2px solid #fff; box-shadow: 0 0 0 1px #0008; }
+    .rmap .rm-me { position: absolute; width: 9px; height: 9px; margin: -6px 0 0 -6px; border-radius: 50%; background: #ef4444; border: 2px solid #fff; box-shadow: 0 0 0 1px #0008; }
+    #rmMap .rmap { touch-action: none; cursor: grab; }
     .radar-btn.has-map { padding: 3px 3px 2px; cursor: pointer; font: inherit; }
     #radarModal { position: fixed; inset: 0; z-index: 9999; background: rgba(2,6,23,0.85); display: none; align-items: center; justify-content: center; padding: 12px; }
     #radarModal.show { display: flex; }
@@ -464,11 +465,11 @@
     </ul>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.50 · 09/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.51 · 09/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.50';
+  const APP_VERSION = '4.51';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -1687,36 +1688,53 @@
   }
 
   // תמונת המכ"ם האחרונה על מפת OSM, ממורכזת על המיקום. size בפיקסלים, spanKm רוחב התצוגה
-  function radarMapHtml(size, spanKm) {
+  // ex/ey: כמה רוחבי תצוגה נוספים לצייר מכל צד, כדי שאפשר יהיה לגרור את המפה
+  function radarMapHtml(size, spanKm, c = loc, ex = 0, ey = 0) {
     const B = radar.bounds;
-    const kmPerWorldPx0 = 40075 * Math.cos(loc.lat * Math.PI / 180) / 256;
+    const kmPerWorldPx0 = 40075 * Math.cos(c.lat * Math.PI / 180) / 256;
     let z = Math.round(Math.log2(kmPerWorldPx0 * size / spanKm));
     z = Math.max(6, Math.min(11, z));
     const n = 256 * Math.pow(2, z);
     const gx = lon => (lon + 180) / 360 * n;
     const gy = lat => (1 - Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) / Math.PI) / 2 * n;
     const view = spanKm / (kmPerWorldPx0 / Math.pow(2, z));       // רוחב התצוגה בפיקסלים של זום z
-    const k = size / view, cx = gx(loc.lon), cy = gy(loc.lat);
-    const L = cx - view / 2, T = cy - view / 2;
+    const k = size / view;
+    const L = gx(c.lon) - view * (0.5 + ex), T = gy(c.lat) - view * (0.5 + ey);
+    const VW = view * (1 + 2 * ex), VH = view * (1 + 2 * ey);
     const pos = (x, y, w, h) => `left:${((x - L) * k).toFixed(1)}px;top:${((y - T) * k).toFixed(1)}px;width:${(w * k).toFixed(1)}px;height:${(h * k).toFixed(1)}px`;
     let html = '';
-    for (let ty = Math.floor(T / 256); ty <= Math.floor((T + view) / 256); ty++)
-      for (let tx = Math.floor(L / 256); tx <= Math.floor((L + view) / 256); tx++)
+    for (let ty = Math.floor(T / 256); ty <= Math.floor((T + VH) / 256); ty++)
+      for (let tx = Math.floor(L / 256); tx <= Math.floor((L + VW) / 256); tx++)
         html += `<img class="rm-tile" alt="" src="https://tile.openstreetmap.org/${z}/${tx}/${ty}.png" style="${pos(tx * 256, ty * 256, 256, 256)}">`;
     const rx = gx(B.w), ry = gy(B.n);
     html += `<img alt="" src="${radar.img}" style="${pos(rx, ry, gx(B.e) - rx, gy(B.s) - ry)};image-rendering:pixelated">`;
-    return `<div class="rmap" style="width:${size}px;height:${size}px">${html}<i class="rm-me"></i></div>`;
+    html += `<i class="rm-me" style="left:${((gx(loc.lon) - L) * k).toFixed(1)}px;top:${((gy(loc.lat) - T) * k).toFixed(1)}px"></i>`;
+    return `<div class="rmap" style="width:${size}px;height:${size}px"><div class="rm-in" style="position:absolute;left:${(-ex * size).toFixed(1)}px;top:${(-ey * size).toFixed(1)}px;width:${(VW * k).toFixed(1)}px;height:${(VH * k).toFixed(1)}px">${html}</div></div>`;
   }
+  // חלון גדול: ברירת מחדל צפון הארץ (חיפה-זיכרון-נהריה), גרירה לכל כיוון
+  const RM_CENTER = { lat: 32.79, lon: 35.02 }, RM_EX = 0.6, RM_EY = 1.5;
+  let rmOff = { x: 0, y: 0 };
   function fillRadarModal() {
     const age = Math.max(0, Math.round((Date.now() - radar.time) / 60000));
     document.getElementById('rmTitle').textContent = `מכ"ם גשם ${hhmm(radar.time)} · לפני ${age} דק'`;
-    const w = Math.min(window.innerWidth * 0.94, 520) - 22;
-    document.getElementById('rmMap').innerHTML = radarMapHtml(Math.round(w), 90);
+    const size = Math.round(Math.min(window.innerWidth * 0.94, 520) - 22);
+    const box = document.getElementById('rmMap');
+    box.innerHTML = radarMapHtml(size, 90, RM_CENTER, RM_EX, RM_EY);
+    const map = box.querySelector('.rmap'), inner = box.querySelector('.rm-in');
+    const clamp = (v, m) => Math.max(-m, Math.min(m, v));
+    const apply = () => { inner.style.transform = `translate(${rmOff.x}px,${rmOff.y}px)`; };
+    apply();
+    let st = null;
+    map.addEventListener('pointerdown', e => { st = { x: e.clientX - rmOff.x, y: e.clientY - rmOff.y }; map.setPointerCapture(e.pointerId); });
+    map.addEventListener('pointermove', e => { if (!st) return; rmOff = { x: clamp(e.clientX - st.x, RM_EX * size), y: clamp(e.clientY - st.y, RM_EY * size) }; apply(); });
+    const end = () => { st = null; };
+    map.addEventListener('pointerup', end); map.addEventListener('pointercancel', end);
   }
   function openRadar(ev) {
     ev.stopPropagation();
     if (!(radar && radar.img && Date.now() - radar.time < 30 * 60000)) return true;   // אין תמונה: ממשיכים ל-Weather2day
     ev.preventDefault();
+    rmOff = { x: 0, y: 0 };
     fillRadarModal();
     document.getElementById('radarModal').classList.add('show');
     return false;
