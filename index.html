@@ -451,6 +451,14 @@
     <span>לחיצה על יום פותחת פירוט שעתי.</span>
   </details>
 
+  <!-- Install banner -->
+  <div id="installBanner" style="display:none; background:linear-gradient(135deg,#0369a1,#0284c7); color:#fff; border-radius:12px; padding:12px 14px; margin-bottom:8px; text-align:center;">
+    <div style="font-size:0.95rem; font-weight:700; margin-bottom:6px;">📲 התקן על מסך הבית</div>
+    <div id="installMsg" style="font-size:0.82rem; line-height:1.5; margin-bottom:8px;"></div>
+    <button id="installBtn" onclick="doInstall()" style="background:#fff; color:#0369a1; border:none; border-radius:8px; padding:8px 20px; font-size:0.88rem; font-weight:700; cursor:pointer;">התקן עכשיו</button>
+    <button onclick="dismissInstall()" style="background:none; border:none; color:rgba(255,255,255,.7); font-size:0.78rem; cursor:pointer; display:block; margin:6px auto 0;">לא עכשיו</button>
+  </div>
+
   <details class="src-bar" id="srcBar">
     <summary><span>תחזית בלבד, לא ודאית, לשימוש אישי. מקורות: Open-Meteo (ECMWF, ICON, GFS) ומכ"ם השירות המטאורולוגי (שמ"ט).</span><small><span class="o">פירוט ▾</span><span class="c">סגירה ▴</span></small></summary>
     <h4>מאיפה הנתונים</h4>
@@ -1998,6 +2006,68 @@
       }
     });
   })();
+</script>
+<script>
+// Register service worker (required for PWA install)
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
+// --- Install banner logic ---
+(function(){
+  const banner = document.getElementById('installBanner');
+  const btn = document.getElementById('installBtn');
+  const msg = document.getElementById('installMsg');
+  let deferredPrompt = null;
+
+  // Don't show if already installed (standalone) or dismissed recently
+  if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) return;
+  if (localStorage.getItem('installDismissed')) return;
+
+  // Detect in-app browser (WhatsApp, Facebook, Instagram, etc.)
+  const ua = navigator.userAgent || '';
+  const inApp = /FBAN|FBAV|Instagram|Line\/|WhatsApp|Snapchat|Twitter/i.test(ua);
+  const isIos = /iPhone|iPad|iPod/i.test(ua) && !window.MSStream;
+  const isSamsung = /SamsungBrowser/i.test(ua);
+
+  // Listen for Chrome's install prompt
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault();
+    deferredPrompt = e;
+    msg.textContent = 'גישה מהירה מהמסך הראשי, בלי לחפש בדפדפן.';
+    btn.style.display = '';
+    banner.style.display = '';
+  });
+
+  // If no prompt fired after 2s, show manual instructions
+  setTimeout(function(){
+    if (deferredPrompt) return; // already handled
+    if (inApp) {
+      msg.innerHTML = 'פתחת מדפדפן פנימי (וואטסאפ).<br>לחצו על <b>⋮</b> למעלה ← <b>"פתח ב-Chrome"</b>,<br>ואז <b>⋮</b> ← <b>"הוספה למסך הבית"</b>.';
+      btn.style.display = 'none';
+      banner.style.display = '';
+    } else if (isIos) {
+      msg.innerHTML = 'לחצו על <b>⎙</b> (שיתוף) למטה ← <b>"הוספה למסך הבית"</b>.';
+      btn.style.display = 'none';
+      banner.style.display = '';
+    } else if (isSamsung) {
+      msg.innerHTML = 'לחצו על <b>☰</b> למטה ← <b>"הוספה לדף הבית"</b>.';
+      btn.style.display = 'none';
+      banner.style.display = '';
+    }
+  }, 2500);
+
+  window.doInstall = function(){
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function(r){
+      deferredPrompt = null;
+      banner.style.display = 'none';
+    });
+  };
+
+  window.dismissInstall = function(){
+    banner.style.display = 'none';
+    localStorage.setItem('installDismissed', '1');
+  };
+})();
 </script>
 </body>
 </html>
