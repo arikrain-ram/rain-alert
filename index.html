@@ -493,11 +493,11 @@
     </ul>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.66 · 09/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.67 · 11/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.66';
+  const APP_VERSION = '4.67';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -1831,6 +1831,7 @@
       const p = pts.reduce((a, b) => Math.abs(b.m - m) < Math.abs(a.m - m) ? b : a);
       cells.push(Math.abs(p.m - m) <= 5 ? p.wet : null);
     }
+    cells[0] = nowWet;   // 4.67: משבצת "עכשיו" = מה שהמכ"ם רואה בפועל, לא ההזזה
     return { text, cells, seg, speed: Math.round(c.speedKmh) };
   }
   // ציר שעתיים (הטקסט עצמו בסטטוס למעלה): משבצת = 5 דק', הראשונה מסומנת "עכשיו", קו תחתון למקטע שהטקסט מדבר עליו
