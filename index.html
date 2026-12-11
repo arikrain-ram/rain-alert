@@ -494,11 +494,11 @@
     </ul>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.72 · 11/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.73 · 11/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.72';
+  const APP_VERSION = '4.73';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -832,7 +832,7 @@
     const sumTo = h => hrs.filter(x => x.end <= nowTs + h * HOUR).reduce((t, x) => t + corrMm(x), 0);
     const n1 = v => v < 10 ? v.toFixed(1) : Math.round(v);
     const lbl = v => `${v >= 2 ? rainWord(v) : 'ללא גשם'} (<bdi>${n1(v)}</bdi> מ"מ)`;
-    const totals = `<div class="fc-tot">משוקלל 24 שעות: ${lbl(sumTo(24))}<br>משוקלל 48 שעות: ${lbl(sumTo(48))}</div>`;
+    const totals = `<div class="fc-tot">24 שעות: ${lbl(sumTo(24))}<br>48 שעות: ${lbl(sumTo(48))}</div>`;
     const row = (cls, ic, txt) => `<div class="fc-row"><span class="fc-ic">${ic}</span><div class="fc-body"><div class="fc-lbl">תחזית המודלים ל-48 שעות</div><div class="fc-txt ${cls}">${txt}</div>${totals}</div></div>`;
     if (!big.length) {
       // 4.71: בלי "משמעותי". טפטוף בחציון, או גשם קל במודל אחד – כותבים במפורש
