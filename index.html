@@ -493,11 +493,11 @@
     </ul>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.70 · 11/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.71 · 11/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.70';
+  const APP_VERSION = '4.71';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -812,7 +812,27 @@
     const inten = p => p.peak >= 4 ? 'גשם חזק' : p.peak >= 1 ? 'גשם בינוני' : 'גשם חלש';
     const mm = (v, p) => `<span class="pill mm">${p ? inten(p) + ' · ' : ''}${mmTxt(v)}</span>`;
     const row = (cls, ic, txt) => `<div class="fc-row"><span class="fc-ic">${ic}</span><div class="fc-body"><div class="fc-lbl">תחזית המודלים ל-48 שעות</div><div class="fc-txt ${cls}">${txt}</div></div></div>`;
-    if (!big.length) return row('dry', wxIcon(nowTs, nowTs + 48 * HOUR), 'לא צפוי גשם משמעותי');
+    if (!big.length) {
+      // 4.71: בלי "משמעותי". טפטוף בחציון, או גשם קל במודל אחד – כותבים במפורש
+      const dIc = wxIcon(nowTs, nowTs + 48 * HOUR);
+      if (per.length) return row('dry', dIc, `טפטוף קל ${when(per[0].start)} · ${mmTxt(per.reduce((t, p) => t + p.mm, 0))}`);
+      const odd = [];
+      for (const k of CMP) {
+        const hh = store[k] && store[k].hourly; if (!hh) continue;
+        let sum = 0, first = null;
+        for (let j = 0; j < hh.time.length; j++) {
+          const end = parseLocal(hh.time[j]).getTime();
+          if (end <= nowTs || end > nowTs + 48 * HOUR) continue;
+          const v = hh.precipitation[j] ?? 0;
+          sum += v; if (v >= 0.1 && first === null) first = end - HOUR;
+        }
+        if (sum >= 0.2) odd.push({ name: MODELS[k].label.split(' ')[0], sum, first });
+      }
+      if (!odd.length) return row('dry', dIc, 'לא צפוי גשם');
+      const mx = Math.max(...odd.map(o => o.sum)), t1 = Math.min(...odd.map(o => o.first ?? Infinity));
+      const who = odd.length === 1 ? `מודל ${odd[0].name}` : `מודלים ${odd.map(o => o.name).join(' ו')}`;
+      return row('dry', dIc, `לא צפוי גשם · ${who}: טפטוף קל${isFinite(t1) ? ' ' + when(t1) : ''} (עד ${mx.toFixed(1)} מ"מ)`);
+    }
     const parts = [];
     const first = big[0];
     if (first.start <= nowTs) parts.push(`גשם עד ${when(first.end)} ${mm(first.mm, first)}`);
@@ -1831,7 +1851,7 @@
   function castSummary() {
     if (!radar || !radar.cast) return null;
     const c = radar.cast;
-    if (c.none) return { text: 'מכ"ם: אין גשם משמעותי באזור לשעתיים הקרובות', cells: null };
+    if (c.none) return { text: 'מכ"ם: אין גשם באזור לשעתיים הקרובות', cells: null };
     const lag = (Date.now() - radar.time) / 60000;
     const pts = c.steps.filter(s => s.wet !== null).map(s => ({ m: s.k - lag, wet: s.wet })).filter(s => s.m >= -5 && s.m <= 120);
     if (pts.length < 4) return null;
