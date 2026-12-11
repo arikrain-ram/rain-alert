@@ -493,11 +493,11 @@
     </ul>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.69 · 11/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.70 · 11/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.69';
+  const APP_VERSION = '4.70';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -802,20 +802,22 @@
     for (const x of hrs) {
       if (x.mm < 0.2) continue;
       const last = per[per.length - 1];
-      if (last && x.start - last.end <= 2 * HOUR) { last.end = x.end; last.mm += corrMm(x); }
-      else per.push({ start: x.start, end: x.end, mm: corrMm(x) });
+      if (last && x.start - last.end <= 2 * HOUR) { last.end = x.end; last.mm += corrMm(x); last.peak = Math.max(last.peak, corrMm(x)); }
+      else per.push({ start: x.start, end: x.end, mm: corrMm(x), peak: corrMm(x) });
     }
     const big = per.filter(p => p.mm >= 0.5);
     const when = t => `<bdi>${dayLabel(t, nowTs)}${hhmm(t)}</bdi>`;
     const mmTxt = v => v >= 1 ? `כ-${Math.round(v)} מ"מ` : 'מעט';
-    const mm = v => `<span class="pill mm">${mmTxt(v)}</span>`;
+    // 4.70: עוצמה לפי השעה החזקה בתקופה (מ"מ/שעה)
+    const inten = p => p.peak >= 4 ? 'גשם חזק' : p.peak >= 1 ? 'גשם בינוני' : 'גשם חלש';
+    const mm = (v, p) => `<span class="pill mm">${p ? inten(p) + ' · ' : ''}${mmTxt(v)}</span>`;
     const row = (cls, ic, txt) => `<div class="fc-row"><span class="fc-ic">${ic}</span><div class="fc-body"><div class="fc-lbl">תחזית המודלים ל-48 שעות</div><div class="fc-txt ${cls}">${txt}</div></div></div>`;
     if (!big.length) return row('dry', wxIcon(nowTs, nowTs + 48 * HOUR), 'לא צפוי גשם משמעותי');
     const parts = [];
     const first = big[0];
-    if (first.start <= nowTs) parts.push(`גשם עד ${when(first.end)} ${mm(first.mm)}`);
-    else parts.push(`יבש עד ${when(first.start)} · אחר כך גשם עד ${when(first.end)} ${mm(first.mm)}`);
-    if (big[1]) parts.push(`עוד גשם ${when(big[1].start)}–${when(big[1].end)} ${mm(big[1].mm)}`);
+    if (first.start <= nowTs) parts.push(`גשם עד ${when(first.end)} ${mm(first.mm, first)}`);
+    else parts.push(`יבש עד ${when(first.start)} · אחר כך גשם עד ${when(first.end)} ${mm(first.mm, first)}`);
+    if (big[1]) parts.push(`עוד גשם ${when(big[1].start)}–${when(big[1].end)} ${mm(big[1].mm, big[1])}`);
     if (big.length > 2) parts.push(`ועוד ${big.length - 2} תקופות גשם`);
     // הכמות מופיעה פעם אחת, ליד כל תקופה. סה"כ רק כשיש תקופות שלא פורטו
     const total = hrs.reduce((t, x) => t + corrMm(x), 0);
@@ -917,6 +919,21 @@
     return wet ? cloudRainIcon('#94a3b8', false, S) : skyIcon(code >= 3 ? 3 : code, isDay, S);
   }
 
+  function quiet24(now) {
+    const src = store.mix || store.blend, h = src && src.hourly;
+    if (!h) return false;
+    if (radar && now - radar.time < 30 * 60000) {
+      if (radar.here || (isFinite(radar.nearestKm) && radar.nearestKm <= 25)) return false;
+      const cs = castSummary();
+      if (cs && cs.cells && cs.cells.some(c => c === true)) return false;
+    }
+    for (let j = 0; j < h.time.length; j++) {
+      const end = parseLocal(h.time[j]).getTime();
+      if (end > now && end <= now + 24 * HOUR && (h.precipitation[j] ?? 0) >= 0.2) return false;
+    }
+    return true;
+  }
+
   function renderBreaks() {
     const body = document.getElementById('breakBody');
     const now = Date.now();
@@ -927,8 +944,11 @@
     document.getElementById('radarLink').classList.toggle('has-map', !!rImg);
     document.getElementById('radarCap').textContent = rImg ? 'מכ"ם ' + hhmm(radar.time) : 'מכ"ם עננים ↗';
     if (document.getElementById('radarModal').classList.contains('show')) fillRadarModal();
-    // סטטוס גדול: מה המכ"ם רואה, הצפי שלו, ובקטן כמה המכ"ם טרי (שעה אחת בלבד בכרטיס)
-    if (radar) {
+    // 4.70: אין גשם במכ"ם (לא מעל, לא בצפי, לא עד 25 ק"מ) ולא בתחזית ל-24 שעות – שורה אחת פשוטה במקום חלון המכ"ם
+    const quiet = quiet24(now);
+    if (quiet) {
+      hero.innerHTML = `<div class="cast-line">לפי התחזית לא ירד גשם ב-24 השעות הקרובות</div>`;
+    } else if (radar) {
       const age = Math.max(0, Math.round((now - radar.time) / 60000));
       const cs = castSummary();
       // סיכום המצב (תכלת) למעלה; שורת המכ"ם בצהוב קטן מתחתיו, מהבהבת רק כשיורד גשם במיקום
@@ -949,7 +969,7 @@
     const radarFresh = radar && now - radar.time < 30 * 60000;
     const rainNear = radarFresh && !radar.here && isFinite(radar.nearestKm) && radar.nearestKm <= 8 && radar.trend !== 'מתרחק';
 
-    const head = radar ? castHtml() : '';
+    const head = radar && !quiet ? castHtml() : '';
 
     let list = '';
     // אם בפועל יורד/מתקרב גשם – הפוגה "עכשיו" מהתחזית לא מתממשת, לא מציגים אותה
