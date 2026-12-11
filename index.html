@@ -493,11 +493,11 @@
     </ul>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.67 · 11/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.68 · 11/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.67';
+  const APP_VERSION = '4.68';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -1797,6 +1797,16 @@
   }
   function closeRadar() { document.getElementById('radarModal').classList.remove('show'); }
 
+  // כמה דקות (לפי זמני התמונות) הגשם קרוב ו"מגיע" בלי להגיע. נשמר כדי לשרוד סגירה ופתיחה
+  function nearMissMin() {
+    const key = 'nearMiss', id = loc.lat.toFixed(3) + ',' + loc.lon.toFixed(3);
+    let st = null;
+    try { st = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
+    if (!st || st.id !== id || radar.time - st.last > 25 * 60000) st = { id, since: radar.time };
+    st.last = radar.time;
+    try { localStorage.setItem(key, JSON.stringify(st)); } catch (e) {}
+    return (radar.time - st.since) / 60000;
+  }
   // מה המכ"ם צופה לשעתיים הקרובות, מנקודת זמן "עכשיו"
   function castSummary() {
     if (!radar || !radar.cast) return null;
@@ -1824,6 +1834,11 @@
         const stop = pts.find(p => p.m > start.m && !p.wet);
         mkSeg(start.m, stop ? stop.m : null, 'wet');
         text = `צפי מכ"ם: הפוגה עכשיו · הגשם יתחדש ${start.m < 5 ? 'בדקות הקרובות' : fmt(start.m)}` + (stop ? ` למשך ~${Math.max(5, Math.round((stop.m - start.m) / 5) * 5)} דק'` : '');
+        // 4.68: גשם קרוב (עד 6 ק"מ) ש"מגיע" כבר 20 דק' ולא מגיע – כנראה חולף ליד המיקום. לא סופרים לאחור
+        if (start.m <= 30 && radar.nearestKm <= 6 && nearMissMin() >= 20) {
+          seg = null;
+          text = `צפי מכ"ם: גשם קרוב, ${Math.max(1, Math.round(radar.nearestKm))} ק"מ ${radar.dir} · לא בטוח שיגיע`;
+        }
       }
     }
     const cells = [];
