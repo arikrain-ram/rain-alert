@@ -343,7 +343,7 @@
     .fc-row { display: flex; gap: 8px; align-items: flex-start; padding: 8px 0; }
     .fc-row + .fc-row { border-top: 1px solid var(--border); }
     .fc-row { align-items: center; }
-    .fc-tot { color: var(--muted); font-size: 0.86rem; margin-top: 3px; }
+    .fc-tot { color: var(--text); font-size: 0.95rem; font-weight: 500; margin-top: 4px; line-height: 1.5; }
     .fc-ic { flex: none; order: 2; width: 40px; display: flex; justify-content: center; }
     .fc-ic svg { width: 38px; height: 38px; }
     .fc-body { flex: 1; min-width: 0; }
@@ -494,11 +494,11 @@
     </ul>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.74 · 11/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.75 · 11/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.74';
+  const APP_VERSION = '4.75';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -832,7 +832,7 @@
     const sumTo = h => hrs.filter(x => x.end <= nowTs + h * HOUR).reduce((t, x) => t + corrMm(x), 0);
     const n1 = v => v < 10 ? v.toFixed(1) : Math.round(v);
     const lbl = v => `${v >= 2 ? rainWord(v) : 'ללא גשם'} (<bdi>${n1(v)}</bdi> מ"מ)`;
-    const totals = `<div class="fc-tot">${quiet ? '' : `24 שעות: ${lbl(sumTo(24))}<br>`}48 שעות: ${lbl(sumTo(48))}</div>`;
+    const totals = `<div class="fc-tot">24 שעות: ${lbl(sumTo(24))}<br>48 שעות: ${lbl(sumTo(48))}</div>`;
     const row = (cls, ic, txt, noTot) => `<div class="fc-row"><span class="fc-ic">${ic}</span><div class="fc-body"><div class="fc-lbl">תחזית המודלים ל-48 שעות</div><div class="fc-txt ${cls}">${txt}</div>${noTot ? '' : totals}</div></div>`;
     if (!big.length) {
       // 4.71: בלי "משמעותי". טפטוף בחציון, או גשם קל במודל אחד – כותבים במפורש
@@ -849,7 +849,7 @@
         }
         if (sum >= 2) odd.push({ name: MODELS[k].label.split(' ')[0], sum, first });
       }
-      if (!odd.length) return row('dry', dIc, 'לא צפוי גשם', true);   // 4.74: בלי שורת כמות שחוזרת על אותו דבר
+      if (!odd.length) return row('dry', dIc, 'לא צפוי גשם');
       const mx = Math.max(...odd.map(o => o.sum)), t1 = Math.min(...odd.map(o => o.first ?? Infinity));
       const who = odd.length === 1 ? `מודל ${odd[0].name}` : `מודלים ${odd.map(o => o.name).join(' ו')}`;
       return row('dry', dIc, `לא צפוי גשם · ${who}: ${rainWord(mx)}${isFinite(t1) ? ' ' + when(t1) : ''} (עד ${mx.toFixed(1)} מ"מ)`);
@@ -984,8 +984,9 @@
     if (document.getElementById('radarModal').classList.contains('show')) fillRadarModal();
     // 4.70: אין גשם במכ"ם (לא מעל, לא בצפי, לא עד 25 ק"מ) ולא בתחזית ל-24 שעות – שורה אחת פשוטה במקום חלון המכ"ם
     const quiet = quiet24(now);
+    hero.parentElement.style.display = quiet ? 'none' : '';   // 4.75: אין מה להגיד למעלה – כל השורה (טקסט+אייקון) יורדת
     if (quiet) {
-      hero.innerHTML = `<div class="cast-line">לפי התחזית לא ירד גשם ב-24 השעות הקרובות</div>`;
+      hero.innerHTML = '';   // 4.75: שורות 24/48 שעות למטה כבר אומרות את זה (אריק)
     } else if (radar) {
       const age = Math.max(0, Math.round((now - radar.time) / 60000));
       const cs = castSummary();
