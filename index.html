@@ -493,11 +493,11 @@
     </ul>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.68 · 11/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.69 · 11/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.68';
+  const APP_VERSION = '4.69';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -932,7 +932,7 @@
       const age = Math.max(0, Math.round((now - radar.time) / 60000));
       const cs = castSummary();
       // סיכום המצב (תכלת) למעלה; שורת המכ"ם בצהוב קטן מתחתיו, מהבהבת רק כשיורד גשם במיקום
-      hero.innerHTML = `${cs ? `<div class="cast-line">${cs.text}</div>` : ''}<div class="radar-line${radar.here ? '' : ' calm'}">${radarLine()}</div><div class="hero-age">מכ"ם ${age < 1 ? 'מעכשיו' : `לפני ${age} דק'`}</div>`;
+      hero.innerHTML = `${cs ? `<div class="cast-line">${cs.text}</div>` : ''}${radarLine() ? `<div class="radar-line${radar.here ? '' : ' calm'}">${radarLine()}</div>` : ''}<div class="hero-age">מכ"ם ${age < 1 ? 'מעכשיו' : `לפני ${age} דק'`}</div>`;
     } else {
       hero.innerHTML = `<div class="bc-note" style="font-size:0.85rem">אין כרגע מכ"ם עדכני באפליקציה · למכ"ם החי לחץ על הסמל ←</div>`;
     }
@@ -1863,6 +1863,7 @@
   function radarLine() {
     if (radar.here) return 'גשם מעל המיקום';
     if (!isFinite(radar.nearestKm) || radar.nearestKm > 120) return 'אין גשם באזור';
+    if (radar.nearestKm > 25) return '';   // 4.69: גשם רחוק מ-25 ק"מ לא רלוונטי לשעתיים הקרובות – לא מציגים
     return `גשם הכי קרוב ${Math.round(radar.nearestKm)} ק"מ ${radar.dir}${radar.trend ? ' · ' + radar.trend : ''}`;
   }
 
