@@ -494,11 +494,11 @@
     </ul>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.73 · 11/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.74 · 11/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.73';
+  const APP_VERSION = '4.74';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -776,7 +776,7 @@
   // שורת תחזית ל-48 שעות מהשקלול (חציון 3 המודלים): תקופות גשם, איחוד הפסקות של עד שעתיים
   // סולם של אריק (מ"מ לתקופה): 2-4 טפטוף קל, 4-6 טפטופים קלים, 6-15 גשם, 15+ גשם חזק
   function rainWord(mm) { return mm >= 15 ? 'גשם חזק' : mm >= 6 ? 'גשם' : mm >= 4 ? 'טפטופים קלים' : 'טפטוף קל'; }
-  function forecastSummary48(nowTs) {
+  function forecastSummary48(nowTs, quiet) {
     const src = store.mix || store.blend, h = src && src.hourly, dly = src && src.daily;
     if (!h) return '';
     const hrs = [];
@@ -832,8 +832,8 @@
     const sumTo = h => hrs.filter(x => x.end <= nowTs + h * HOUR).reduce((t, x) => t + corrMm(x), 0);
     const n1 = v => v < 10 ? v.toFixed(1) : Math.round(v);
     const lbl = v => `${v >= 2 ? rainWord(v) : 'ללא גשם'} (<bdi>${n1(v)}</bdi> מ"מ)`;
-    const totals = `<div class="fc-tot">24 שעות: ${lbl(sumTo(24))}<br>48 שעות: ${lbl(sumTo(48))}</div>`;
-    const row = (cls, ic, txt) => `<div class="fc-row"><span class="fc-ic">${ic}</span><div class="fc-body"><div class="fc-lbl">תחזית המודלים ל-48 שעות</div><div class="fc-txt ${cls}">${txt}</div>${totals}</div></div>`;
+    const totals = `<div class="fc-tot">${quiet ? '' : `24 שעות: ${lbl(sumTo(24))}<br>`}48 שעות: ${lbl(sumTo(48))}</div>`;
+    const row = (cls, ic, txt, noTot) => `<div class="fc-row"><span class="fc-ic">${ic}</span><div class="fc-body"><div class="fc-lbl">תחזית המודלים ל-48 שעות</div><div class="fc-txt ${cls}">${txt}</div>${noTot ? '' : totals}</div></div>`;
     if (!big.length) {
       // 4.71: בלי "משמעותי". טפטוף בחציון, או גשם קל במודל אחד – כותבים במפורש
       const dIc = wxIcon(nowTs, nowTs + 48 * HOUR);
@@ -849,7 +849,7 @@
         }
         if (sum >= 2) odd.push({ name: MODELS[k].label.split(' ')[0], sum, first });
       }
-      if (!odd.length) return row('dry', dIc, 'לא צפוי גשם');
+      if (!odd.length) return row('dry', dIc, 'לא צפוי גשם', true);   // 4.74: בלי שורת כמות שחוזרת על אותו דבר
       const mx = Math.max(...odd.map(o => o.sum)), t1 = Math.min(...odd.map(o => o.first ?? Infinity));
       const who = odd.length === 1 ? `מודל ${odd[0].name}` : `מודלים ${odd.map(o => o.name).join(' ו')}`;
       return row('dry', dIc, `לא צפוי גשם · ${who}: ${rainWord(mx)}${isFinite(t1) ? ' ' + when(t1) : ''} (עד ${mx.toFixed(1)} מ"מ)`);
@@ -1026,7 +1026,7 @@
       </div><span class="fc-ic">${wxIcon(Math.max(b.start, now), bEnd)}</span></div>`;
     }
     if (list) list = `<div class="fc-row fc-brks"><div class="fc-body"><div class="fc-lbl">הפוגות לפי התחזית</div>${list}</div></div>`;
-    const box = forecastSummary48(now) + list;
+    const box = forecastSummary48(now, quiet) + list;
     body.innerHTML = head + (box ? `<div class="fc-box">${box}</div>` : '');
   }
 
