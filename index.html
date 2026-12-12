@@ -494,11 +494,11 @@
     </ul>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.75 · 11/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.76 · 12/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.75';
+  const APP_VERSION = '4.76';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -782,7 +782,7 @@
     const hrs = [];
     for (let j = 0; j < h.time.length; j++) {
       const end = parseLocal(h.time[j]).getTime();
-      if (end <= nowTs || end > nowTs + 48 * HOUR) continue;
+      if (end <= nowTs || end > nowTs + 60 * HOUR) continue;   // 4.76: 12 שעות עודפות לתקופה שחוצה את גבול 48 השעות
       hrs.push({ start: end - HOUR, end, mm: h.precipitation[j] ?? 0, day: h.time[j].slice(0, 10) });
     }
     if (!hrs.length) return '';
@@ -808,7 +808,10 @@
       if (last && x.start - last.end <= 2 * HOUR) { last.end = x.end; last.mm += corrMm(x); last.peak = Math.max(last.peak, corrMm(x)); }
       else per.push({ start: x.start, end: x.end, mm: corrMm(x), peak: corrMm(x) });
     }
-    const big = per.filter(p => p.mm >= 2);   // 4.72: פחות מ-2 מ"מ זה לא אפילו טפטוף (אריק)
+    // 4.76: תקופה שמתחילה לפני הגבול (24/48 ש') ונמשכת אחריו נספרת עד סופה – כדי שהכרטיס יתאים לטבלה היומית
+    const edge = hz => { const lim = nowTs + hz * HOUR, p = per.find(q => q.start < lim && q.end > lim); return p ? p.end : lim; };
+    const end24 = edge(24), end48 = edge(48);
+    const big = per.filter(p => p.mm >= 2 && p.start < end48);   // 4.72: פחות מ-2 מ"מ זה לא אפילו טפטוף (אריק)
     const when = t => `<bdi>${dayLabel(t, nowTs)}${hhmm(t)}</bdi>`;
     const mmTxt = v => v >= 1 ? `כ-${Math.round(v)} מ"מ` : 'מעט';
     // 4.70: עוצמה לפי השעה החזקה בתקופה (מ"מ/שעה)
@@ -829,30 +832,34 @@
     };
     const mm = (v, p) => `<span class="pill mm">${p ? inten(p) + ' · ' : ''}${mmTxt(v)}${p ? agree(p) : ''}</span>`;
     // 4.72: כמות משוקללת (חציון 3 המודלים, מתוקן ליום) ל-24 ול-48 שעות – תמיד, גם כשיבש
-    const sumTo = h => hrs.filter(x => x.end <= nowTs + h * HOUR).reduce((t, x) => t + corrMm(x), 0);
+    const sumTo = lim => hrs.filter(x => x.end <= lim).reduce((t, x) => t + corrMm(x), 0);
     const n1 = v => v < 10 ? v.toFixed(1) : Math.round(v);
     const lbl = v => `${v >= 2 ? rainWord(v) : 'ללא גשם'} (<bdi>${n1(v)}</bdi> מ"מ)`;
-    const totals = `<div class="fc-tot">24 שעות: ${lbl(sumTo(24))}<br>48 שעות: ${lbl(sumTo(48))}</div>`;
-    const row = (cls, ic, txt, noTot) => `<div class="fc-row"><span class="fc-ic">${ic}</span><div class="fc-body"><div class="fc-lbl">תחזית המודלים ל-48 שעות</div><div class="fc-txt ${cls}">${txt}</div>${noTot ? '' : totals}</div></div>`;
+    const ext = (hz, lim) => lim > nowTs + hz * HOUR ? ` <small>(עד ${when(lim)})</small>` : '';
+    const totals = `<div class="fc-tot">24 שעות${ext(24, end24)}: ${lbl(sumTo(end24))}<br>48 שעות${ext(48, end48)}: ${lbl(sumTo(end48))}</div>`;
+    const row = (cls, ic, txt, noTot) => `<div class="fc-row" data-rain="${cls === 'wet' ? 1 : 0}"><span class="fc-ic">${ic}</span><div class="fc-body"><div class="fc-lbl">תחזית המודלים ל-48 שעות</div><div class="fc-txt ${cls}">${txt}</div>${noTot ? '' : totals}</div></div>`;
     if (!big.length) {
       // 4.71: בלי "משמעותי". טפטוף בחציון, או גשם קל במודל אחד – כותבים במפורש
       const dIc = wxIcon(nowTs, nowTs + 48 * HOUR);
+      // 4.76: לכל מודל תקופות משלו (כמו בחציון); מציגים את תקופת ה-2 מ"מ+ הראשונה ולא את הטיפה הראשונה
       const odd = [];
       for (const k of CMP) {
         const hh = store[k] && store[k].hourly; if (!hh) continue;
-        let sum = 0, first = null;
+        const ps = [];
         for (let j = 0; j < hh.time.length; j++) {
-          const end = parseLocal(hh.time[j]).getTime();
-          if (end <= nowTs || end > nowTs + 48 * HOUR) continue;
-          const v = hh.precipitation[j] ?? 0;
-          sum += v; if (v >= 0.1 && first === null) first = end - HOUR;
+          const end = parseLocal(hh.time[j]).getTime(), v = hh.precipitation[j] ?? 0;
+          if (end <= nowTs || end > nowTs + 60 * HOUR || v < 0.2) continue;
+          const last = ps[ps.length - 1];
+          if (last && end - HOUR - last.end <= 2 * HOUR) { last.end = end; last.mm += v; }
+          else ps.push({ start: end - HOUR, end, mm: v });
         }
-        if (sum >= 2) odd.push({ name: MODELS[k].label.split(' ')[0], sum, first });
+        const p = ps.find(q => q.mm >= 2 && q.start < end48);
+        if (p) odd.push({ name: MODELS[k].label.split(' ')[0], p });
       }
       if (!odd.length) return row('dry', dIc, 'לא צפוי גשם');
-      const mx = Math.max(...odd.map(o => o.sum)), t1 = Math.min(...odd.map(o => o.first ?? Infinity));
-      const who = odd.length === 1 ? `מודל ${odd[0].name}` : `מודלים ${odd.map(o => o.name).join(' ו')}`;
-      return row('dry', dIc, `לא צפוי גשם · ${who}: ${rainWord(mx)}${isFinite(t1) ? ' ' + when(t1) : ''} (עד ${mx.toFixed(1)} מ"מ)`);
+      const o = odd.reduce((a, b) => b.p.mm > a.p.mm ? b : a);
+      const who = odd.length === 1 ? `מודל ${odd[0].name}` : `מודלים ${odd.map(x => x.name).join(' ו')}`;
+      return row('dry', dIc, `לא צפוי גשם · ${who}: ${rainWord(o.p.mm)} ${when(o.p.start)}–${when(o.p.end)} (עד ${o.p.mm.toFixed(1)} מ"מ)`);
     }
     const parts = [];
     const first = big[0];
@@ -965,11 +972,12 @@
       const cs = castSummary();
       if (cs && cs.cells && cs.cells.some(c => c === true)) return false;
     }
+    let sum = 0;   // 4.76: לפי המדרג – פחות מ-2 מ"מ ב-24 שעות = ללא גשם
     for (let j = 0; j < h.time.length; j++) {
       const end = parseLocal(h.time[j]).getTime();
-      if (end > now && end <= now + 24 * HOUR && (h.precipitation[j] ?? 0) >= 0.2) return false;
+      if (end > now && end <= now + 24 * HOUR) sum += h.precipitation[j] ?? 0;
     }
-    return true;
+    return sum < 2;
   }
 
   function renderBreaks() {
@@ -1026,8 +1034,10 @@
         <span class="pill dry">${meta}</span>
       </div><span class="fc-ic">${wxIcon(Math.max(b.start, now), bEnd)}</span></div>`;
     }
+    const sum48 = forecastSummary48(now, quiet);
+    if (!sum48.includes('data-rain="1"')) list = '';   // 4.76: אין תקופת גשם לפי המדרג (2 מ"מ+) – אין "הפוגות"
     if (list) list = `<div class="fc-row fc-brks"><div class="fc-body"><div class="fc-lbl">הפוגות לפי התחזית</div>${list}</div></div>`;
-    const box = forecastSummary48(now, quiet) + list;
+    const box = sum48 + list;
     body.innerHTML = head + (box ? `<div class="fc-box">${box}</div>` : '');
   }
 
@@ -1409,10 +1419,12 @@
   }
   function planWord(v) {
     if (v == null) return ['', '–', 'אין נתון'];
-    if (v < 0.2) return ['dry', '0', 'יבש'];
-    if (v < 1) return ['lt', v.toFixed(1), 'טפטוף'];
-    if (v < 5) return ['y', v < 10 ? v.toFixed(1).replace(/\.0$/, '') : Math.round(v), 'גשם'];
-    return ['r', v < 10 ? v.toFixed(1).replace(/\.0$/, '') : Math.round(v), 'גשם חזק'];
+    // 4.76: מדרג אריק לחלון כולו: מתחת ל-2 מ"מ = יבש
+    const n = v < 0.2 ? '0' : v < 10 ? v.toFixed(1).replace(/\.0$/, '') : Math.round(v);
+    if (v < 2) return ['dry', n, 'יבש'];
+    if (v < 6) return ['lt', n, rainWord(v)];
+    if (v < 15) return ['y', n, 'גשם'];
+    return ['r', n, 'גשם חזק'];
   }
   // ענן לבן קטן; מספר הטיפות = עוצמה (2 = גשם מועט, 4 = גשם חזק)
   function dropsCloudIcon(n, size = 20) {
@@ -1427,8 +1439,8 @@
     let code = 0, day = 0;
     for (const x of hrs) { const j = hh.time.indexOf(x.t); if (j < 0) continue; const c = hh.weather_code[j] ?? 0; code = isThunderCode(c) ? 95 : (code === 95 ? 95 : Math.max(code, c)); if (hh.is_day && hh.is_day[j]) day++; }
     if (isThunderCode(code)) return stormIcon(20);
-    if (sum != null && sum >= 5) return dropsCloudIcon(4, 20);     // גשם חזק: 5 מ"מ ומעלה בחלון
-    if (sum != null && sum >= 0.2) return dropsCloudIcon(2, 20);   // מעט גשם/טפטוף: 0.2-5 מ"מ
+    if (sum != null && sum >= 6) return dropsCloudIcon(4, 20);     // 4.76: גשם (6+ מ"מ בחלון)
+    if (sum != null && sum >= 2) return dropsCloudIcon(2, 20);     // 4.76: טפטוף קל/טפטופים (2-6)
     return skyIcon(code >= 3 ? 3 : code, day > 0, 20);
   }
   function renderPlan() {
@@ -1446,12 +1458,12 @@
       return `<div class="pl-tile ${c}"><div class="m">${MODELS[p.k].label.split(' · ')[0]} · ${MODELS[p.k].label.split(' · ')[1].split(' ')[0]}</div><b class="pl-num">${num}<span class="pl-ic">${planIcon(p.k, hrs, p.sum)}</span></b><div class="w">${w}${p.partial ? ' *' : ''}</div></div>`;
     }).join('');
     const sums = per.map(p => p.sum).filter(v => v != null);
-    const wet = sums.filter(v => v >= 0.2).length;
+    const wet = sums.filter(v => v >= 2).length;   // 4.76: מדרג
     let verdict = '';
     if (sums.length) {
       const med = median(sums);
       const txt = wet === 0 ? 'כל המודלים: יבש' : wet === sums.length ? `כל המודלים צופים גשם` : `${wet} מתוך ${sums.length} מודלים צופים גשם`;
-      document.getElementById('plTitleIc').innerHTML = wet * 2 > sums.length ? dropsCloudIcon(median(sums) >= 5 ? 4 : 2, 20) : wet ? sunRainIcon(1, 20) : sunIcon(20);
+      document.getElementById('plTitleIc').innerHTML = wet * 2 > sums.length ? dropsCloudIcon(median(sums) >= 6 ? 4 : 2, 20) : wet ? sunRainIcon(1, 20) : sunIcon(20);
       verdict = `<div class="pl-sum">${txt} · חציון <b>${med < 0.2 ? '0' : med.toFixed(1).replace(/\.0$/, '')} מ"מ</b> ב-${hrs.length} שעות</div>`;
     }
     let table = '';
