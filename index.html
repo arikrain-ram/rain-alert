@@ -494,11 +494,11 @@
     </ul>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.76 · 12/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.77 · 14/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.76';
+  const APP_VERSION = '4.77';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -782,7 +782,7 @@
     const hrs = [];
     for (let j = 0; j < h.time.length; j++) {
       const end = parseLocal(h.time[j]).getTime();
-      if (end <= nowTs || end > nowTs + 60 * HOUR) continue;   // 4.76: 12 שעות עודפות לתקופה שחוצה את גבול 48 השעות
+      if (end <= nowTs || end > nowTs + 96 * HOUR) continue;   // 4.77: עד 48 ש׳ עודפות, כדי שתקופה שחוצה את גבול 48 השעות לא תיחתך באמצע
       hrs.push({ start: end - HOUR, end, mm: h.precipitation[j] ?? 0, day: h.time[j].slice(0, 10) });
     }
     if (!hrs.length) return '';
@@ -848,7 +848,7 @@
         const ps = [];
         for (let j = 0; j < hh.time.length; j++) {
           const end = parseLocal(hh.time[j]).getTime(), v = hh.precipitation[j] ?? 0;
-          if (end <= nowTs || end > nowTs + 60 * HOUR || v < 0.2) continue;
+          if (end <= nowTs || end > nowTs + 96 * HOUR || v < 0.2) continue;
           const last = ps[ps.length - 1];
           if (last && end - HOUR - last.end <= 2 * HOUR) { last.end = end; last.mm += v; }
           else ps.push({ start: end - HOUR, end, mm: v });
