@@ -494,11 +494,11 @@
     </ul>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.79 · 16/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.80 · 16/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.79';
+  const APP_VERSION = '4.80';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -873,8 +873,8 @@
     const parts = [];
     const first = big[0];
     if (first.start <= nowTs) parts.push(`גשם עד ${when(first.end)} ${mm(first.mm, first)}`);
-    else if (obsRainNow(nowTs)) parts.push(`יורד עכשיו (לפי ${obsRainNow(nowTs)}) · לפי המודלים הגשם העיקרי ${when(first.start)}–${when(first.end)} ${mm(first.mm, first)}`);
-    else parts.push(`יבש עד ${when(first.start)} · אחר כך גשם עד ${when(first.end)} ${mm(first.mm, first)}`);
+    // 4.80 (אריק): כשהמודלים צופים גשם לא כותבים "יבש עד" – רק מה שהם צופים. המכ"ם רק לעכשיו
+    else parts.push(`${obsRainNow(nowTs) ? `עכשיו יורד (לפי ${obsRainNow(nowTs)}) · ` : ''}גשם ${when(first.start)}–${when(first.end)} ${mm(first.mm, first)}`);
     if (big[1]) parts.push(`עוד גשם ${when(big[1].start)}–${when(big[1].end)} ${mm(big[1].mm, big[1])}`);
     if (big.length > 2) parts.push(`ועוד ${big.length - 2} תקופות גשם`);
     return row('wet', wxIcon(first.start, first.end), parts.join(' · '));
