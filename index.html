@@ -494,11 +494,11 @@
     </ul>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.78 · 15/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.79 · 16/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.78';
+  const APP_VERSION = '4.79';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -775,6 +775,12 @@
   // שורת ניתוח תחזית: מתי גשם, למשך כמה, הפוגות
   // שורת תחזית ל-48 שעות מהשקלול (חציון 3 המודלים): תקופות גשם, איחוד הפסקות של עד שעתיים
   // סולם של אריק (מ"מ לתקופה): 2-4 טפטוף קל, 4-6 טפטופים קלים, 6-15 גשם, 15+ גשם חזק
+  // 4.79: גשם בפועל עכשיו (מכ"ם טרי מעל המיקום או תחנה מודדת) – גובר על "יבש" של המודלים
+  function obsRainNow(nowTs = Date.now()) {
+    if (typeof stationObs !== 'undefined' && stationObs && (stationObs.rate || 0) > 0) return 'התחנה';
+    if (typeof radar !== 'undefined' && radar && radar.here && nowTs - radar.time < 30 * 60000) return 'המכ"ם';
+    return null;
+  }
   function rainWord(mm) { return mm >= 15 ? 'גשם חזק' : mm >= 6 ? 'גשם' : mm >= 4 ? 'טפטופים קלים' : 'טפטוף קל'; }
   function forecastSummary48(nowTs, quiet) {
     const src = store.mix || store.blend, h = src && src.hourly, dly = src && src.daily;
@@ -857,6 +863,8 @@
         const p = ps.find(q => q.mm >= 2 && q.start < end48);
         if (p) odd.push({ name: MODELS[k].label.split(' ')[0], p });
       }
+      const obsN = obsRainNow(nowTs);
+      if (obsN) return row('wet', dropsCloudIcon(2, 38), `יורד עכשיו (לפי ${obsN}) · המודלים לא צפו גשם של 2 מ"מ ומעלה`);
       if (!odd.length) return row('dry', dIc, 'לא צפוי גשם');
       const o = odd.reduce((a, b) => b.p.mm > a.p.mm ? b : a);
       const who = odd.length === 1 ? `מודל ${odd[0].name}` : `מודלים ${odd.map(x => x.name).join(' ו')}`;
@@ -865,6 +873,7 @@
     const parts = [];
     const first = big[0];
     if (first.start <= nowTs) parts.push(`גשם עד ${when(first.end)} ${mm(first.mm, first)}`);
+    else if (obsRainNow(nowTs)) parts.push(`יורד עכשיו (לפי ${obsRainNow(nowTs)}) · לפי המודלים הגשם העיקרי ${when(first.start)}–${when(first.end)} ${mm(first.mm, first)}`);
     else parts.push(`יבש עד ${when(first.start)} · אחר כך גשם עד ${when(first.end)} ${mm(first.mm, first)}`);
     if (big[1]) parts.push(`עוד גשם ${when(big[1].start)}–${when(big[1].end)} ${mm(big[1].mm, big[1])}`);
     if (big.length > 2) parts.push(`ועוד ${big.length - 2} תקופות גשם`);
@@ -968,6 +977,7 @@
   function quiet24(now) {
     const src = store.mix || store.blend, h = src && src.hourly;
     if (!h) return false;
+    if (obsRainNow(now)) return false;   // 4.79
     if (radar && now - radar.time < 30 * 60000) {
       if (radar.here || (isFinite(radar.nearestKm) && radar.nearestKm <= 25)) return false;
       const cs = castSummary();
@@ -1009,8 +1019,10 @@
 
     // "עכשיו" לפי מדידה בפועל: תחנה > מכ"ם > תחזית
     let obsWet = null, src = 'לפי תחזית';
-    if (typeof stationObs !== 'undefined' && stationObs) { obsWet = (stationObs.rate || 0) > 0; src = stName(stationObs.id); }
+    // 4.79: תחנה עם 0 לא מבטלת מכ"ם שרואה גשם (בגשם קל הדלי לא מתהפך)
+    if (typeof stationObs !== 'undefined' && stationObs && (stationObs.rate || 0) > 0) { obsWet = true; src = stName(stationObs.id); }
     else if (radar && now - radar.time < 30 * 60000) { obsWet = radar.here; src = 'מכ"ם'; }
+    else if (typeof stationObs !== 'undefined' && stationObs) { obsWet = false; src = stName(stationObs.id); }
     const wetNow = obsWet ?? a.wetNow;
 
     const active = a.breaks.find(b => b.inProgress);
@@ -1465,7 +1477,10 @@
       const med = median(sums);
       const txt = wet === 0 ? 'כל המודלים: יבש' : wet === sums.length ? `כל המודלים צופים גשם` : `${wet} מתוך ${sums.length} מודלים צופים גשם`;
       document.getElementById('plTitleIc').innerHTML = wet * 2 > sums.length ? dropsCloudIcon(median(sums) >= 6 ? 4 : 2, 20) : wet ? sunRainIcon(1, 20) : sunIcon(20);
-      verdict = `<div class="pl-sum">${txt} · חציון <b>${med < 0.2 ? '0' : med.toFixed(1).replace(/\.0$/, '')} מ"מ</b> ב-${hrs.length} שעות</div>`;
+      const t0 = hrs.length ? parseLocal(hrs[0].t).getTime() - HOUR : 0, obsP = obsRainNow();
+      const inWin = hrs.length && t0 <= Date.now() && Date.now() < t0 + hrs.length * HOUR;
+      if (inWin && obsP) document.getElementById('plTitleIc').innerHTML = dropsCloudIcon(2, 20);
+      verdict = (inWin && obsP ? `<div class="pl-sum" style="color:var(--accent)"><b>בפועל יורד עכשיו</b> (לפי ${obsP})</div>` : '') + `<div class="pl-sum">${txt} · חציון <b>${med < 0.2 ? '0' : med.toFixed(1).replace(/\.0$/, '')} מ"מ</b> ב-${hrs.length} שעות</div>`;
     }
     let table = '';
     if (planOpen) {
@@ -1566,6 +1581,7 @@
     card.style.display = obs ? 'block' : 'none';      // תחנה שלא משדרת פשוט לא מוצגת
     renderStation(mainErr);
     renderBreaks();
+    renderPlan();
   }
 
   const ST_NAMES = { IBUSTA11: 'תחנת בוסתן הגליל', ISHAVE3: 'תחנת שבי ציון', IACRE5: 'תחנת עכו' };
@@ -1666,7 +1682,7 @@
   async function loadRadar() {
     try {
       const ims = await loadImsRadar();
-      radar = ims || null; radarTs = Date.now(); renderBreaks(); return;
+      radar = ims || null; radarTs = Date.now(); renderBreaks(); renderPlan(); return;
     } catch (e) { radar = null; renderBreaks(); return; }
     try {
       const meta = await (await fetch('https://api.rainviewer.com/public/weather-maps.json')).json();
