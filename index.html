@@ -494,11 +494,11 @@
     </ul>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.80 · 16/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.81 · 16/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.80';
+  const APP_VERSION = '4.81';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -844,7 +844,7 @@
     const lbl = v => `${v >= 2 ? rainWord(v) : 'ללא גשם'} (<bdi>${n1(v)}</bdi> מ"מ)`;
     const ext = (hz, lim) => lim > nowTs + hz * HOUR ? ` <small>(עד ${when(lim)})</small>` : '';
     const totals = `<div class="fc-tot">24 שעות${ext(24, end24)}: ${lbl(sumTo(end24))}<br>48 שעות${ext(48, end48)}: ${lbl(sumTo(end48))}</div>`;
-    const row = (cls, ic, txt, noTot) => `<div class="fc-row" data-rain="${cls === 'wet' ? 1 : 0}"><span class="fc-ic">${ic}</span><div class="fc-body"><div class="fc-lbl">תחזית המודלים ל-48 שעות</div><div class="fc-txt ${cls}">${txt}</div>${noTot ? '' : totals}</div></div>`;
+    const row = (cls, ic, txt, noTot) => `<div class="fc-row" data-rain="${cls === 'wet' ? 1 : 0}"><span class="fc-ic">${ic}</span><div class="fc-body"><div class="fc-lbl">תחזית המודלים</div>${noTot ? `<div class="fc-txt ${cls}">${txt}</div>` : totals}</div></div>`;   // 4.81 (אריק): בלי שורות הפירוט הכחולות שבלבלו, רק 24/48 שעות
     if (!big.length) {
       // 4.71: בלי "משמעותי". טפטוף בחציון, או גשם קל במודל אחד – כותבים במפורש
       const dIc = wxIcon(nowTs, nowTs + 48 * HOUR);
