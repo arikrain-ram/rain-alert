@@ -496,11 +496,11 @@
     </ul>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.82 · 16/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.83 · 16/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.82';
+  const APP_VERSION = '4.83';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -843,12 +843,12 @@
     // 4.72: כמות משוקללת (חציון 3 המודלים, מתוקן ליום) ל-24 ול-48 שעות – תמיד, גם כשיבש
     const sumTo = lim => hrs.filter(x => x.end <= lim).reduce((t, x) => t + corrMm(x), 0);
     const n1 = v => v < 10 ? v.toFixed(1) : Math.round(v);
-    const lbl = v => `${v >= 2 ? rainWord(v) : 'ללא גשם'} (<bdi>${n1(v)}</bdi> מ"מ)`;
+    const lbl = v => `${v >= 2 ? rainWord(v) : 'ללא גשם'} - <bdi>${n1(v)}</bdi> מ"מ`;   // 4.83: מקף בלי סוגריים (אריק)
     const ext = (hz, lim) => lim > nowTs + hz * HOUR ? ` <small>(עד ${when(lim)})</small>` : '';
     // 4.82 (אריק): ציר 24 שעות לפי המודלים, באותו סגנון כמו ציר המכ"ם – משבצת לשעה
     const h24 = hrs.slice(0, 24);
     const clk = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':00'; };
-    const modelBar = h24.length < 6 ? '' : `<div class="cast-wrap mdl-clock"><div class="cast-h">המודלים, שעה-שעה ל-24 שעות</div><div class="cast-bar">${h24.map((x, i) => { const v = corrMm(x); return `<i class="${v >= 2 ? 'w hv' : v >= 0.2 ? 'w' : 'd'}${i === 0 ? ' now' : ''}" title="${clk(x.start)} · ${v.toFixed(1)} מ&quot;מ"></i>`; }).join('')}</div>
+    const modelBar = h24.length < 6 ? '' : `<div class="cast-wrap mdl-clock"><div class="cast-bar">${h24.map((x, i) => { const v = corrMm(x); return `<i class="${v >= 2 ? 'w hv' : v >= 0.2 ? 'w' : 'd'}${i === 0 ? ' now' : ''}" title="${clk(x.start)} · ${v.toFixed(1)} מ&quot;מ"></i>`; }).join('')}</div>
       <div class="cast-axis"><span style="right:0">עכשיו</span><span style="right:25%"><bdi>${clk(h24[Math.min(6, h24.length - 1)].start)}</bdi></span><span style="right:50%"><bdi>${clk(h24[Math.min(12, h24.length - 1)].start)}</bdi></span><span style="right:75%"><bdi>${clk(h24[Math.min(18, h24.length - 1)].start)}</bdi></span><span><bdi>${clk(h24[h24.length - 1].end)}</bdi></span></div></div>`;
     const totals = `<div class="fc-tot">24 שעות${ext(24, end24)}: ${lbl(sumTo(end24))}</div>${modelBar}<div class="fc-tot">48 שעות${ext(48, end48)}: ${lbl(sumTo(end48))}</div>`;
     const row = (cls, ic, txt, noTot) => `<div class="fc-row" data-rain="${cls === 'wet' ? 1 : 0}"><span class="fc-ic">${ic}</span><div class="fc-body"><div class="fc-lbl">תחזית המודלים</div>${noTot ? `<div class="fc-txt ${cls}">${txt}</div>` : totals}</div></div>`;   // 4.81 (אריק): בלי שורות הפירוט הכחולות שבלבלו, רק 24/48 שעות
