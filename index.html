@@ -1478,7 +1478,7 @@
       const txt = wet === 0 ? 'כל המודלים: יבש' : wet === sums.length ? `כל המודלים צופים גשם` : `${wet} מתוך ${sums.length} מודלים צופים גשם`;
       document.getElementById('plTitleIc').innerHTML = wet * 2 > sums.length ? dropsCloudIcon(median(sums) >= 6 ? 4 : 2, 20) : wet ? sunRainIcon(1, 20) : sunIcon(20);
       const t0 = hrs.length ? parseLocal(hrs[0].t).getTime() - HOUR : 0, obsP = obsRainNow();
-      const inWin = hrs.length && t0 <= Date.now() && Date.now() < t0 + hrs.length * HOUR;
+      const inWin = hrs.length && t0 <= Date.now() + HOUR && Date.now() < t0 + hrs.length * HOUR;
       if (inWin && obsP) document.getElementById('plTitleIc').innerHTML = dropsCloudIcon(2, 20);
       verdict = (inWin && obsP ? `<div class="pl-sum" style="color:var(--accent)"><b>בפועל יורד עכשיו</b> (לפי ${obsP})</div>` : '') + `<div class="pl-sum">${txt} · חציון <b>${med < 0.2 ? '0' : med.toFixed(1).replace(/\.0$/, '')} מ"מ</b> ב-${hrs.length} שעות</div>`;
     }
@@ -1624,11 +1624,12 @@
     const n = v => v == null ? '-' : (Math.round(v * 10) / 10);
     title.textContent = `${stName(o.id)}${o.isBackup ? ' (גיבוי)' : ''} · ${String(o.time).slice(11, 16)}`;
     const raining = (o.rate || 0) > 0;
+    const radarWet = !raining && obsRainNow() === 'המכ"ם';   // 4.79: בגשם קל הדלי לא מתהפך והקצב 0
     body.innerHTML = `
       <div class="st-grid">
         <div><b>${n(o.temp)}°</b><span>טמפ'</span></div>
         <div><b>${Math.round(o.wind ?? 0)}/${Math.round(o.gust ?? 0)}</b><span>רוח/משב ${degToCompassHe(o.dir)}</span></div>
-        <div class="${raining ? 'st-rain-now' : ''}"><b>${raining ? n(o.rate) : '0'}</b><span>${raining ? 'יורד עכשיו מ"מ/ש' : 'לא יורד עכשיו'}</span></div>
+        <div class="${raining || radarWet ? 'st-rain-now' : ''}"><b>${raining ? n(o.rate) : radarWet ? 'קל' : '0'}</b><span>${raining ? 'יורד עכשיו מ"מ/ש' : radarWet ? 'גשם קל לפי המכ"ם' : 'לא יורד עכשיו'}</span></div>
         <div><b>${n(o.total)}</b><span>גשם היום מ"מ</span></div>
       </div>
       <button class="st-more" onclick="toggleStDet()">${stDetOpen ? 'סגור פירוט ▴' : 'פירוט התחנה ▾'}</button>
@@ -1682,7 +1683,7 @@
   async function loadRadar() {
     try {
       const ims = await loadImsRadar();
-      radar = ims || null; radarTs = Date.now(); renderBreaks(); renderPlan(); return;
+      radar = ims || null; radarTs = Date.now(); renderBreaks(); renderPlan(); if (stationObs) renderStation(); return;
     } catch (e) { radar = null; renderBreaks(); return; }
     try {
       const meta = await (await fetch('https://api.rainviewer.com/public/weather-maps.json')).json();
