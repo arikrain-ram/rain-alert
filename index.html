@@ -496,11 +496,11 @@
     </ul>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.85 · 16/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.86 · 22/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.85';
+  const APP_VERSION = '4.86';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -783,6 +783,8 @@
     if (typeof radar !== 'undefined' && radar && radar.here && nowTs - radar.time < 30 * 60000) return 'המכ"ם';
     return null;
   }
+  // 4.86: כמות מעוגלת לעשירית לפני הדירוג, כדי שהמילה תתאים למספר המוצג ("2 מ"מ · יבש", "6 · טפטופים קלים")
+  function mmRound(v) { return v == null ? v : Math.round(v * 10 + 1e-6) / 10; }
   function rainWord(mm) { return mm >= 15 ? 'גשם חזק' : mm >= 6 ? 'גשם' : mm >= 4 ? 'טפטופים קלים' : 'טפטוף קל'; }
   function forecastSummary48(nowTs, quiet) {
     const src = store.mix || store.blend, h = src && src.hourly, dly = src && src.daily;
@@ -816,6 +818,7 @@
       if (last && x.start - last.end <= 2 * HOUR) { last.end = x.end; last.mm += corrMm(x); last.peak = Math.max(last.peak, corrMm(x)); }
       else per.push({ start: x.start, end: x.end, mm: corrMm(x), peak: corrMm(x) });
     }
+    for (const p of per) p.mm = mmRound(p.mm);
     // 4.76: תקופה שמתחילה לפני הגבול (24/48 ש') ונמשכת אחריו נספרת עד סופה – כדי שהכרטיס יתאים לטבלה היומית
     const edge = hz => { const lim = nowTs + hz * HOUR, p = per.find(q => q.start < lim && q.end > lim); return p ? p.end : lim; };
     const end24 = edge(24), end48 = edge(48);
@@ -835,14 +838,14 @@
           const end = parseLocal(hh.time[j]).getTime();
           if (end > p.start - HOUR && end <= p.end + 2 * HOUR) sum += hh.precipitation[j] ?? 0;
         }
-        if (sum >= 2) n++;
+        if (mmRound(sum) >= 2) n++;
       }
       return tot >= 2 ? (n >= tot ? ` · כל ${tot} המודלים` : ` · ${n} מ-${tot} מודלים`) : '';
     };
     const mm = (v, p) => `<span class="pill mm">${p ? inten(p) + ' · ' : ''}${mmTxt(v)}${p ? agree(p) : ''}</span>`;
     // 4.72: כמות משוקללת (חציון 3 המודלים, מתוקן ליום) ל-24 ול-48 שעות – תמיד, גם כשיבש
-    const sumTo = lim => hrs.filter(x => x.end <= lim).reduce((t, x) => t + corrMm(x), 0);
-    const n1 = v => v < 10 ? v.toFixed(1) : Math.round(v);
+    const sumTo = lim => mmRound(hrs.filter(x => x.end <= lim).reduce((t, x) => t + corrMm(x), 0));
+    const n1 = v => v < 20 ? v.toFixed(1) : Math.round(v);
     const lbl = v => `${v >= 2 ? rainWord(v) : 'ללא גשם'} - <bdi>${n1(v)}</bdi> מ"מ`;   // 4.83: מקף בלי סוגריים (אריק)
     const ext = (hz, lim) => lim > nowTs + hz * HOUR ? ` <small>(עד ${when(lim)})</small>` : '';
     // 4.82 (אריק): ציר לפי המודלים, באותו סגנון כמו ציר המכ"ם – משבצת לשעה
@@ -868,6 +871,7 @@
           if (last && end - HOUR - last.end <= 2 * HOUR) { last.end = end; last.mm += v; }
           else ps.push({ start: end - HOUR, end, mm: v });
         }
+        for (const q of ps) q.mm = mmRound(q.mm);
         const p = ps.find(q => q.mm >= 2 && q.start < end48);
         if (p) odd.push({ name: MODELS[k].label.split(' ')[0], p });
       }
@@ -1441,7 +1445,8 @@
   function planWord(v) {
     if (v == null) return ['', '–', 'אין נתון'];
     // 4.76: מדרג אריק לחלון כולו: מתחת ל-2 מ"מ = יבש
-    const n = v < 0.2 ? '0' : v < 10 ? v.toFixed(1).replace(/\.0$/, '') : Math.round(v);
+    v = mmRound(v);
+    const n = v < 0.2 ? '0' : v < 20 ? v.toFixed(1).replace(/\.0$/, '') : Math.round(v);
     if (v < 2) return ['dry', n, 'יבש'];
     if (v < 6) return ['lt', n, rainWord(v)];
     if (v < 15) return ['y', n, 'גשם'];
@@ -1472,7 +1477,7 @@
     const per = CMP.map(k => {
       const vals = hrs.map(h => planVal(k, h.t));
       const got = vals.filter(v => v != null);
-      return { k, vals, sum: got.length ? got.reduce((a, b) => a + b, 0) : null, partial: got.length > 0 && got.length < vals.length };
+      return { k, vals, sum: got.length ? mmRound(got.reduce((a, b) => a + b, 0)) : null, partial: got.length > 0 && got.length < vals.length };
     });
     const tiles = per.map(p => {
       const [c, num, w] = planWord(p.sum);
