@@ -549,6 +549,8 @@ p { font-size: 12.5px; line-height: 1.7; margin: 4px 0; color: var(--text2); }
 .modal-bottom-close{display:block;width:100%;margin-top:18px;padding:12px;border-radius:12px;border:none;background:var(--green);color:#fff;font-weight:800;font-family:inherit;font-size:15px;cursor:pointer}
 @media(max-width:520px){.header-search{min-width:0;flex:1 1 auto;max-width:55%}.header-search input,.header-search input:focus{width:100%;min-width:0;box-sizing:border-box}}
 html,body{overflow-x:hidden}
+.plain-box{margin:10px 0;padding:10px 12px;border-radius:10px;background:var(--gold-bg);border-right:3px solid var(--gold);font-size:13.5px;line-height:1.6;color:var(--text)}
+.plain-mem{font-weight:800;color:var(--blue)}
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -3695,5 +3697,51 @@ quizRender();
 
 </script>
 <script>document.body.appendChild(document.getElementById("comboModal"));</script>
+<script>
+
+const plainWords={
+'Stayman':['אני שואל את הפותח: יש לך 4 קלפים בלב או בספייד?','2♣ אחרי 1NT הוא שאלה, לא קלאב.'],
+'Jacoby Transfer ♥':['יש לי 5 לב. תכריז לב במקומי, כדי שאתה תשחק.','מכריזים 2♦ כדי לקבל 2♥.'],
+'Jacoby Transfer ♠':['יש לי 5 ספייד. תכריז ספייד במקומי, כדי שאתה תשחק.','מכריזים 2♥ כדי לקבל 2♠.'],
+'Transfer':['מבקשים מהשותף להכריז את הסדרה שלנו, כדי שהיד החזקה תהיה הכרוז.','סדרה אחת מתחת למה שרוצים.'],
+'Minor Transfer':['יש לי סדרה ארוכה במינור. תעביר אותה אליך, או נלך ל-3NT.','2♠ מבקש 3♣ מהפותח.'],
+'Puppet Stayman':['אחרי 2NT: יש לך מייג׳ור של 4 או 5 קלפים?','3♣ שואל, והתשובה מגלה את האורך.'],
+'Garbage Stayman':['יד חלשה ולא יפה: 2♣ כדי לברוח מ-1NT לחוזה חלש טוב יותר.','Stayman בכוונה, בלי כוח.'],
+'Bergen Raises':['יש לי 4 קלפים בסדרה שלך. 3♣ או 3♦ מספרים כמה אני חזק.','3♣ = חלש (7–9), 3♦ = חזק (10–12).'],
+'Jacoby 2NT':['יש לנו התאמה ומשחק. ספר לי על היד שלך.','2NT אחרי 1♥/1♠ = משחק עם 4 תומכים.'],
+'Splinter':['יש התאמה, ויש לי בודד או חוסר בסדרה שאני מכריז. קפיצה מוזרה היא סימן.','הקפיצה מגלה איפה הקצרות שלי.'],
+'Reverse':['הכרזתי סדרה שנייה גבוהה יותר ברמה 2: יש לי יד חזקה.','סדרה שנייה גבוהה = 17+.'],
+'RKCB (4NT)':['שואל כמה אסים יש לשותף (עם מלך השליט), לפני סלאם.','4NT בשליט מוסכם = שאלת אסים.'],
+'Michaels':['הכרזתי את הסדרה של היריב: יש לי שתי סדרות אחרות. בחר.','סדרת היריב = שתי סדרות.'],
+'Unusual 2NT':['2NT נגד פתיחה במייג׳ור: יש לי שני מינורים, 5-5.','2NT = שני המינורים.'],
+'Cue-Bid':['אחרי שיש שליט: הכרזה בסדרה אחרת אומרת "יש לי אס או חוסר שם".','לא סדרה אמיתית, רק מידע.'],
+'Control Bid':['מראה איפה יש לי שליטה (אס או חוסר) בדרך לסלאם.','כמו Cue-Bid, בתוך החיפוש לסלאם.'],
+'Check-Back Stayman':['אחרי 1NT של הפותח, 2♣ שואל: יש לך 3 קלפים בסדרה שלי?','בדיקה אחרי שהפותח כבר דיבר.'],
+'Drury':['שותף פתח במושב 3/4 ואני עם 10–11 ותמיכה: 2♣ שואל אם הוא פתח חזק או חלש.','2♣ = אני מזמין, ספר אם פתחת קל.'],
+'Semi-Forcing 1NT':['יד חלשה בלי התאמה: 1NT. הפותח יכול לעצור רק עם יד מאוזנת מינימלית.','1NT אחרי 1M = 6–9, לא פאס אוטומטי.'],
+'Support Double':['אני הפותח, יש לי בדיוק 3 קלפים בסדרה של השותף: כפל. עם 4 מכריזים את הסדרה.','כפל = 3 קלפים, הכרזה = 4.'],
+'Takeout Double':['כפל על פתיחת היריב אומר: שותף, בחר סדרה כלשהי (חוץ מהסדרה שלהם).','כפל = "בחר סדרה", לא לעונשין.'],
+'Weak Two':['פתיחה חלשה בגובה 2 עם סדרה ארוכה: חוסמת את היריבים.','6 קלפים, 6–10 נקודות.'],
+'Ogust':['שותף פתח Weak Two. אני שואל: כמה חזק אתה ואיך הסדרה שלך?','2NT = "ספר לי הכל".'],
+'Negative Double':['היריב התערב. כפל שלי אומר: יש לי מייג׳ור שלא הוכרז.','כפל שלילי = סדרות שלא נאמרו.'],
+'Limit Raise':['יש לי תמיכה ו-10–12: קפיצה ל-3 מזמינה למשחק.','3M = הזמנה, לא משחק.'],
+'LOTT':['מספר השליטים של שני הצדדים נותן גובה בטוח להתחרות.','9 שליטים = גובה 3.'],
+'Smolen':['אחרי Stayman בלי התאמה: מכריזים את המייג׳ור הקצר כדי לגלות את הארוך.','3♥ = 5 ספייד, 3♠ = 5 לב.'],
+'Texas Transfer':['6+ במייג׳ור ומשחק: 4♦ מעביר ל-4♥, 4♥ ל-4♠.','קפיצה להעברה בגובה 4.'],
+'Gerber':['4♣ אחרי NT שואל כמה אסים.','רק אחרי NT.'],
+'Lebensohl':['היריב התערב על 1NT שלנו: 2NT מבקש מהפותח 3♣, וזה מסדר אותנו.','2NT = "חכה" (העברה ל-3♣).'],
+'Cappelletti':['הגנה נגד 1NT: כל הכרזה בגובה 2 מתארת סוג יד.','2♣ = סדרה אחת, 2♦ = שני מייג׳ורים.'],
+'DONT':['הגנה נגד 1NT: כפל = סדרה אחת, שאר ההכרזות = שתי סדרות.','כפל = סדרה אחת.'],
+'FSF':['הסדרה הרביעית שלא נאמרה היא שאלה מחייבת, לא סדרה אמיתית.','סדרה רביעית = "ספר עוד".'],
+'Inverted Minors':['בקלאב/יהלום ההעלאה פשוטה = חזקה, וקפיצה = חלשה. ההפך מהרגיל.','2 במינור = 10+.']
+};
+const _prevOpen = openComboModal;
+openComboModal = function(name){
+  _prevOpen(name);
+  const w = plainWords[name]; if(!w) return;
+  const body = document.getElementById('modalBody');
+  body.insertAdjacentHTML('afterbegin','<div class="plain-box"><strong>במילים פשוטות:</strong> '+w[0]+'<br><span class="plain-mem">לזכור: '+w[1]+'</span></div>');
+};
+</script>
 </body>
 </html>
