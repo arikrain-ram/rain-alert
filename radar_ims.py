@@ -10,6 +10,8 @@ TZ = ZoneInfo("Asia/Jerusalem")
 BASE = "https://ims.gov.il/sites/default/files/ims_data/map_images/IMSRadar4GIS/IMSRadar4GIS_{}_0.png"
 # גבולות התמונה כפי שמוגדרים באתר השירות (radar-satellite.events.js)
 BOUNDS = {"n": 34.5318966003582659, "e": 37.864813247553009, "s": 29.4468656950938161, "w": 31.7662931774178858}
+PUBLISHED = "https://raw.githubusercontent.com/arikrain-ram/rain-alert/data/radar.json"
+MAX_GAP_H = 6   # תקלה רגעית אצל השירות לא מכשילה את הריצה (ולא שולחת מייל); רק נתק ארוך מזה
 HDRS = {"User-Agent": "Mozilla/5.0 (rain-alert personal app)", "Referer": "https://ims.gov.il/he/RadarSatellite"}
 
 
@@ -42,6 +44,16 @@ def mask_runs(img):
     return rows
 
 
+def backup_age_hours():
+    """גיל radar.json האחרון שפורסם בענף data, בשעות. None אם לא ניתן לקרוא."""
+    try:
+        with urllib.request.urlopen(PUBLISHED, timeout=15) as r:
+            t = datetime.fromisoformat(json.load(r)["time"])
+        return (datetime.now(TZ) - t).total_seconds() / 3600
+    except Exception:
+        return None
+
+
 def main():
     t = datetime.now(TZ).replace(second=0, microsecond=0)
     t -= timedelta(minutes=t.minute % 5)
@@ -52,7 +64,11 @@ def main():
             last = (t, img); break
         t -= timedelta(minutes=5)
     if not last:
-        print('אין תמונת מכ"ם מהשירות המטאורולוגי'); sys.exit(1)
+        age = backup_age_hours()
+        if age is not None and age < MAX_GAP_H:
+            print(f'::warning::אין תמונת מכ"ם מהשירות המטאורולוגי, הגיבוי האחרון מלפני {age:.1f} שעות')
+            return
+        print('::error::אין תמונת מכ"ם מהשירות המטאורולוגי, והגיבוי ישן או לא קריא'); sys.exit(1)
     prev = None
     for back in (20, 15, 25, 30):
         pt = last[0] - timedelta(minutes=back)

@@ -21,6 +21,7 @@ jobs:
       - run: pip install -q pillow
       - run: python radar_ims.py
       - name: Publish radar.json to the data branch (single commit, replaced each run)
+        if: hashFiles('radar.json') != ''
         run: |
           mkdir -p /tmp/pub && cp radar.json /tmp/pub/
           cd /tmp/pub
