@@ -1,0 +1,2229 @@
+<!DOCTYPE html>
+<html lang="th" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#e0f2fe" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>พยากรณ์อากาศและช่วงฝนหยุด จาก 3 โมเดล</title>
+  <meta name="description" content="พยากรณ์ฝนและลมจาก 3 โมเดล (ยุโรป เยอรมัน อเมริกา) เรดาร์ฝนแบบเรียลไทม์ และช่วงฝนหยุดใน 24 ชั่วโมง เลือกเมืองหรือใช้ตำแหน่งปัจจุบัน ใช้ฟรีบนมือถือ" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="พยากรณ์อากาศ" />
+  <meta property="og:title" content="พยากรณ์อากาศและช่วงฝนหยุด จาก 3 โมเดล" />
+  <meta property="og:description" content="ตอนนี้ฝนตกไหม? ฝนจะหยุดเมื่อไร? เทียบ 3 โมเดล พร้อมเรดาร์แบบเรียลไทม์ ทุกเมืองในอิสราเอล วิธีติดตั้ง: ⋮ → ติดตั้งแอป" />
+  <meta property="og:url" content="https://arikrain-ram.github.io/rain-alert/th/" />
+  <meta property="og:image" content="https://arikrain-ram.github.io/rain-alert/th/icon-512.png" />
+  <meta property="og:image:width" content="512" />
+  <meta property="og:image:height" content="512" />
+  <meta property="og:locale" content="th_TH" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="apple-mobile-web-app-title" content="สภาพอากาศ" />
+  <meta name="application-name" content="สภาพอากาศ" />
+  <style>
+    :root {
+      
+      --bg: #e0f2fe;
+      --card: #ffffff;
+      --card-sub: #f1f5f9;
+      --border: #94a3b8;
+      --text: #0f172a;
+      --muted: #475569;
+      --green: #15803d;
+      --yellow: #b45309;
+      --red: #dc2626;
+      --accent: #0369a1;
+      --frame: #0284c7;       
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 10px 8px 28px;
+      max-width: 480px;
+      margin: 0 auto;
+      -webkit-tap-highlight-color: transparent;
+    }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 6px 4px 10px; }
+    h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.2px; }
+    .sub { font-size: 0.81rem; color: var(--muted); margin-top: 2px; }
+    .refresh-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--accent);
+      padding: 6px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+    .refresh-btn:active { transform: scale(0.96); }
+
+    /* Alert banner */
+    #alertBanner {
+      display: none; background: #dcfce7; border: 1px solid var(--green); color: #14532d;
+      border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; font-size: 0.92rem; font-weight: 700;
+      position: relative;
+    }
+    #alertBanner.show { display: block; animation: pulse 1.2s ease 3; }
+    #alertBanner .close { position: absolute; right: 8px; top: 6px; background: none; border: none; color: #14532d; font-size: 1.1rem; cursor: pointer; }
+    @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(34,197,94,.6); } 50% { box-shadow: 0 0 0 8px rgba(34,197,94,0); } }
+
+    /* Break card */
+    .break-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; margin-bottom: 8px;
+    }
+    .bc-title { font-size: 0.8rem; color: var(--muted); font-weight: 600; margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .bc-now { font-size: 0.98rem; font-weight: 700; margin-bottom: 6px; }
+    .bc-now.wet { color: var(--accent); }
+    .bc-now.dry { color: var(--green); }
+    .bc-now.none { color: var(--muted); font-weight: 600; }
+    .bc-item {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+      padding: 7px 8px; border-radius: 8px; background: var(--card-sub); margin-bottom: 4px; font-size: 0.88rem;
+    }
+    .bc-item.active { border: 1px solid var(--green); }
+    .bc-range { font-weight: 700; color: var(--text); white-space: nowrap; }
+    .bc-meta { color: var(--muted); font-size: 0.82rem; }
+    .conf-high { color: var(--green); }
+    .conf-mid { color: var(--yellow); }
+    .conf-low { color: var(--red); }
+    .bc-settings {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px;
+      font-size: 0.84rem; color: var(--muted);
+    }
+    .bc-settings select, .bc-settings button {
+      background: var(--card-sub); color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 4px 6px; font-size: 0.78rem;
+    }
+    .bc-settings button { color: var(--accent); font-weight: 600; cursor: pointer; }
+    .bc-note { font-size: 0.76rem; color: var(--muted); margin-top: 6px; }
+
+    /* Station panel */
+    .st-card { background: var(--card); border: 2px solid var(--frame); box-shadow: 0 1px 3px rgba(15,23,42,0.08); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+    .st-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .st-head button { background: none; border: none; color: var(--accent); font-size: 0.78rem; cursor: pointer; }
+    .st-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 6px; margin-top: 8px; text-align: center; }
+    .st-grid div { background: var(--card-sub); border-radius: 8px; padding: 6px 2px; }
+    .st-grid b { display: block; font-size: 1.05rem; direction: ltr; }
+    .st-grid span { font-size: 0.74rem; color: var(--muted); }
+    .st-rain-now b { color: var(--accent); }
+    .st-more { display: block; margin: 6px auto 0; background: none; border: none; color: var(--accent); font-size: 0.84rem; font-weight: 700; cursor: pointer; }
+    .st-det { display: none; margin-top: 6px; font-size: 0.86rem; }
+    .st-det.show { display: block; }
+    .st-det table { width: 100%; border-collapse: collapse; }
+    .st-det td { padding: 4px 6px; border-bottom: 1px solid var(--card-sub); }
+    .st-det td:last-child { text-align: right; font-weight: 700; }
+    .st-det a { display: inline-block; margin-top: 6px; color: var(--accent); font-weight: 700; text-decoration: none; }
+    .st-form { display: none; margin-top: 8px; gap: 6px; flex-direction: column; font-size: 0.84rem; color: var(--muted); }
+    .st-form.show { display: flex; }
+    .st-form input { background: var(--card-sub); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 8px; font-size: 16px; direction: ltr; }
+    .st-form button { background: var(--accent); color: #ffffff; border: none; border-radius: 6px; padding: 8px; font-weight: 700; font-size: 0.85rem; }
+    .st-msg { font-size: 0.81rem; color: var(--muted); margin-top: 6px; }
+    .agree { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 2px; flex-shrink: 0; }
+
+    .tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--card);
+      padding: 4px; border-radius: 10px; margin-bottom: 8px; border: 2px solid var(--frame);
+    }
+    .tab {
+      background: transparent; border: none; color: var(--muted); padding: 8px 4px; border-radius: 7px;
+      font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.15s ease;
+    }
+    .tab.active { background: var(--accent); color: #ffffff; }
+    .hint-bar { text-align: center; font-size: 0.75rem; color: var(--accent); margin-bottom: 8px; opacity: 0.9; }
+    .table-wrap { background: var(--card); border-radius: 12px; border: 2px solid var(--frame); overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    th {
+      background: var(--card-sub); color: var(--muted); font-size: 0.82rem; font-weight: 600;
+      padding: 9px 2px; text-align: center; border-bottom: 1px solid var(--border);
+    }
+    th:first-child { width: 25%; text-align: left; padding-left: 10px; }
+    th:nth-child(2) { width: 17%; }
+    th:nth-child(3) { width: 29%; }
+    th:nth-child(4) { width: 29%; }
+    tr.day-row { cursor: pointer; transition: background 0.12s ease; }
+    tr.day-row:active { background: rgba(56, 189, 248, 0.14); }
+    tr.day-row td { padding: 8px 2px; border-bottom: 1px solid rgba(51, 65, 85, 0.55); font-size: 0.88rem; vertical-align: middle; }
+    tr.day-row.today { background: rgba(56, 189, 248, 0.08); }
+    tr.day-row.open { background: rgba(56, 189, 248, 0.15); }
+    tr.day-row.open td { border-bottom: none; }
+    .date-cell { text-align: left; padding-left: 6px; font-weight: 600; white-space: nowrap; display: flex; align-items: center; gap: 3px; }
+    .chevron { font-size: 0.65rem; color: var(--accent); display: inline-block; transition: transform 0.2s ease; width: 10px; }
+    tr.day-row.open .chevron { transform: rotate(90deg); }
+    .date-day { color: var(--text); }
+    .date-num { color: var(--muted); font-size: 0.84rem; }
+    .temp-cell { text-align: center; direction: ltr; font-size: 0.82rem; }
+    .t-max { font-weight: 700; color: #c2410c; }
+    .t-min { color: #1d4ed8; }
+    .metric-cell { display: flex; align-items: center; justify-content: center; gap: 4px; font-weight: 600; direction: ltr; }
+    .val-main { font-size: 0.9rem; }
+    .prob { display: block; font-size: 0.68rem; color: var(--muted); font-weight: 500; line-height: 1; }
+    .val-peak { font-weight: 800; }
+    .peak-red { color: var(--red); }
+    .peak-yellow { color: var(--yellow); }
+    .icon-box { width: 24px; height: 22px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+    tr.hourly-row td { padding: 0; border-bottom: 1px solid var(--border); background: #f1f5f9; }
+    .hourly-box { padding: 8px 6px 10px; border-top: 1px dashed rgba(56, 189, 248, 0.35); }
+    .hourly-header {
+      display: grid; grid-template-columns: 16% 14% 25% 29% 16%; text-align: center;
+      font-size: 0.7rem; color: var(--muted); padding: 0 4px 5px;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.5); margin-bottom: 4px;
+    }
+    .h-item {
+      display: grid; grid-template-columns: 16% 14% 25% 29% 16%; align-items: center;
+      padding: 5px 4px; font-size: 0.8rem; border-bottom: 1px solid rgba(51, 65, 85, 0.28); text-align: center;
+    }
+    .h-item:last-child { border-bottom: none; }
+    .h-time { font-weight: 700; color: var(--text); direction: ltr; }
+    .h-temp { color: #334155; font-size: 0.78rem; direction: ltr; }
+    .h-rain, .h-wind { display: flex; align-items: center; justify-content: center; gap: 4px; direction: ltr; font-weight: 600; }
+    .h-dir { font-size: 0.72rem; color: var(--muted); }
+    .no-hourly { text-align: center; padding: 12px 8px; font-size: 0.84rem; color: var(--muted); }
+
+    .status-bar { text-align: center; font-size: 0.78rem; color: var(--muted); margin-top: 8px; }
+    .legend {
+      display: flex; flex-direction: column; gap: 3px; font-size: 0.78rem; color: var(--muted);
+      margin-top: 8px; padding: 6px 10px; background: var(--card); border-radius: 8px; border: 1px solid var(--border);
+    }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+    .loc-bar { display: flex; gap: 6px; margin-bottom: 8px; }
+    .loc-btn { flex: 1; background: var(--card); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 9px 12px; font-size: 0.95rem; font-weight: 700; text-align: left; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    .loc-btn small { color: var(--muted); font-weight: 500; font-size: 0.78rem; }
+    .loc-gps { background: var(--card); border: 1px solid var(--border); color: var(--accent); border-radius: 10px; padding: 0 12px; font-size: 0.85rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .loc-panel { display: none; background: var(--card); border: 1px solid var(--accent); border-radius: 12px; padding: 10px; margin-bottom: 8px; }
+    .loc-panel.show { display: block; }
+    .loc-panel input { width: 100%; background: var(--card-sub); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 16px; }
+    .loc-list { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+    .loc-item { display: flex; justify-content: space-between; align-items: center; background: var(--card-sub); border-radius: 8px; padding: 9px 10px; font-size: 0.9rem; cursor: pointer; }
+    .loc-item small { color: var(--muted); font-size: 0.78rem; }
+    .loc-item.cur { border: 1px solid var(--green); }
+    .loc-del { background: none; border: none; color: var(--muted); font-size: 1rem; padding: 0 4px; cursor: pointer; }
+    .loc-h { font-size: 0.78rem; color: var(--muted); margin-top: 10px; }
+    header { gap: 6px; }
+    .hdr-actions { display: flex; gap: 4px; }
+    .icon-btn { background: var(--card); border: 1px solid var(--border); color: var(--accent); border-radius: 10px; min-width: 42px; height: 42px; font-size: 1.05rem; font-weight: 700; cursor: pointer; }
+    header .loc-btn { flex: 1; }
+    .top-box { background: var(--card); border: 2px solid var(--frame); border-radius: 12px; padding: 6px 6px 2px; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(15,23,42,0.08); }
+    .top-box header { padding: 2px 0 6px; }
+    .set-panel { display: none; background: var(--card); border: 1px solid var(--accent); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+    .set-panel.show { display: block; }
+    .set-h { font-size: 0.8rem; color: var(--text); font-weight: 700; margin: 4px 0 6px; }
+    .set-panel .st-form { display: flex; }
+    .pl-card { background: var(--card); border: 2px solid var(--frame); box-shadow: 0 1px 3px rgba(15,23,42,0.08); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+    .pl-title { font-size: 0.95rem; font-weight: 800; margin-bottom: 8px; }
+    .pl-ctl { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; font-size: 0.85rem; color: var(--muted); }
+    .pl-ctl .pl-lbl { min-width: 44px; }
+    .pl-ctl select { flex: 1; min-width: 0; }
+    .pl-ctl select.pl-day { flex: 0 0 auto; width: 104px; }
+    .pl-sub { flex: 1; text-align: right; font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pl-tiles { margin-top: 8px; }
+    .pl-ctl select { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 5px 6px; font-size: 0.85rem; font-family: inherit; }
+    .pl-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .pl-tile { border: 1px solid var(--border); border-radius: 10px; padding: 8px 4px; text-align: center; background: var(--bg); }
+    .pl-tile .m { font-size: 0.78rem; color: var(--muted); }
+    .pl-tile b { display: block; font-size: 1.35rem; line-height: 1.2; margin: 2px 0; }
+    .pl-tile .w { font-size: 0.75rem; font-weight: 700; }
+    .pl-tile b.pl-num { display: flex; align-items: center; justify-content: center; gap: 4px; direction: ltr; }
+    .pl-ic svg { width: 20px; height: 20px; display: block; }
+    .pl-tic svg { width: 20px; height: 20px; vertical-align: -4px; }
+    .pl-tile.dry .w { color: var(--green); } .pl-tile.lt .w { color: #0369a1; }
+    .pl-tile.y { border-color: var(--yellow); } .pl-tile.y .w { color: var(--yellow); }
+    .pl-tile.r { border-color: var(--red); } .pl-tile.r .w { color: var(--red); }
+    .pl-sum { margin-top: 8px; font-size: 0.85rem; text-align: center; }
+    .pl-more { background: none; border: none; color: var(--accent); font-size: 0.78rem; cursor: pointer; display: block; margin: 6px auto 0; font-family: inherit; }
+    .pl-card table.cmp { margin-top: 6px; }
+    .now-card { background: var(--card); border: 2px solid var(--frame); box-shadow: 0 1px 3px rgba(15,23,42,0.08); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+    .now-card .bc-now { margin-bottom: 4px; font-size: 1.08rem; font-weight: 800; line-height: 1.35; }
+    .now-card .bc-now.wet, .now-card .bc-now.dry { color: #0369a1; }
+    .now-card .bc-now small { color: #075985 !important; }
+    .radar-line { font-size: 0.92rem; font-weight: 800; margin: 0 0 6px; color: #b45309; animation: softblink 2.6s ease-in-out infinite; }
+    .cast-line { font-size: 0.92rem; font-weight: 800; color: #0369a1; margin: 2px 0 4px; }
+    .cast-bar { display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; direction: ltr; margin: 2px 0; }
+    .cast-bar i { height: 12px; border-radius: 2px; }
+    .cast-bar i.w { background: #0284c7; }
+    .cast-bar i.d { background: #334155; }
+    .cast-bar i.n { background: transparent; border: 1px dashed #334155; }
+    .cast-axis { display: flex; justify-content: space-between; direction: ltr; font-size: 0.68rem; color: var(--muted); margin-bottom: 6px; }
+    @keyframes softblink { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
+    @media (prefers-reduced-motion: reduce) { .radar-line { animation: none; } }
+    .now-card .bc-now small { font-weight: 500; color: var(--muted); font-size: 0.81rem; }
+    .src-bar { background: #fffbeb; border: 1px solid rgba(234,179,8,0.45); border-radius: 10px; padding: 6px 10px; margin: 8px 0; font-size: 0.78rem; color: #92400e; }
+    .src-bar summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 8px; line-height: 1.4; }
+    .src-bar summary::-webkit-details-marker { display: none; }
+    .src-bar summary small { color: var(--yellow); white-space: nowrap; font-weight: 700; }
+    .src-bar[open] summary small .o { display: none; } .src-bar:not([open]) summary small .c { display: none; }
+    .src-bar ul { margin: 6px 0 2px; padding-inline-start: 16px; color: #92400e; }
+    .src-bar li { margin-bottom: 4px; line-height: 1.45; }
+    .src-bar h4 { margin: 8px 0 2px; font-size: 0.8rem; color: var(--yellow); }
+    .src-bar a { color: #92400e; }
+    .sum-line { font-size: 0.82rem; color: var(--muted); padding: 2px 4px 8px; }
+    .sum-line b { color: var(--text); }
+    .tabs2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--card); padding: 4px; border-radius: 10px; margin-bottom: 8px; border: 2px solid var(--frame); }
+    .cmp { table-layout: fixed; width: 100%; }
+    .cmp td, .cmp th { text-align: center; font-size: 0.8rem; padding: 7px 0; direction: ltr; width: 24% !important; overflow: hidden; white-space: nowrap; }
+    .cmp .cdate { font-weight: 700; font-size: 0.78rem; display: flex; align-items: center; gap: 3px; justify-content: flex-start; }
+    .cmp th { font-size: 0.7rem; }
+    .cmp th:first-child, .cmp td:first-child { width: 28% !important; text-align: left; padding-left: 6px; }
+    .cmp tr.tot td { background: var(--card-sub); font-weight: 800; border-bottom: 1px solid var(--border); }
+    .cmp .z { color: #475569; }
+    .cmp .y { color: var(--yellow); font-weight: 700; }
+    .cmp .r { color: var(--red); font-weight: 800; }
+    .cmp small { color: var(--muted); font-size: 0.62rem; display: block; }
+    .cmp tr.drow { cursor: pointer; }
+    .cmp tr.drow td { border-bottom: 1px solid rgba(51,65,85,.55); }
+    .cmp tr.hrow td { font-size: 0.75rem; padding: 4px 1px; background: #f1f5f9; border-bottom: 1px solid rgba(51,65,85,.25); }
+    details.legend { display: block; }
+    details.legend summary { cursor: pointer; color: var(--accent); }
+    details.legend span { display: block; margin-top: 3px; }
+    
+    body.wdg { padding: 6px; max-width: none; }
+    body.wdg > *:not(#breakCard) { display: none !important; }
+    body.wdg #breakCard { margin: 0; padding: 8px 10px; border: none; }
+    body.wdg #breakCard .bc-title, body.wdg #breakBody { display: none; }
+    body.wdg .hero-ic { width: auto; }
+    body.wdg .hero { flex-direction: column-reverse; align-items: center; text-align: center; margin: 0; }
+    body.wdg #nowIcon svg { width: 64px; height: 64px; }
+    body.wdg .radar-line { animation: none; font-size: 0.85rem; }
+    body.wdg .cast-line { font-size: 0.85rem; }
+    .radar-btn { display: inline-flex; flex-direction: column; align-items: center; gap: 0; text-decoration: none; background: var(--card-sub); border: 1px solid var(--border); border-radius: 12px; padding: 4px 8px 3px; }
+    .radar-btn:active { transform: scale(0.95); }
+    .radar-btn small { font-size: 0.62rem; color: var(--accent); font-weight: 700; line-height: 1; }
+    .fc-line { font-size: 0.88rem; font-weight: 700; padding: 6px 8px; margin: 4px 0 6px; border-radius: 8px; line-height: 1.5; }
+    .fc-line.wet { background: #e0f2fe; color: #0369a1; }
+    .fc-line.dry { background: #dcfce7; color: #15803d; }
+    
+    .hero { display: flex; align-items: center; gap: 10px; margin: 2px 0 8px; }
+    .hero-txt { flex: 1; min-width: 0; }
+    .hero .cast-line { font-size: 1.12rem; font-weight: 800; line-height: 1.35; margin: 0 0 4px; }
+    .hero .radar-line { font-size: 0.86rem; line-height: 1.35; margin: 0; }
+    .hero .radar-line.calm { animation: none; }
+    .hero-age { font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
+    .hero .bc-note { margin: 0; }
+    .now-card .bc-title { align-items: flex-start; }
+    .hero-btn { flex: none; min-width: 72px; min-height: 60px; justify-content: center; gap: 1px; padding: 4px 8px; }
+    .hero-btn small { font-size: 0.68rem; }
+    .hero-ic { flex: none; width: 56px; display: flex; justify-content: center; }
+    .hero-ic svg { width: 56px; height: 56px; }
+    
+    .rmap { position: relative; overflow: hidden; background: #aad3df; border-radius: 8px; direction: ltr; }
+    .rmap img { position: absolute; max-width: none; pointer-events: none; }
+    .rmap .rm-tile { opacity: 0.85; }
+    .rmap .rm-me { position: absolute; width: 9px; height: 9px; margin: -6px 0 0 -6px; border-radius: 50%; background: #ef4444; border: 2px solid #fff; box-shadow: 0 0 0 1px #0008; }
+    #rmMap .rmap { touch-action: none; cursor: grab; }
+    .radar-btn.has-map { padding: 3px 3px 2px; cursor: pointer; font: inherit; }
+    #radarModal { position: fixed; inset: 0; z-index: 9999; background: rgba(2,6,23,0.85); display: none; align-items: center; justify-content: center; padding: 12px; }
+    #radarModal.show { display: flex; }
+    .rm-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px; width: min(94vw, 520px); }
+    .rm-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; font-weight: 700; font-size: 0.9rem; }
+    .rm-head button { background: none; border: none; color: var(--muted); font-size: 1.2rem; cursor: pointer; }
+    .rm-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; font-size: 0.78rem; color: var(--muted); }
+    .rm-foot a { color: var(--accent); font-weight: 700; font-size: 0.85rem; text-decoration: none; }
+    .cast-wrap { margin: 0 0 8px; }
+    .cast-h { font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; }
+    .cast-wrap .cast-bar { direction: ltr; margin: 0; }
+    .cast-wrap .cast-bar i { height: 14px; }
+    
+    .cast-wrap .cast-bar { background: #fef3c7; border-radius: 8px; padding: 4px 4px; gap: 1px; }
+    .cast-wrap .cast-bar i { height: 16px; background: none; border: none; border-radius: 3px; display: flex; align-items: center; justify-content: center; }
+    .cast-wrap .cast-bar i::before { content: ''; display: block; }
+    .cast-wrap .cast-bar i.w::before { width: 8px; height: 8px; margin-top: 3px; background: #0369a1; border-radius: 0 50% 50% 50%; transform: rotate(45deg); }
+    .cast-wrap .cast-bar i.d::before { width: 4px; height: 4px; border-radius: 50%; background: #d4a72c; }
+    .cast-wrap .cast-bar i.n::before { width: 4px; height: 4px; border-radius: 50%; border: 1px dashed #d4a72c; }
+    .cast-wrap .cast-bar i.hv::before { width: 11px; height: 11px; margin-top: 4px; }
+    .mdl-clock { margin: 6px 0 4px; }
+    .cast-wrap .cast-bar i.now { outline: 2px solid #b45309; outline-offset: 0; }
+    .cast-seg { display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; direction: ltr; margin-top: 3px; }
+    .cast-seg span { border-top: 2px solid; font-size: 0.62rem; font-weight: 700; text-align: center; padding-top: 1px; white-space: nowrap; }
+    .cast-seg .dry { border-color: #15803d; color: #15803d; }
+    .cast-seg .wet { border-color: #dc2626; color: #dc2626; }
+    .cast-wrap .cast-axis { display: block; direction: ltr; position: relative; height: 13px; margin: 3px 0 0; color: #dc2626; font-weight: 700; }
+    .cast-wrap .cast-axis span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+    .cast-wrap .cast-axis span:first-child { transform: none; }
+    .cast-wrap .cast-axis span:last-child { transform: none; left: auto !important; right: 0; }
+    .fc-box { background: var(--card-sub); border-radius: 10px; padding: 2px 10px; }
+    .fc-row { display: flex; gap: 8px; align-items: flex-start; padding: 8px 0; }
+    .fc-row + .fc-row { border-top: 1px solid var(--border); }
+    .fc-row { align-items: center; }
+    .fc-tot { color: var(--text); font-size: min(0.95rem, 3.8vw); white-space: nowrap; font-weight: 500; margin-top: 4px; line-height: 1.5; }
+    .fc-ic { flex: none; order: 2; width: 40px; display: flex; justify-content: center; }
+    .fc-ic svg { width: 38px; height: 38px; }
+    .fc-body { flex: 1; min-width: 0; }
+    .fc-lbl { font-size: 0.76rem; color: var(--muted); font-weight: 600; margin-bottom: 2px; }
+    .fc-txt { font-size: 0.9rem; font-weight: 700; line-height: 1.6; }
+    .fc-txt.wet { color: #0369a1; }
+    .fc-txt.dry { color: #15803d; }
+    .fc-txt small { color: var(--muted); font-weight: 500; }
+    .fc-brk { display: flex; align-items: center; gap: 8px; }
+    .fc-brk + .fc-brk { margin-top: 6px; }
+    .fc-brk.active { border-inline-start: 3px solid var(--green); padding-inline-start: 6px; }
+    .fc-brk .bc-range { display: block; font-size: 0.92rem; }
+    .pill { display: inline-block; font-size: 0.76rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; line-height: 1.5; white-space: nowrap; vertical-align: 1px; }
+    .pill.mm { background: #dbeafe; color: #075985; }
+    .pill.dry { background: #dcfce7; color: #15803d; }
+    .loader { text-align: center; padding: 36px 12px; color: var(--muted); font-size: 0.9rem; }
+    bdi { unicode-bidi: isolate; direction: ltr; }
+  </style>
+</head>
+<body>
+
+  <div class="top-box">
+  <header>
+    <button class="loc-btn" onclick="toggleLocPanel()"><span id="locName">📍 บุสตาน ฮากาลิล</span><small>เปลี่ยน ▾</small></button>
+    <div class="hdr-actions">
+      <button class="icon-btn loc-gps" onclick="useGps()" title="ตำแหน่งของฉัน - GPS">◎</button>
+      <button class="icon-btn" onclick="loadAllData()" title="รีเฟรช">↻</button>
+      <button class="icon-btn" onclick="toggleSettings()" title="ตั้งค่า">⚙</button>
+    </div>
+  </header>
+  <div class="sub" id="lastUpdated" style="padding:0 4px 4px">กำลังโหลดข้อมูลสด...</div>
+  </div>
+
+  <div class="loc-panel" id="locPanel">
+    <input id="locSearch" placeholder="ค้นหาเมือง (เช่น Nahariya, Haifa)" autocomplete="off" oninput="searchPlaces(this.value)" />
+    <div class="loc-list" id="locResults"></div>
+    <div class="loc-h">สถานที่ที่บันทึกไว้</div>
+    <div class="loc-list" id="locSaved"></div>
+    <div class="loc-h" id="locShareWrap"><button class="loc-gps" style="padding:8px 12px" onclick="shareLoc()">🔗 คัดลอกลิงก์ของสถานที่นี้</button> <span id="locShareMsg"></span></div>
+  </div>
+
+  <div class="set-panel" id="setPanel">
+    <div class="set-h">ช่วงฝนหยุด</div>
+    <div class="bc-settings" style="margin-top:0">
+      <span>ช่วงฝนหยุดขั้นต่ำ</span>
+      <select id="minBreak" onchange="saveSettings()">
+        <option value="30">30 นาที</option>
+        <option value="60">1 ชั่วโมง</option>
+        <option value="90">1.5 ชั่วโมง</option>
+        <option value="120">2 ชั่วโมง</option>
+      </select>
+    </div>
+    <div class="set-h" style="margin-top:12px">สถานีตรวจอากาศ (Weather Underground)</div>
+    <div class="st-form" id="stForm">
+      <label>รหัสสถานี (หลัก)</label>
+      <input id="stMain" placeholder="IBUSTA11" autocomplete="off" />
+      <label>สถานีสำรอง</label>
+      <input id="stBackup" placeholder="ISHAVE3" autocomplete="off" />
+      <label>คีย์ API</label>
+      <input id="stKey" placeholder="ไม่จำเป็น คีย์อยู่ในเซิร์ฟเวอร์แล้ว" autocomplete="off" />
+      <button onclick="saveStation()">บันทึกและเชื่อมต่อ</button>
+    </div>
+  </div>
+
+  <div id="alertBanner"><button class="close" onclick="hideBanner()">✕</button><div id="alertText"></div></div>
+
+  <div class="now-card" id="breakCard">
+    <div class="bc-title"><span>ตอนนี้และ 24 ชั่วโมงข้างหน้า</span><a id="radarLink" class="radar-btn hero-btn" href="https://www.weather2day.co.il/rain-radar-google" target="_blank" rel="noopener" title="เรดาร์เมฆฝน · Weather2day" onclick="return openRadar(event)"><span id="radarIcon"></span><small id="radarCap">เรดาร์เมฆ ↗</small></a></div>
+    <div class="hero">
+      <div class="hero-txt" id="heroTxt"><div class="bc-now none">กำลังคำนวณ...</div></div>
+      <a class="hero-ic" id="nowIcon" href="https://www.weather2day.co.il/rain-radar-google" target="_blank" rel="noopener" title="เรดาร์เมฆฝน · Weather2day" onclick="return openRadar(event)"></a>
+    </div>
+    <div id="breakBody"></div>
+  </div>
+
+  <div id="radarModal" onclick="if (event.target === this) closeRadar()">
+    <div class="rm-box">
+      <div class="rm-head"><span id="rmTitle">เรดาร์ฝน</span><button onclick="closeRadar()" title="ปิด">✕</button></div>
+      <div id="rmMap"></div>
+      <div class="rm-foot"><span>เรดาร์: กรมอุตุฯ อิสราเอล · แผนที่: © OpenStreetMap</span><a href="https://www.weather2day.co.il/rain-radar-google" target="_blank" rel="noopener">เรดาร์สดที่ Weather2day ↗</a></div>
+    </div>
+  </div>
+
+  <div class="st-card" id="stCard" style="display:none">
+    <div class="st-head"><span id="stTitle">สถานีตรวจอากาศ</span></div>
+    <div id="stBody"></div>
+  </div>
+
+  <div class="pl-card" id="planCard">
+    <div class="pl-title">จะเปียกฝนไหม? <span id="plTitleIc" class="pl-tic"></span></div>
+    <div class="pl-ctl"><span class="pl-lbl">วันที่:</span><select id="plDay" class="pl-day" onchange="planChanged()"></select><span class="pl-sub">ช่วงเวลาตาม 3 โมเดล</span></div>
+    <div class="pl-ctl"><span class="pl-lbl">จาก</span><select id="plFrom" onchange="planChanged()"></select><span class="pl-lbl">ถึง</span><select id="plTo" onchange="planChanged()"></select></div>
+    <div id="planBody"><div class="st-msg">กำลังคำนวณ...</div></div>
+  </div>
+
+
+  <div class="tabs2">
+    <button class="tab active" id="view-main" onclick="setView('main')">พยากรณ์</button>
+    <button class="tab" id="view-cmp" onclick="setView('cmp')">เทียบ 3 โมเดล</button>
+  </div>
+
+  <div class="sum-line" id="sumLine"></div>
+
+  <div class="table-wrap" id="content">
+    <div class="loader">กำลังดึงข้อมูลจากโมเดลพยากรณ์...</div>
+  </div>
+
+  <details class="legend">
+    <summary>คำอธิบายสัญลักษณ์</summary>
+    <span><i class="dot" style="background:var(--yellow)"></i>ปานกลาง · รายวัน 10-20 มม. · รายชั่วโมง 1.5-4 มม. · ลมกระโชก 28-39 กม./ชม.</span>
+    <span><i class="dot" style="background:var(--red)"></i>แรง · รายวัน 20+ มม. · รายชั่วโมง 4+ มม. · ลมกระโชก 40+ กม./ชม.</span>
+    <span>จุดข้างวันที่ = ความเห็นตรงกันของ 3 โมเดล: <i class="dot" style="background:var(--green)"></i>ตรงกัน · <i class="dot" style="background:var(--yellow)"></i>ปริมาณต่างกัน / หนึ่งโมเดลเห็นต่าง · <i class="dot" style="background:var(--red)"></i>ไม่ตรงกันว่าฝนจะตกไหม</span>
+    <span>กดที่วันเพื่อดูรายชั่วโมง</span>
+  </details>
+
+  <!-- Install banner -->
+  <div id="installBanner" style="display:none; background:linear-gradient(135deg,#0369a1,#0284c7); color:#fff; border-radius:12px; padding:12px 14px; margin-bottom:8px; text-align:center;">
+    <div style="font-size:0.95rem; font-weight:700; margin-bottom:6px;">📲 ติดตั้งบนหน้าจอหลัก</div>
+    <div id="installMsg" style="font-size:0.82rem; line-height:1.5; margin-bottom:8px;"></div>
+    <button id="installBtn" onclick="doInstall()" style="background:#fff; color:#0369a1; border:none; border-radius:8px; padding:8px 20px; font-size:0.88rem; font-weight:700; cursor:pointer;">ติดตั้งเลย</button>
+    <button onclick="dismissInstall()" style="background:none; border:none; color:rgba(255,255,255,.7); font-size:0.78rem; cursor:pointer; display:block; margin:6px auto 0;">ไว้ทีหลัง</button>
+  </div>
+
+  <details class="src-bar" id="srcBar">
+    <summary><span>เป็นเพียงการพยากรณ์ ไม่แน่นอน สำหรับใช้ส่วนตัว แหล่งข้อมูล: Open-Meteo (ECMWF, ICON, GFS) และเรดาร์ของกรมอุตุนิยมวิทยาอิสราเอล (IMS)</span><small><span class="o">รายละเอียด ▾</span><span class="c">ปิด ▴</span></small></summary>
+    <h4>ข้อมูลมาจากไหน</h4>
+    <ul>
+      <li>พยากรณ์: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (สัญญาอนุญาต CC BY 4.0) สามโมเดล: ยุโรป ECMWF IFS 9 กม., เยอรมัน ICON (DWD), อเมริกา GFS (NOAA)</li>
+      <li>เรดาร์: กรมอุตุนิยมวิทยาอิสราเอล (IMS) ผ่านเซิร์ฟเวอร์กลางที่อัปเดตทุกไม่กี่นาที และข้อมูลสำรองจาก GitHub ภาพที่เก่ากว่า 20 นาทีจะไม่แสดง</li>
+      <li>เรดาร์สด (ปุ่ม "เรดาร์เมฆ"): <a href="https://www.weather2day.co.il/rain-radar-google" target="_blank" rel="noopener">Weather2day</a> เว็บไซต์ภายนอก (ภาษาฮีบรู)</li>
+      <li>สถานีตรวจอากาศ: Weather Underground เมื่อสถานีส่งข้อมูล</li>
+      <li>ค้นหาสถานที่: © ผู้ร่วมพัฒนา <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (Nominatim), Open-Meteo Geocoding, BigDataCloud.</li>
+    </ul>
+    <h4>คำนวณอย่างไร</h4>
+    <ul>
+      <li>ฝน: ค่ามัธยฐานของ 3 โมเดล ลมและอุณหภูมิ: ค่าเฉลี่ยของ 3 โมเดล</li>
+      <li>"ฝนกำลังตก" ดูจากเรดาร์หรือสถานีเท่านั้น ไม่ได้ดูจากพยากรณ์</li>
+    </ul>
+    <h4>ข้อจำกัดความรับผิดชอบ</h4>
+    <ul>
+      <li>นี่คือการพยากรณ์ ไม่ใช่สิ่งที่แน่นอน โมเดลไม่ได้เห็นตรงกันเสมอไป และพยากรณ์อาจไม่เกิดขึ้นจริงหรือเปลี่ยนก่อนถึงเวลาไม่นาน</li>
+      <li>ข้อมูลเรดาร์และสถานีมาจากบริการภายนอก อาจผิดพลาด ไม่ครบ หรือล่าช้าได้ สถานีที่ไม่ส่งข้อมูลจะไม่แสดง</li>
+      <li>แอปนี้ใช้ส่วนตัวและเพื่อความสนใจเท่านั้น ห้ามใช้เป็นหลักในการตัดสินใจเรื่องความปลอดภัย งาน การเกษตร หรือเงิน</li>
+      <li>คุณมีหน้าที่ตรวจสอบเองว่าข้อมูลถูกต้อง ครบถ้วน เป็นปัจจุบัน และเหมาะกับการใช้งานของคุณ ข้อมูลอาจหยุด เปลี่ยน หรือล่าช้าโดยไม่แจ้งล่วงหน้า</li>
+      <li>ข้อมูลเรดาร์มาจากกรมอุตุนิยมวิทยาอิสราเอล (IMS) IMS ไม่มีส่วนเกี่ยวข้องกับการเผยแพร่นี้ และไม่รับผิดชอบต่อข้อมูลหรือการใช้ข้อมูล ทั้งความถูกต้อง ความครบถ้วน ความเป็นปัจจุบัน ความพร้อมใช้งาน คุณภาพ และความเสียหายที่เกิดจากข้อมูล</li>
+      <li>หากข้อมูลที่นี่ขัดแย้งกับประกาศทางการของรัฐ ให้ยึดประกาศทางการ</li>
+      <li>ในสถานการณ์อันตราย ให้ทำตามคำแนะนำของเจ้าหน้าที่ แอปนี้ใช้แทนคำเตือนของ IMS หรือกองบัญชาการแนวหลัง (Pikud HaOref) ไม่ได้</li>
+    </ul>
+  </details>
+
+  <div class="status-bar" id="appVersion">เวอร์ชัน 4.87 · 25/12/2026</div>
+  <div class="status-bar" id="noteBar">ข้อมูลสด: Open-Meteo · เรดาร์: กรมอุตุฯ อิสราเอล</div>
+
+<script>
+  const APP_VERSION = '4.87';
+  
+  async function checkVersion() {
+    try {
+      const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+      const j = await r.json();
+      if (j.version && j.version !== APP_VERSION) {
+        const k = 'th_bustan_reload_' + j.version;
+        if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.replace(location.pathname + '?v=' + j.version + (document.body.classList.contains('wdg') ? '&widget' : '')); }
+      }
+    } catch (e) {}
+  }
+  const HOME = { name: 'บุสตาน ฮากาลิล', lat: 32.943, lon: 35.088 };
+  const LOC_KEY = 'th_bustan_weather_loc';
+  const PLACES_KEY = 'th_bustan_weather_places';
+  let loc = { ...HOME };
+  let gpsMode = false;
+  const DAYS_HE = ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."];
+  const CACHE_KEY = 'th_bustan_weather_v4_cache';
+  const SETTINGS_KEY = 'th_bustan_weather_v4_settings';
+  const NOTIFIED_KEY = 'th_bustan_weather_v4_notified';
+  const WET_MM = 0.2;            
+  const HOUR = 3600 * 1000;
+
+  let currentTab = 'mix';
+  let expandedDay = null;
+  let store = { blend: null, ecmwf: null, icon: null, gfs: null };
+  let lastFetchTs = 0;
+  let audioCtx = null;
+  let settings = { minBreak: 60, leadMin: 30 };
+
+  // ---------- storage helpers ----------
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function safeParse(s) { try { return JSON.parse(s); } catch (e) { return null; } }
+
+  function loadSettings() {
+    const s = safeParse(lsGet(SETTINGS_KEY));
+    if (s) settings = { ...settings, ...s };
+    document.getElementById('minBreak').value = String(settings.minBreak);
+  }
+  function saveSettings() {
+    settings.minBreak = Number(document.getElementById('minBreak').value);
+    lsSet(SETTINGS_KEY, JSON.stringify(settings));
+    renderBreaks();
+  }
+
+  // ---------- icons ----------
+  
+  function cloudsIcon(size = 36) {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+      <path d="M9 11.5h8.5a3.6 3.6 0 0 0 .4-7.18A4.8 4.8 0 0 0 8.8 5.5 3 3 0 0 0 9 11.5z" fill="#cbd5e1"/>
+      <path d="M4.5 19.5h11a4.5 4.5 0 0 0 .5-8.97A6 6 0 0 0 4.2 12 3.8 3.8 0 0 0 4.5 19.5z" fill="#94a3b8" stroke="#0f172a" stroke-width="0.8"/></svg>`;
+  }
+  
+  function sunRainIcon(isDay, size = 44) {
+    const back = isDay
+      ? `<circle cx="8" cy="7" r="4.5" fill="#facc15"/><g stroke="#facc15" stroke-width="1.6" stroke-linecap="round"><line x1="8" y1="0.5" x2="8" y2="1.6"/><line x1="1.2" y1="7" x2="2.3" y2="7"/><line x1="3.2" y1="2.2" x2="4" y2="3"/><line x1="12.8" y1="2.2" x2="12" y2="3"/></g>`
+      : `<path d="M9 1.5a5.5 5.5 0 1 0 4.2 8.8A4.6 4.6 0 0 1 9 1.5z" fill="#f1f5f9"/>`;
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">${back}
+      <path d="M8.5 17h10a4 4 0 0 0 .4-7.98A5.4 5.4 0 0 0 8.3 10.3 3.4 3.4 0 0 0 8.5 17z" fill="#94a3b8" stroke="#0f172a" stroke-width="0.8"/>
+      <g stroke="#7dd3fc" stroke-width="1.6" stroke-linecap="round"><line x1="11" y1="19" x2="10.3" y2="22"/><line x1="14.5" y1="19" x2="13.8" y2="22"/><line x1="18" y1="19" x2="17.3" y2="22"/></g></svg>`;
+  }
+  
+  function stormIcon(size = 36) {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+      <path d="M6.5 14h11a4.5 4.5 0 0 0 .5-8.97A6 6 0 0 0 6.2 6.5 3.8 3.8 0 0 0 6.5 14z" fill="#64748b"/>
+      <polygon points="12.5,12.5 9.5,18 12,18 11,23 15.5,16 13,16 14,12.5" fill="#facc15" stroke="#0f172a" stroke-width="0.5"/>
+      <g stroke="#7dd3fc" stroke-width="1.6" stroke-linecap="round"><line x1="7.5" y1="16" x2="6.7" y2="19.5"/><line x1="17.5" y1="16" x2="16.7" y2="19.5"/></g></svg>`;
+  }
+  
+  function wxIcon(start, end, size = 38) {
+    const src = store.mix || store.blend, h = src && src.hourly;
+    if (!h) return cloudIcon(size);
+    let code = 0, wet = false, day = 0, n = 0;
+    for (let j = 0; j < h.time.length; j++) {
+      const e = parseLocal(h.time[j]).getTime();
+      if (e <= start || e - HOUR >= end) continue;
+      const c = h.weather_code[j] ?? 0;
+      if (isThunderCode(c)) code = 95; else if (code !== 95) code = Math.max(code, c);
+      if ((h.precipitation[j] ?? 0) >= 0.3) wet = true;
+      if (h.is_day) day += h.is_day[j] ? 1 : 0;
+      n++;
+    }
+    if (isThunderCode(code)) return stormIcon(size);
+    if (wet || isRainCode(code)) return cloudRainIcon('#94a3b8', false, size);
+    return skyIcon(code >= 3 ? 3 : code, n ? day > 0 : 1, size);   
+  }
+  function moonIcon(size = 20) {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+      <path d="M14.5 3.5a8.5 8.5 0 1 0 6 13.5A7 7 0 0 1 14.5 3.5z" fill="#f1f5f9"/></svg>`;
+  }
+  function cloudIcon(size = 20) {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+      <path d="M6.5 18h11a4.5 4.5 0 0 0 .5-8.97A6 6 0 0 0 6.2 10.5 3.8 3.8 0 0 0 6.5 18z" fill="#94a3b8"/></svg>`;
+  }
+  function partlyIcon(isDay, size = 20) {
+    const back = isDay
+      ? `<circle cx="8" cy="8" r="4.5" fill="#facc15"/><g stroke="#facc15" stroke-width="1.6" stroke-linecap="round"><line x1="8" y1="1" x2="8" y2="2.2"/><line x1="1" y1="8" x2="2.2" y2="8"/><line x1="3" y1="3" x2="3.9" y2="3.9"/><line x1="13" y1="3" x2="12.1" y2="3.9"/></g>`
+      : `<path d="M9 2.5a6 6 0 1 0 4.5 9.6A5 5 0 0 1 9 2.5z" fill="#f1f5f9"/>`;
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">${back}
+      <path d="M8.5 20h10a4 4 0 0 0 .4-7.98A5.4 5.4 0 0 0 8.3 13.3 3.4 3.4 0 0 0 8.5 20z" fill="#94a3b8" stroke="#0f172a" stroke-width="0.8"/></svg>`;
+  }
+  
+  function skyIcon(code, isDay, size) {
+    if (code === 0 || code === 1) return isDay ? sunIcon(size) : moonIcon(size);
+    if (code === 2) return partlyIcon(isDay, size);
+    return cloudIcon(size);
+  }
+  function isRainCode(code) {
+    return (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || isThunderCode(code);
+  }
+
+  function sunIcon(size = 20) {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="5" fill="#facc15"/>
+      <g stroke="#facc15" stroke-width="2" stroke-linecap="round">
+        <line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/>
+        <line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/>
+        <line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/>
+        <line x1="4.93" y1="19.07" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"/>
+      </g></svg>`;
+  }
+  function cloudRainIcon(color, hasThunder, size = 22) {
+    const bolt = hasThunder
+      ? `<polygon points="13,13 9,19 12,19 11,24 16,17 13,17" fill="#ffffff" stroke="#0f172a" stroke-width="0.6"/>`
+      : `<g stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round">
+           <line x1="8" y1="17" x2="7" y2="21"/><line x1="12" y1="17" x2="11" y2="21"/><line x1="16" y1="17" x2="15" y2="21"/>
+         </g>`;
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+      <path d="M6.5 15h11a4.5 4.5 0 0 0 .5-8.97A6 6 0 0 0 6.2 7.5 3.8 3.8 0 0 0 6.5 15z" fill="${color}"/>${bolt}</svg>`;
+  }
+  function windFaceIcon(color, size = 24) {
+    return `<svg width="${size}" height="${Math.round(size * 0.85)}" viewBox="0 0 28 24" fill="none">
+      <circle cx="9" cy="12" r="7" fill="${color}"/>
+      <circle cx="7.5" cy="10" r="1" fill="#0f172a"/><circle cx="11" cy="10" r="1" fill="#0f172a"/>
+      <circle cx="12.5" cy="13.5" r="1.3" fill="#0f172a"/>
+      <path d="M15 11.5h8.5a2 2 0 1 0-1.8-2.8" stroke="${color}" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M15 14h10a2 2 0 1 1-1.8 2.8" stroke="${color}" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M14.5 16.5h5.5" stroke="${color}" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+  }
+
+  // ---------- formatting ----------
+  function parseLocal(s) {
+    const [d, t = '00:00'] = s.split('T');
+    const [y, m, dd] = d.split('-').map(Number);
+    const [hh, mi] = t.split(':').map(Number);
+    return new Date(y, m - 1, dd, hh, mi);
+  }
+  function hhmm(ts) {
+    const d = new Date(ts);
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+  function fmtDur(min) {
+    min = Math.max(0, Math.round(min));
+    if (min < 60) return `${min} นาที`;
+    if (min < 120) { const m = min - 60; return m >= 5 ? `1 ชม. ${m} นาที` : '1 ชั่วโมง'; }
+    const h = Math.round(min / 60);
+    return `${h} ชั่วโมง`;
+  }
+  function dayLabel(ts, now) {
+    const a = new Date(ts), b = new Date(now);
+    if (a.toDateString() === b.toDateString()) return '';
+    const t = new Date(b); t.setDate(t.getDate() + 1);
+    return a.toDateString() === t.toDateString() ? 'พรุ่งนี้ ' : `${DAYS_HE[a.getDay()]} `;
+  }
+  function formatDateHe(isoStr, idx) {
+    const [y, m, d] = isoStr.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    const dayName = idx === 0 ? 'วันนี้' : DAYS_HE[dt.getDay()];
+    return `<span class="chevron">▶</span><span class="date-day">${dayName}</span> <span class="date-num">${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}</span>`;
+  }
+  function isThunderCode(code) { return code === 95 || code === 96 || code === 99; }
+  function degToCompassHe(deg) {
+    if (deg == null) return '-';
+    const dirs = ['เหนือ', 'ตอ.เหนือ', 'ตะวันออก', 'ตอ.ใต้', 'ใต้', 'ตต.ใต้', 'ตะวันตก', 'ตต.เหนือ'];
+    return dirs[Math.round((deg % 360) / 45) % 8];
+  }
+
+  function getRainVisual(mm, code, isHourly = false, isDay = 1) {
+    const thunder = isThunderCode(code);
+    const threshMin = isHourly ? 0.1 : 0.3;
+    const size = isHourly ? 16 : 20;
+    const rainy = thunder || mm >= threshMin || (isRainCode(code) && mm > 0);
+    if (!rainy) return { icon: skyIcon(code, isDay, size), text: '0' };
+    let color = '#94a3b8';
+    if (isHourly) { if (mm >= 4) color = '#ef4444'; else if (mm >= 1.5) color = '#eab308'; }
+    else { if (mm >= 20) color = '#ef4444'; else if (mm >= 10) color = '#eab308'; }
+    const rounded = mm < 1 ? mm.toFixed(1) : (isHourly ? mm.toFixed(1).replace(/\.0$/, '') : Math.round(mm));
+    return { icon: cloudRainIcon(color, thunder, isHourly ? 18 : 22), text: `${rounded}` };
+  }
+
+  
+  function getWindVisual(wind, gust, isHourly = false) {
+    const ref = gust != null ? gust : wind;
+    let color = '#22c55e', peakClass = '';
+    if (ref >= 40) { color = '#ef4444'; peakClass = 'peak-red'; }
+    else if (ref >= 28) { color = '#eab308'; peakClass = 'peak-yellow'; }
+    const g = gust != null ? Math.round(gust) : '–';
+    return { icon: windFaceIcon(color, isHourly ? 20 : 24), text: `${Math.round(wind)}/<span class="val-peak ${peakClass}">${g}</span>` };
+  }
+
+  // ---------- rain-break analysis ----------
+  
+  function analyzeBreaks(data, minBreakMin, nowTs = Date.now()) {
+    const h = data && data.hourly;
+    if (!h || !h.time || !h.precipitation) return null;
+    const displayHorizon = nowTs + 24 * HOUR;
+    const slotHorizon = nowTs + 48 * HOUR;   
+    const slots = [];
+    for (let j = 0; j < h.time.length; j++) {
+      const end = parseLocal(h.time[j]).getTime();
+      const start = end - HOUR;
+      if (end <= nowTs - HOUR) continue;      
+      if (start >= slotHorizon) break;
+      const mm = h.precipitation[j];
+      if (mm == null) continue;
+      const p = h.precipitation_probability ? h.precipitation_probability[j] : null;
+      slots.push({ start, end, wet: mm >= WET_MM, p });
+    }
+    if (!slots.length) return null;
+
+    
+    const runs = [];
+    for (const s of slots) {
+      const last = runs[runs.length - 1];
+      if (last && last.wet === s.wet && last.end === s.start) {
+        last.end = s.end;
+        if (s.p != null) last.maxP = Math.max(last.maxP ?? 0, s.p);
+      } else {
+        runs.push({ start: s.start, end: s.end, wet: s.wet, maxP: s.p });
+      }
+    }
+
+    const cur = slots.find(s => s.start <= nowTs && nowTs < s.end);
+    const wetNow = !!(cur && cur.wet);
+    const anyRain = runs.some(r => r.wet && r.end > nowTs);
+
+    const breaks = [];
+    for (let i = 1; i < runs.length; i++) {
+      const r = runs[i];
+      if (r.wet || !runs[i - 1].wet || r.end <= nowTs) continue;
+      if (r.start > displayHorizon) continue;             
+      const effStart = Math.max(r.start, nowTs);
+      const durMin = (r.end - effStart) / 60000;
+      const open = !(runs[i + 1] && runs[i + 1].wet);   
+      if (!open && durMin < minBreakMin) continue;
+      breaks.push({ start: r.start, end: r.end, durMin, open, inProgress: r.start <= nowTs, maxP: r.maxP });
+    }
+
+    let nextRain = null;
+    if (!wetNow) {
+      const nr = runs.find(r => r.wet && r.start >= nowTs);
+      if (nr) nextRain = nr.start;
+    }
+    
+    const rains = [];
+    for (const r of runs) {
+      if (!r.wet || r.end <= nowTs) continue;
+      const effStart = Math.max(r.start, nowTs);
+      const durMin = (r.end - effStart) / 60000;
+      
+      let mmSum = 0;
+      for (const s of slots) {
+        if (s.start >= r.start && s.end <= r.end && s.wet) {
+          const idx = h.time.indexOf(h.time.find((t, j) => parseLocal(t).getTime() === s.end));
+          if (idx >= 0) mmSum += h.precipitation[idx] || 0;
+        }
+      }
+      rains.push({ start: r.start, end: r.end, durMin, inProgress: r.start <= nowTs, mmSum });
+    }
+    return { wetNow, anyRain, breaks, nextRain, rains, runs };
+  }
+
+  
+  
+  
+  
+  function obsRainNow(nowTs = Date.now()) {
+    if (typeof stationObs !== 'undefined' && stationObs && (stationObs.rate || 0) > 0) return 'สถานี';
+    if (typeof radar !== 'undefined' && radar && radar.here && nowTs - radar.time < 30 * 60000) return 'เรดาร์ฝน';
+    return null;
+  }
+  
+  function mmRound(v) { return v == null ? v : Math.round(v * 10 + 1e-6) / 10; }
+  function rainWord(mm) { return mm >= 15 ? 'ฝนตกหนัก' : mm >= 6 ? 'ฝนตก' : mm >= 4 ? 'ฝนปรอยๆ' : 'ฝนปรอยเล็กน้อย'; }
+  function forecastSummary48(nowTs, quiet) {
+    const src = store.mix || store.blend, h = src && src.hourly, dly = src && src.daily;
+    if (!h) return '';
+    const hrs = [];
+    for (let j = 0; j < h.time.length; j++) {
+      const end = parseLocal(h.time[j]).getTime();
+      if (end <= nowTs || end > nowTs + 96 * HOUR) continue;   
+      hrs.push({ start: end - HOUR, end, mm: h.precipitation[j] ?? 0, day: h.time[j].slice(0, 10) });
+    }
+    if (!hrs.length) return '';
+
+    
+    
+    const dayFactor = {};
+    if (dly && dly.time) {
+      for (let i = 0; i < dly.time.length; i++) {
+        const ds = dly.time[i], dm = dly.precipitation_sum[i] ?? 0;
+        let hSum = 0;
+        for (let j = 0; j < h.time.length; j++) { if (h.time[j].startsWith(ds)) hSum += h.precipitation[j] ?? 0; }
+        dayFactor[ds] = hSum >= 0.5 ? dm / hSum : 1;
+      }
+    }
+    const corrMm = x => x.mm * (dayFactor[x.day] || 1);
+
+    
+    const per = [];
+    for (const x of hrs) {
+      if (x.mm < 0.2) continue;
+      const last = per[per.length - 1];
+      if (last && x.start - last.end <= 2 * HOUR) { last.end = x.end; last.mm += corrMm(x); last.peak = Math.max(last.peak, corrMm(x)); }
+      else per.push({ start: x.start, end: x.end, mm: corrMm(x), peak: corrMm(x) });
+    }
+    for (const p of per) p.mm = mmRound(p.mm);
+    
+    const edge = hz => { const lim = nowTs + hz * HOUR, p = per.find(q => q.start < lim && q.end > lim); return p ? p.end : lim; };
+    const end24 = edge(24), end48 = edge(48);
+    const big = per.filter(p => p.mm >= 2 && p.start < end48);   
+    const when = t => `<bdi>${dayLabel(t, nowTs)}${hhmm(t)}</bdi>`;
+    
+    const mmTxt = v => `~${v < 20 ? v.toFixed(1) : Math.round(v)} มม.`;
+    
+    const inten = p => rainWord(p.mm);
+    
+    const agree = p => {
+      let n = 0, tot = 0;
+      for (const k of CMP) {
+        const hh = store[k] && store[k].hourly; if (!hh) continue;
+        tot++; let sum = 0;
+        for (let j = 0; j < hh.time.length; j++) {
+          const end = parseLocal(hh.time[j]).getTime();
+          if (end > p.start - HOUR && end <= p.end + 2 * HOUR) sum += hh.precipitation[j] ?? 0;
+        }
+        if (mmRound(sum) >= 2) n++;
+      }
+      return tot >= 2 ? (n >= tot ? ` · ทั้ง ${tot} โมเดล` : ` · ${n} จาก ${tot} โมเดล`) : '';
+    };
+    const mm = (v, p) => `<span class="pill mm">${p ? inten(p) + ' · ' : ''}${mmTxt(v)}${p ? agree(p) : ''}</span>`;
+    
+    const sumTo = lim => mmRound(hrs.filter(x => x.end <= lim).reduce((t, x) => t + corrMm(x), 0));
+    const n1 = v => v < 20 ? v.toFixed(1) : Math.round(v);
+    const lbl = v => `${v >= 2 ? rainWord(v) : 'ไม่มีฝน'} - <bdi>${n1(v)}</bdi> มม.`;   
+    const ext = (hz, lim) => lim > nowTs + hz * HOUR ? ` <small>(ถึง ${when(lim)})</small>` : '';
+    
+    
+    const h24 = hrs.slice(2, 26);
+    const clk = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':00'; };
+    const modelBar = h24.length < 6 ? '' : `<div class="cast-wrap mdl-clock"><div class="cast-bar">${h24.map((x, i) => { const v = corrMm(x); return `<i class="${v >= 2 ? 'w hv' : v >= 0.2 ? 'w' : 'd'}" title="${clk(x.start)} · ${v.toFixed(1)} มม."></i>`; }).join('')}</div>
+      <div class="cast-axis"><span style="left:0"><bdi>${clk(h24[0].start)}</bdi></span><span style="left:25%"><bdi>${clk(h24[Math.min(6, h24.length - 1)].start)}</bdi></span><span style="left:50%"><bdi>${clk(h24[Math.min(12, h24.length - 1)].start)}</bdi></span><span style="left:75%"><bdi>${clk(h24[Math.min(18, h24.length - 1)].start)}</bdi></span><span><bdi>${clk(h24[h24.length - 1].end)}</bdi></span></div></div>`;
+    const totals = `<div class="fc-tot">24 ชั่วโมง${ext(24, end24)}: ${lbl(sumTo(end24))}</div>${modelBar}<div class="fc-tot">48 ชั่วโมง${ext(48, end48)}: ${lbl(sumTo(end48))}</div>`;
+    const row = (cls, ic, txt, noTot) => `<div class="fc-row" data-rain="${cls === 'wet' ? 1 : 0}"><span class="fc-ic">${ic}</span><div class="fc-body"><div class="fc-lbl">พยากรณ์จากโมเดล</div>${noTot ? `<div class="fc-txt ${cls}">${txt}</div>` : totals}</div></div>`;   
+    if (!big.length) {
+      
+      const dIc = wxIcon(nowTs, nowTs + 48 * HOUR);
+      
+      const odd = [];
+      for (const k of CMP) {
+        const hh = store[k] && store[k].hourly; if (!hh) continue;
+        const ps = [];
+        for (let j = 0; j < hh.time.length; j++) {
+          const end = parseLocal(hh.time[j]).getTime(), v = hh.precipitation[j] ?? 0;
+          if (end <= nowTs || end > nowTs + 96 * HOUR || v < 0.2) continue;
+          const last = ps[ps.length - 1];
+          if (last && end - HOUR - last.end <= 2 * HOUR) { last.end = end; last.mm += v; }
+          else ps.push({ start: end - HOUR, end, mm: v });
+        }
+        for (const q of ps) q.mm = mmRound(q.mm);
+        const p = ps.find(q => q.mm >= 2 && q.start < end48);
+        if (p) odd.push({ name: MODELS[k].label.split(' ')[0], p });
+      }
+      const obsN = obsRainNow(nowTs);
+      if (obsN) return row('wet', dropsCloudIcon(2, 38), `ฝนกำลังตก (ตาม${obsN}) · โมเดลไม่ได้คาดว่าจะมีฝน 2 มม. ขึ้นไป`);
+      if (!odd.length) return row('dry', dIc, 'ไม่คาดว่าจะมีฝน');
+      const o = odd.reduce((a, b) => b.p.mm > a.p.mm ? b : a);
+      const who = odd.length === 1 ? `โมเดล${odd[0].name}` : `โมเดล${odd.map(x => x.name).join(' และ')}`;
+      return row('dry', dIc, `ไม่คาดว่าจะมีฝน · ${who}: ${rainWord(o.p.mm)} ${when(o.p.start)}–${when(o.p.end)} (สูงสุด ${o.p.mm.toFixed(1)} มม.)`);
+    }
+    const parts = [];
+    const first = big[0];
+    if (first.start <= nowTs) parts.push(`ฝนตกถึง ${when(first.end)} ${mm(first.mm, first)}`);
+    
+    else parts.push(`${obsRainNow(nowTs) ? `ฝนกำลังตก (ตาม${obsRainNow(nowTs)}) · ` : ''}ฝนตก ${when(first.start)}–${when(first.end)} ${mm(first.mm, first)}`);
+    if (big[1]) parts.push(`ฝนตกอีก ${when(big[1].start)}–${when(big[1].end)} ${mm(big[1].mm, big[1])}`);
+    if (big.length > 2) parts.push(`และฝนอีก ${big.length - 2} ช่วง`);
+    return row('wet', wxIcon(first.start, first.end), parts.join(' · '));
+  }
+
+  function forecastAnalysis(a, nowTs = Date.now()) {
+    if (!a) return '';
+    const wetNow = a.wetNow;
+
+    if (!a.anyRain) return '<div class="fc-line dry">พยากรณ์: ไม่คาดว่าจะมีฝนใน 24 ชั่วโมงข้างหน้า</div>';
+
+    const parts = [];
+
+    if (wetNow) {
+      
+      const curRain = a.rains.find(r => r.inProgress);
+      if (curRain) {
+        const stopIn = Math.round((curRain.end - nowTs) / 60000);
+        const mmStr = curRain.mmSum >= 1 ? ` · ${Math.round(curRain.mmSum)} มม.` : curRain.mmSum >= 0.3 ? ` · ${curRain.mmSum.toFixed(1)} มม.` : '';
+        parts.push(`ฝนกำลังตก · จะหยุดในอีก ${fmtDur(stopIn)}${mmStr}`);
+
+        
+        const nextBreak = a.breaks.find(b => b.start >= curRain.end - HOUR);
+        const nextRain = a.rains.find(r => r.start > curRain.end);
+        if (nextBreak && !nextBreak.open && nextRain) {
+          parts.push(`ฝนหยุด ${fmtDur(nextBreak.durMin)} → ฝนกลับมา ${hhmm(nextRain.start)} นาน ${fmtDur(nextRain.durMin)}`);
+        } else if (nextBreak && nextBreak.open) {
+          parts.push('หลังจากนั้นไม่มีฝนจนหมดวัน');
+        }
+      }
+    } else {
+      
+      const nextRain = a.rains[0];
+      if (nextRain) {
+        const startsIn = Math.round((nextRain.start - nowTs) / 60000);
+        const mmStr = nextRain.mmSum >= 1 ? ` · ${Math.round(nextRain.mmSum)} มม.` : nextRain.mmSum >= 0.3 ? ` · ${nextRain.mmSum.toFixed(1)} มม.` : '';
+        parts.push(`ฝนจะเริ่มในอีก ${fmtDur(startsIn)} (${dayLabel(nextRain.start, nowTs)}${hhmm(nextRain.start)}) · นาน ${fmtDur(nextRain.durMin)}${mmStr}`);
+
+        
+        const afterBreak = a.breaks.find(b => b.start >= nextRain.end - HOUR);
+        const secondRain = a.rains.find(r => r.start > nextRain.end);
+        if (afterBreak && !afterBreak.open && secondRain) {
+          parts.push(`ฝนหยุด ${fmtDur(afterBreak.durMin)} → ฝนตกอีก ${hhmm(secondRain.start)} นาน ${fmtDur(secondRain.durMin)}`);
+        } else if (!afterBreak || (afterBreak && afterBreak.open)) {
+          parts.push('หลังจากนั้นไม่มีฝน');
+        }
+      }
+    }
+
+    if (!parts.length) return '';
+    return `<div class="fc-line ${wetNow ? 'wet' : 'dry'}">${parts.join('<br>')}</div>`;
+  }
+
+  function confLabel(maxP) {
+    if (maxP == null) return '';
+    if (maxP < 30) return `<span class="conf-high">ความแน่นอนสูง</span>`;
+    if (maxP < 60) return `<span class="conf-mid">ความแน่นอนปานกลาง</span>`;
+    return `<span class="conf-low">ความแน่นอนต่ำ</span>`;
+  }
+
+  
+  function nowIconSvg(now) {
+    const S = 44;
+    let radarDry = false;
+    if (radar && now - radar.time < 30 * 60000) {
+      const thunder = /<polygon/.test(wxIcon(now, now + 2 * HOUR));
+      const rainIc = () => thunder ? stormIcon(S) : cloudRainIcon('#94a3b8', false, S);
+      if (radar.here) return rainIc();
+      const cs = castSummary();
+      if (cs && cs.cells && cs.cells.some(c => c === true)) {    
+        const src0 = store.mix || store.blend, h0 = src0 && src0.hourly;
+        let d0 = 1;
+        if (h0 && h0.is_day) for (let j = 0; j < h0.time.length; j++) { const e = parseLocal(h0.time[j]).getTime(); if (e > now && e - HOUR <= now) { d0 = h0.is_day[j]; break; } }
+        return sunRainIcon(d0, S);
+      }
+      radarDry = true;              
+    }
+    const src = store.mix || store.blend, h = src && src.hourly;
+    if (!h) return '';
+    let code = 0, isDay = 1, wet = false;
+    for (let j = 0; j < h.time.length; j++) {
+      const end = parseLocal(h.time[j]).getTime();
+      if (end <= now || end > now + 2 * HOUR) continue;
+      code = Math.max(code, h.weather_code[j] ?? 0);
+      if (h.is_day) isDay = h.is_day[j];
+      if ((h.precipitation[j] ?? 0) >= 0.3) wet = true;
+    }
+    if (radarDry) {
+      let c = 0, d = 1;
+      for (let j = 0; j < h.time.length; j++) {
+        const end = parseLocal(h.time[j]).getTime();
+        if (end > now && end - HOUR <= now) { c = h.weather_code[j] ?? 0; if (h.is_day) d = h.is_day[j]; break; }
+      }
+      return skyIcon(c >= 3 ? 3 : c, d, S);
+    }
+    if (isThunderCode(code)) return stormIcon(S);
+    return wet ? cloudRainIcon('#94a3b8', false, S) : skyIcon(code >= 3 ? 3 : code, isDay, S);
+  }
+
+  function quiet24(now) {
+    const src = store.mix || store.blend, h = src && src.hourly;
+    if (!h) return false;
+    if (obsRainNow(now)) return false;   // 4.79
+    if (radar && now - radar.time < 30 * 60000) {
+      if (radar.here || (isFinite(radar.nearestKm) && radar.nearestKm <= 25)) return false;
+      const cs = castSummary();
+      if (cs && cs.cells && cs.cells.some(c => c === true)) return false;
+    }
+    let sum = 0;   
+    for (let j = 0; j < h.time.length; j++) {
+      const end = parseLocal(h.time[j]).getTime();
+      if (end > now && end <= now + 24 * HOUR) sum += h.precipitation[j] ?? 0;
+    }
+    return sum < 2;
+  }
+
+  function renderBreaks() {
+    const body = document.getElementById('breakBody');
+    const now = Date.now();
+    const hero = document.getElementById('heroTxt');
+    document.getElementById('nowIcon').innerHTML = nowIconSvg(now);
+    const rImg = radar && radar.img && now - radar.time < 30 * 60000;
+    document.getElementById('radarIcon').innerHTML = rImg ? radarMapHtml(66, 34) : cloudsIcon(44);
+    document.getElementById('radarLink').classList.toggle('has-map', !!rImg);
+    document.getElementById('radarCap').textContent = rImg ? 'เรดาร์ ' + hhmm(radar.time) : 'เรดาร์เมฆ ↗';
+    if (document.getElementById('radarModal').classList.contains('show')) fillRadarModal();
+    
+    const quiet = quiet24(now);
+    hero.parentElement.style.display = quiet ? 'none' : '';   
+    if (quiet) {
+      hero.innerHTML = '';   
+    } else if (radar) {
+      const age = Math.max(0, Math.round((now - radar.time) / 60000));
+      const cs = castSummary();
+      
+      hero.innerHTML = `${cs ? `<div class="cast-line">${cs.text}</div>` : ''}${radarLine() ? `<div class="radar-line${radar.here ? '' : ' calm'}">${radarLine()}</div>` : ''}<div class="hero-age">เรดาร์ ${age < 1 ? 'ล่าสุดเมื่อสักครู่' : `เมื่อ ${age} นาทีที่แล้ว`}</div>`;
+    } else {
+      hero.innerHTML = `<div class="bc-note" style="font-size:0.85rem">ตอนนี้ไม่มีภาพเรดาร์ล่าสุดในแอป · กดที่ไอคอนเพื่อดูเรดาร์สด →</div>`;
+    }
+    const a = analyzeBreaks(store.mix || store.blend, settings.minBreak, now);
+    if (!a) { body.innerHTML = `<div class="bc-now none">ตอนนี้ไม่มีข้อมูลรายชั่วโมง</div>`; return; }
+
+    
+    let obsWet = null, src = 'ตามพยากรณ์';
+    
+    if (typeof stationObs !== 'undefined' && stationObs && (stationObs.rate || 0) > 0) { obsWet = true; src = stName(stationObs.id); }
+    else if (radar && now - radar.time < 30 * 60000) { obsWet = radar.here; src = 'เรดาร์'; }
+    else if (typeof stationObs !== 'undefined' && stationObs) { obsWet = false; src = stName(stationObs.id); }
+    const wetNow = obsWet ?? a.wetNow;
+
+    const active = a.breaks.find(b => b.inProgress);
+    const radarFresh = radar && now - radar.time < 30 * 60000;
+    const rainNear = radarFresh && !radar.here && isFinite(radar.nearestKm) && radar.nearestKm <= 8 && radar.trend !== 'กำลังห่างออกไป';
+
+    const head = radar && !quiet ? castHtml() : '';
+
+    let list = '';
+    
+    const shown = a.breaks.filter(b => !(b.inProgress && (wetNow || rainNear)));
+    
+    const dayWord = ts => { const d = dayLabel(ts, now).trim(); return d === '' ? 'วันนี้' : d === 'พรุ่งนี้' ? 'พรุ่งนี้' : `${d}`; };
+    const at = ts => `${dayWord(ts)} <bdi>${hhmm(ts)}</bdi>`;
+    for (const b of shown.slice(0, 4)) {
+      const from = b.inProgress ? 'ตั้งแต่ตอนนี้' : `ตั้งแต่${at(b.start)}`;
+      const range = b.open ? from : `${from} ถึง ${at(b.end)}`;
+      const meta = b.open ? 'ฝนหมดแล้ว' : `ไม่มีฝน ${fmtDur(b.durMin)}`;
+      const bEnd = b.open ? Math.min(b.end, now + 24 * HOUR) : b.end;
+      list += `<div class="fc-brk ${b.inProgress ? 'active' : ''}"><div class="fc-body">
+        <span class="bc-range">${range}</span>
+        <span class="pill dry">${meta}</span>
+      </div><span class="fc-ic">${wxIcon(Math.max(b.start, now), bEnd)}</span></div>`;
+    }
+    const sum48 = forecastSummary48(now, quiet);
+    if (!sum48.includes('data-rain="1"')) list = '';   
+    if (list) list = `<div class="fc-row fc-brks"><div class="fc-body"><div class="fc-lbl">ช่วงฝนหยุดตามพยากรณ์</div>${list}</div></div>`;
+    const box = sum48 + list;
+    body.innerHTML = head + (box ? `<div class="fc-box">${box}</div>` : '');
+  }
+
+  // ---------- alerts ----------
+  function getNotified() { return safeParse(lsGet(NOTIFIED_KEY)) || []; }
+  function markNotified(key) {
+    const arr = getNotified(); arr.push(key);
+    lsSet(NOTIFIED_KEY, JSON.stringify(arr.slice(-50)));
+  }
+
+  function checkAlerts() { return; 
+  }
+  function checkAlertsOld() {
+    const now = Date.now();
+    const a = analyzeBreaks(store.mix || store.blend, settings.minBreak, now);
+    if (!a) return;
+    const notified = getNotified();
+    for (const b of a.breaks) {
+      if (b.inProgress) continue;
+      const minsTo = (b.start - now) / 60000;
+      const key = String(b.start);
+      if (minsTo > 0 && minsTo <= settings.leadMin && !notified.includes(key)) {
+        const msg = b.open
+          ? `ฝนคาดว่าจะหยุดในอีก ${fmtDur(minsTo)} (ตั้งแต่ ${hhmm(b.start)})`
+          : `ในอีก ${fmtDur(minsTo)} ฝนจะหยุด ${fmtDur(b.durMin)} (${hhmm(b.start)}–${hhmm(b.end)})`;
+        fireAlert(msg);
+        markNotified(key);
+        break;
+      }
+    }
+  }
+
+  function fireAlert(msg) {
+    document.getElementById('alertText').textContent = '☂ ' + msg;
+    document.getElementById('alertBanner').classList.add('show');
+    try { if (navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 400]); } catch (e) {}
+    beep();
+    try {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('ฝนหยุด · บุสตาน ฮากาลิล', { body: msg });
+      }
+    } catch (e) {}
+  }
+  function hideBanner() { document.getElementById('alertBanner').classList.remove('show'); }
+
+  function unlockAudio() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (e) {}
+  }
+  function beep() {
+    if (!audioCtx) return;
+    try {
+      [0, 0.35, 0.7].forEach(t => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.frequency.value = 880; o.connect(g); g.connect(audioCtx.destination);
+        g.gain.setValueAtTime(0.25, audioCtx.currentTime + t);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + t + 0.25);
+        o.start(audioCtx.currentTime + t); o.stop(audioCtx.currentTime + t + 0.26);
+      });
+    } catch (e) {}
+  }
+
+  async function enableAlerts() {
+    unlockAudio();
+    const btn = document.getElementById('notifBtn');
+    try {
+      if ('Notification' in window && Notification.permission !== 'granted') {
+        await Notification.requestPermission();
+      }
+    } catch (e) {}
+    btn.textContent = 'เปิดการแจ้งเตือนแล้ว ✓';
+    beep();
+  }
+  document.addEventListener('click', unlockAudio, { once: true });
+
+  // ---------- table ----------
+  function buildHourlyHtml(data, dateStr) {
+    const h = data.hourly;
+    if (!h || !h.time) return `<div class="no-hourly">ไม่มีข้อมูลรายชั่วโมงของวันที่เลือก</div>`;
+    const entries = [];
+    for (let j = 0; j < h.time.length; j++) {
+      if (!h.time[j].startsWith(dateStr)) continue;
+      const mm = h.precipitation[j], wind = h.wind_speed_10m[j], temp = h.temperature_2m[j];
+      if (mm == null && wind == null && temp == null) continue;
+      entries.push({
+        hourPart: h.time[j].slice(11, 16),
+        mm: mm ?? 0, wind: wind ?? 0,
+        gust: h.wind_gusts_10m ? h.wind_gusts_10m[j] : null,
+        temp, code: h.weather_code[j] ?? 0,
+        isDay: h.is_day ? h.is_day[j] : 1,
+        dir: h.wind_direction_10m ? h.wind_direction_10m[j] : null
+      });
+    }
+    if (!entries.length) return `<div class="no-hourly">ข้อมูลรายชั่วโมงมีเฉพาะวันใกล้ๆ นี้</div>`;
+
+    let html = `<div class="hourly-box"><div class="hourly-header">
+      <span>เวลา</span><span>อุณหภูมิ</span><span>ฝน (มม.)</span><span>ลม/กระโชก</span><span>ทิศลม</span></div>`;
+    for (const it of entries) {
+      const rV = getRainVisual(it.mm, it.code, true, it.isDay);
+      const wV = getWindVisual(it.wind, it.gust, true);
+      html += `<div class="h-item">
+        <span class="h-time">${it.hourPart}</span>
+        <span class="h-temp">${it.temp != null ? Math.round(it.temp) + '°' : '-'}</span>
+        <span class="h-rain"><span class="icon-box" style="width:18px;height:18px">${rV.icon}</span><span>${rV.text}</span></span>
+        <span class="h-wind"><span class="icon-box" style="width:20px;height:18px">${wV.icon}</span><span>${wV.text}</span></span>
+        <span class="h-dir">${degToCompassHe(it.dir)}</span></div>`;
+    }
+    return html + `</div>`;
+  }
+
+  function toggleDay(dateStr) { expandedDay = (expandedDay === dateStr) ? null : dateStr; renderTable(); }
+  const MODELS = {
+    blend:  { label: 'โมเดลที่ดีที่สุด', short: 'ดีที่สุด', param: '' },
+    ecmwf:  { label: 'ยุโรป · ECMWF 9 กม.', short: 'ยุโรป', param: '&models=ecmwf_ifs', fallback: '&models=ecmwf_ifs025' },
+    icon:   { label: 'เยอรมัน · ICON', short: 'เยอรมัน', param: '&models=icon_seamless' },
+    gfs:    { label: 'อเมริกา · GFS', short: 'อเมริกา', param: '&models=gfs_seamless' }
+  };
+  const CMP = ['ecmwf', 'icon', 'gfs'];
+  let view = 'main';
+
+  function setView(v) {
+    view = v; expandedDay = null;
+    document.getElementById('view-main').classList.toggle('active', v === 'main');
+    document.getElementById('view-cmp').classList.toggle('active', v === 'cmp');
+    renderTable();
+  }
+  function switchTab() { setView('main'); }
+
+  function dailyRain(k, dateStr) {
+    const d = store[k] && store[k].daily;
+    if (!d) return null;
+    const i = d.time.indexOf(dateStr);
+    return i < 0 ? null : d.precipitation_sum[i];
+  }
+
+  
+  function agreementFor(dateStr) {
+    const vals = CMP.map(k => dailyRain(k, dateStr)).filter(v => v != null);
+    if (vals.length < 2) return null;
+    const wetN = vals.filter(v => v >= 1).length, dryN = vals.length - wetN;
+    const mn = Math.min(...vals), mx = Math.max(...vals);
+    const rng = `${Math.round(mn)}–${Math.round(mx)} มม.`;
+    if (wetN && dryN) {
+      if (Math.min(wetN, dryN) === 1 && vals.length >= 3)
+        return { c: 'var(--yellow)', t: `${Math.max(wetN, dryN)} จาก ${vals.length} โมเดล: ${wetN > dryN ? 'มีฝน' : 'ไม่มีฝน'} (${rng})` };
+      return { c: 'var(--red)', t: `โมเดลเห็นไม่ตรงกันว่าฝนจะตกไหม: มีฝน ${wetN}, ไม่มีฝน ${dryN} (${rng})` };
+    }
+    if (!wetN) return { c: 'var(--green)', t: `ทั้ง ${vals.length} โมเดล: ไม่มีฝน` };
+    if (mx - mn <= 5 || mx / Math.max(mn, 0.1) <= 2) return { c: 'var(--green)', t: `ทั้ง ${vals.length} โมเดล: มีฝน (${rng})` };
+    return { c: 'var(--yellow)', t: `ทุกโมเดลคาดว่าจะมีฝน แต่ปริมาณต่างกัน: ${rng}` };
+  }
+
+  
+  function periodSum(k, n) {
+    const d = store[k] && store[k].daily;
+    if (!d) return null;
+    let sum = 0, days = 0;
+    for (let i = 0; i < Math.min(n, d.time.length); i++) {
+      const v = d.precipitation_sum[i];
+      if (v == null) break;
+      sum += v; days++;
+    }
+    return { sum, days };
+  }
+  function renderSummary() {
+    const el = document.getElementById('sumLine');
+    const b = periodSum(store.mix ? 'mix' : 'blend', 7);
+    if (!b) { el.textContent = ''; return; }
+    const full = CMP.map(k => periodSum(k, 7)).filter(x => x && x.days >= 7).map(x => x.sum);
+    const rng = full.length >= 2 ? ` · ${full.length} โมเดล: ${Math.round(Math.min(...full))}–${Math.round(Math.max(...full))} มม.` : '';
+    el.innerHTML = `ฝนใน 7 วัน (ค่ากลาง): <b>${Math.round(b.sum)} มม.</b>${rng}`;
+  }
+
+  function mmCell(v) {
+    if (v == null) return `<td class="z">–</td>`;
+    const cls = v >= 20 ? 'r' : v >= 10 ? 'y' : v < 0.3 ? 'z' : '';
+    return `<td class="${cls}">${v < 0.3 ? '0' : v < 1 ? v.toFixed(1) : Math.round(v)}</td>`;
+  }
+
+  function renderCompare() {
+    const container = document.getElementById('content');
+    const base = store.ecmwf || store.blend;
+    if (!base || !base.daily) { container.innerHTML = `<div class="loader">ตอนนี้ไม่มีข้อมูลสำหรับเปรียบเทียบ</div>`; return; }
+    const days = base.daily.time.slice(0, 10);
+    const head = `<tr><th>วันที่</th>${CMP.map(k => `<th>${MODELS[k].short}</th>`).join('')}</tr>`;
+    const tot = `<tr class="tot"><td>รวม</td>${CMP.map(k => {
+      const p = periodSum(k, 10);
+      if (!p || !p.days) return '<td class="z">–</td>';
+      return `<td>${Math.round(p.sum)}<small>${p.days} วัน</small></td>`;
+    }).join('')}</tr>`;
+    let rows = '';
+    days.forEach((dateStr, i) => {
+      const ag = agreementFor(dateStr);
+      const dot = ag ? `<i class="agree" style="background:${ag.c}"></i>` : '';
+      const [yy, mo, dd] = dateStr.split('-').map(Number);
+      const dl = i === 0 ? 'วันนี้' : DAYS_HE[new Date(yy, mo - 1, dd).getDay()] + ' ' + dd;
+      rows += `<tr class="drow" onclick="toggleCmpDay('${dateStr}')"><td><div class="cdate">${dot}${dl}</div></td>${CMP.map(k => mmCell(dailyRain(k, dateStr))).join('')}</tr>`;
+      if (expandedDay === dateStr) {
+        if (ag) rows += `<tr class="hrow"><td colspan="4" style="color:${ag.c};direction:ltr">${ag.t}</td></tr>`;
+        for (let h = 0; h < 24; h++) {
+          const t = `${dateStr}T${String(h).padStart(2, '0')}:00`;
+          const vals = CMP.map(k => { const hh = store[k] && store[k].hourly; if (!hh) return null; const j = hh.time.indexOf(t); return j < 0 ? null : hh.precipitation[j]; });
+          if (vals.every(v => v == null)) continue;
+          rows += `<tr class="hrow"><td>${String(h).padStart(2, '0')}:00</td>${vals.map(v => v == null ? '<td class="z">·</td>' : `<td class="${v >= 4 ? 'r' : v >= 1.5 ? 'y' : v < 0.1 ? 'z' : ''}">${v < 0.1 ? '0' : v.toFixed(1).replace(/\.0$/, '')}</td>`).join('')}</tr>`;
+        }
+      }
+    });
+    container.innerHTML = `<table class="cmp"><thead>${head}</thead><tbody>${tot}${rows}</tbody></table>`;
+    document.getElementById('noteBar').textContent = 'ฝนเป็น มม. · ยุโรป ECMWF · เยอรมัน ICON · อเมริกา GFS · "–" = นอกช่วงของโมเดล';
+  }
+  function toggleCmpDay(d) { expandedDay = expandedDay === d ? null : d; renderCompare(); }
+
+  function renderTable() {
+    renderSummary();
+    if (view === 'cmp') { renderCompare(); return; }
+    const container = document.getElementById('content');
+    const noteBar = document.getElementById('noteBar');
+    const data = store[currentTab];
+    if (!data || !data.daily) {
+      container.innerHTML = `<div class="loader">ตอนนี้ไม่มีข้อมูลของโมเดลนี้ กดรีเฟรช</div>`;
+      return;
+    }
+    const d = data.daily;
+    let rows = '';
+    for (let i = 0; i < d.time.length; i++) {
+      const dateStr = d.time[i];
+      if (d.precipitation_sum[i] == null && d.wind_speed_10m_max[i] == null) continue; 
+      let mm = d.precipitation_sum[i] ?? 0;
+      
+      if (i === 0 && data.hourly) {
+        const hh = data.hourly;
+        let remaining = 0;
+        for (let j = 0; j < hh.time.length; j++) {
+          if (!hh.time[j].startsWith(dateStr)) continue;
+          const hEnd = parseLocal(hh.time[j]).getTime();
+          if (hEnd <= Date.now()) continue;
+          remaining += hh.precipitation[j] ?? 0;
+        }
+        // scale remaining hourly to match daily total ratio
+        let dayHourlyTotal = 0;
+        for (let j = 0; j < hh.time.length; j++) { if (hh.time[j].startsWith(dateStr)) dayHourlyTotal += hh.precipitation[j] ?? 0; }
+        mm = dayHourlyTotal >= 0.5 ? remaining * (mm / dayHourlyTotal) : remaining;
+      }
+      const code = d.weather_code[i] ?? 0;
+      const wind = d.wind_speed_10m_max[i] ?? 0;
+      const gust = d.wind_gusts_10m_max ? d.wind_gusts_10m_max[i] : null;
+      const tMax = d.temperature_2m_max ? d.temperature_2m_max[i] : null;
+      const tMin = d.temperature_2m_min ? d.temperature_2m_min[i] : null;
+      const prob = d.precipitation_probability_max ? d.precipitation_probability_max[i] : null;
+      const rainV = getRainVisual(mm, code, false);
+      const windV = getWindVisual(wind, gust, false);
+      const isOpen = expandedDay === dateStr;
+      const tStr = tMax != null
+        ? `<span class="t-max">${Math.round(tMax)}°</span><br><span class="t-min">${tMin != null ? Math.round(tMin) + '°' : '-'}</span>`
+        : '-';
+      const probStr = prob != null && mm >= 0.3 ? `<span class="prob">${prob}%</span>` : '';
+      const ag = agreementFor(dateStr);
+      const agStr = ag ? `<i class="agree" style="background:${ag.c}" title="${ag.t}"></i>` : '';
+
+      rows += `<tr class="day-row ${i === 0 ? 'today' : ''} ${isOpen ? 'open' : ''}" onclick="toggleDay('${dateStr}')">
+          <td><div class="date-cell">${formatDateHe(dateStr, i)}${agStr}</div></td>
+          <td class="temp-cell">${tStr}</td>
+          <td><div class="metric-cell"><span class="icon-box">${rainV.icon}</span><span class="val-main">${rainV.text}${probStr}</span></div></td>
+          <td><div class="metric-cell"><span class="icon-box">${windV.icon}</span><span class="val-main">${windV.text}</span></div></td>
+        </tr>`;
+      if (isOpen) {
+        const agLine = ag ? `<div class="no-hourly" style="padding:6px 8px 0;color:${ag.c}">${ag.t}</div>` : '';
+        rows += `<tr class="hourly-row"><td colspan="4">${agLine}${buildHourlyHtml(data, dateStr)}</td></tr>`;
+      }
+    }
+    container.innerHTML = `<table><thead><tr>
+        <th>วันที่</th><th>อุณหภูมิ</th><th>ฝน (มม.)</th><th>ลม/กระโชก<br>(กม./ชม.)</th>
+      </tr></thead><tbody>${rows}</tbody></table>`;
+    noteBar.textContent = `พยากรณ์: จาก 3 โมเดล (ฝน: ค่ามัธยฐาน, ลมและอุณหภูมิ: ค่าเฉลี่ย) · % = สัดส่วนโมเดลที่คาดว่าจะมีฝน · ${loc.name}`;
+  }
+
+  // ---------- data ----------
+  async function fetchForecast(modelParam) {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat.toFixed(3)}&longitude=${loc.lon.toFixed(3)}`
+      + `&daily=weather_code,precipitation_sum,precipitation_probability_max,temperature_2m_max,temperature_2m_min,wind_speed_10m_max,wind_gusts_10m_max`
+      + `&hourly=temperature_2m,is_day,precipitation,precipitation_probability,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m`
+      + `&wind_speed_unit=kmh&timezone=Asia%2FJerusalem&forecast_days=14${modelParam}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('Network error');
+    const j = await res.json();
+    if (j.error) throw new Error(j.reason || 'API error');
+    return j;
+  }
+
+  async function fetchModel(key) {
+    const m = MODELS[key];
+    try { return await fetchForecast(m.param); }
+    catch (e) { if (m.fallback) return await fetchForecast(m.fallback); throw e; }
+  }
+
+  
+  function median(a) { const v = a.filter(x => x != null).sort((x, y) => x - y); if (!v.length) return null; const m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; }
+  function mean(a) { const v = a.filter(x => x != null); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; }
+  function buildMix() {
+    const base = store.blend || store.ecmwf;
+    if (!base) { store.mix = null; return; }
+    const ms = CMP.map(k => store[k]).filter(Boolean);
+    if (ms.length < 2) { store.mix = base; return; }
+    const pick = (src, sect, field, t) => { const o = src[sect]; if (!o || !o[field]) return null; const i = o.time.indexOf(t); return i < 0 ? null : o[field][i]; };
+    const D = base.daily, H = base.hourly;
+    const daily = { time: D.time.slice(), weather_code: D.weather_code.slice(), precipitation_sum: [], precipitation_probability_max: [], wind_speed_10m_max: [], wind_gusts_10m_max: [], temperature_2m_max: [], temperature_2m_min: [] };
+    D.time.forEach((t, i) => {
+      const r = ms.map(m => pick(m, 'daily', 'precipitation_sum', t));
+      const rv = r.filter(x => x != null);
+      daily.precipitation_sum.push(median(r) ?? D.precipitation_sum[i]);
+      daily.precipitation_probability_max.push(rv.length >= 2 ? Math.round(100 * rv.filter(x => x >= 1).length / rv.length) : null);
+      daily.wind_speed_10m_max.push(mean(ms.map(m => pick(m, 'daily', 'wind_speed_10m_max', t))) ?? D.wind_speed_10m_max[i]);
+      daily.wind_gusts_10m_max.push(mean(ms.map(m => pick(m, 'daily', 'wind_gusts_10m_max', t))) ?? D.wind_gusts_10m_max[i]);
+      daily.temperature_2m_max.push(mean(ms.map(m => pick(m, 'daily', 'temperature_2m_max', t))) ?? D.temperature_2m_max[i]);
+      daily.temperature_2m_min.push(mean(ms.map(m => pick(m, 'daily', 'temperature_2m_min', t))) ?? D.temperature_2m_min[i]);
+    });
+    const hourly = { time: H.time.slice(), weather_code: H.weather_code.slice(), is_day: H.is_day ? H.is_day.slice() : null, wind_direction_10m: H.wind_direction_10m.slice(), precipitation: [], precipitation_probability: [], temperature_2m: [], wind_speed_10m: [], wind_gusts_10m: [] };
+    H.time.forEach((t, j) => {
+      const r = ms.map(m => pick(m, 'hourly', 'precipitation', t));
+      const rv = r.filter(x => x != null);
+      hourly.precipitation.push(median(r) ?? H.precipitation[j]);
+      hourly.precipitation_probability.push(rv.length >= 2 ? Math.round(100 * rv.filter(x => x >= 0.2).length / rv.length) : null);
+      hourly.temperature_2m.push(mean(ms.map(m => pick(m, 'hourly', 'temperature_2m', t))) ?? H.temperature_2m[j]);
+      hourly.wind_speed_10m.push(mean(ms.map(m => pick(m, 'hourly', 'wind_speed_10m', t))) ?? H.wind_speed_10m[j]);
+      hourly.wind_gusts_10m.push(mean(ms.map(m => pick(m, 'hourly', 'wind_gusts_10m', t))) ?? H.wind_gusts_10m[j]);
+    });
+    store.mix = { daily, hourly };
+  }
+
+  
+  const PLAN_KEY = 'rain_plan_v1';
+  let plan = null, planOpen = false;
+  function planDefault() {
+    const n = new Date(); let f = n.getHours() + 1; if (f > 23) f = 23;
+    return { day: 0, from: f, to: Math.min(24, f + 4) };
+  }
+  function planFill() {
+    const base = store.mix || store.blend || store.ecmwf;
+    const dEl = document.getElementById('plDay'), fEl = document.getElementById('plFrom'), tEl = document.getElementById('plTo');
+    if (!base || !base.daily) return false;
+    if (!plan) { plan = safeParse(lsGet(PLAN_KEY)) || planDefault(); }
+    const days = base.daily.time.slice(0, 10);
+    if (plan.day >= days.length) plan.day = 0;
+    dEl.innerHTML = days.map((d, i) => {
+      const [yy, mo, dd] = d.split('-').map(Number);
+      const l = i === 0 ? 'วันนี้' : i === 1 ? 'พรุ่งนี้' : DAYS_HE[new Date(yy, mo - 1, dd).getDay()];
+      return `<option value="${i}">${l} ${dd}.${mo}</option>`;
+    }).join('');
+    const hh = h => String(h).padStart(2, '0') + ':00';
+    fEl.innerHTML = Array.from({ length: 24 }, (_, h) => `<option value="${h}">${hh(h)}</option>`).join('');
+    tEl.innerHTML = Array.from({ length: 24 }, (_, h) => `<option value="${h + 1}">${hh(h + 1)}</option>`).join('');
+    if (plan.to <= plan.from) plan.to = Math.min(24, plan.from + 1);
+    dEl.value = plan.day; fEl.value = plan.from; tEl.value = plan.to;
+    return days;
+  }
+  function planChanged() {
+    plan = { day: +document.getElementById('plDay').value, from: +document.getElementById('plFrom').value, to: +document.getElementById('plTo').value };
+    if (plan.to <= plan.from) plan.to = Math.min(24, plan.from + 1);
+    try { localStorage.setItem(PLAN_KEY, JSON.stringify(plan)); } catch (e) {}
+    renderPlan();
+  }
+  function togglePlan() { planOpen = !planOpen; renderPlan(); }
+  
+  function planHourTimes(dateStr, from, to) {
+    const [yy, mo, dd] = dateStr.split('-').map(Number);
+    const out = [];
+    for (let h = from + 1; h <= to; h++) {
+      const dt = new Date(yy, mo - 1, dd, h);
+      const t = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}T${String(dt.getHours()).padStart(2, '0')}:00`;
+      out.push({ t, label: `${String(h - 1).padStart(2, '0')}–${String(h).padStart(2, '0')}` });
+    }
+    return out;
+  }
+  function planVal(k, t) {
+    const hh = store[k] && store[k].hourly; if (!hh) return null;
+    const j = hh.time.indexOf(t); return j < 0 ? null : hh.precipitation[j];
+  }
+  function planWord(v) {
+    if (v == null) return ['', '–', 'ไม่มีข้อมูล'];
+    
+    v = mmRound(v);
+    const n = v < 0.2 ? '0' : v < 20 ? v.toFixed(1).replace(/\.0$/, '') : Math.round(v);
+    if (v < 2) return ['dry', n, 'ไม่มีฝน'];
+    if (v < 6) return ['lt', n, rainWord(v)];
+    if (v < 15) return ['y', n, 'ฝนตก'];
+    return ['r', n, 'ฝนตกหนัก'];
+  }
+  
+  function dropsCloudIcon(n, size = 20) {
+    const xs = n >= 4 ? [6, 10, 14, 18] : [9, 15];
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+      <path d="M6.5 14h11a4.5 4.5 0 0 0 .5-8.97A6 6 0 0 0 6.2 6.5 3.8 3.8 0 0 0 6.5 14z" fill="#f1f5f9"/>
+      <g stroke="#38bdf8" stroke-width="2" stroke-linecap="round">${xs.map(x => `<line x1="${x}" y1="16.5" x2="${x - 1}" y2="20.5"/>`).join('')}</g></svg>`;
+  }
+  
+  function planIcon(k, hrs, sum) {
+    const hh = store[k] && store[k].hourly; if (!hh) return '';
+    let code = 0, day = 0;
+    for (const x of hrs) { const j = hh.time.indexOf(x.t); if (j < 0) continue; const c = hh.weather_code[j] ?? 0; code = isThunderCode(c) ? 95 : (code === 95 ? 95 : Math.max(code, c)); if (hh.is_day && hh.is_day[j]) day++; }
+    if (isThunderCode(code)) return stormIcon(20);
+    if (sum != null && sum >= 6) return dropsCloudIcon(4, 20);     
+    if (sum != null && sum >= 2) return dropsCloudIcon(2, 20);     
+    return skyIcon(code >= 3 ? 3 : code, day > 0, 20);
+  }
+  function renderPlan() {
+    const body = document.getElementById('planBody');
+    const days = planFill();
+    if (!days) { body.innerHTML = '<div class="st-msg">ตอนนี้ไม่มีข้อมูลจากโมเดล</div>'; return; }
+    const hrs = planHourTimes(days[plan.day], plan.from, plan.to);
+    const per = CMP.map(k => {
+      const vals = hrs.map(h => planVal(k, h.t));
+      const got = vals.filter(v => v != null);
+      return { k, vals, sum: got.length ? mmRound(got.reduce((a, b) => a + b, 0)) : null, partial: got.length > 0 && got.length < vals.length };
+    });
+    const tiles = per.map(p => {
+      const [c, num, w] = planWord(p.sum);
+      return `<div class="pl-tile ${c}"><div class="m">${MODELS[p.k].label.split(' · ')[0]} · ${MODELS[p.k].label.split(' · ')[1].split(' ')[0]}</div><b class="pl-num">${num}<span class="pl-ic">${planIcon(p.k, hrs, p.sum)}</span></b><div class="w">${w}${p.partial ? ' *' : ''}</div></div>`;
+    }).join('');
+    const sums = per.map(p => p.sum).filter(v => v != null);
+    const wet = sums.filter(v => v >= 2).length;   
+    let verdict = '';
+    if (sums.length) {
+      const med = median(sums);
+      const txt = wet === 0 ? 'ทุกโมเดล: ไม่มีฝน' : wet === sums.length ? `ทุกโมเดลคาดว่าจะมีฝน` : `${wet} จาก ${sums.length} โมเดลคาดว่าจะมีฝน`;
+      document.getElementById('plTitleIc').innerHTML = wet * 2 > sums.length ? dropsCloudIcon(median(sums) >= 6 ? 4 : 2, 20) : wet ? sunRainIcon(1, 20) : sunIcon(20);
+      const t0 = hrs.length ? parseLocal(hrs[0].t).getTime() - HOUR : 0, obsP = obsRainNow();
+      const inWin = hrs.length && t0 <= Date.now() + HOUR && Date.now() < t0 + hrs.length * HOUR;
+      if (inWin && obsP) document.getElementById('plTitleIc').innerHTML = dropsCloudIcon(2, 20);
+      verdict = (inWin && obsP ? `<div class="pl-sum" style="color:var(--accent)"><b>ฝนกำลังตกจริงตอนนี้</b> (ตาม${obsP})</div>` : '') + `<div class="pl-sum">${txt} · ค่ากลาง <b>${med < 0.2 ? '0' : med.toFixed(1).replace(/\.0$/, '')} มม.</b> ใน ${hrs.length} ชั่วโมง</div>`;
+    }
+    let table = '';
+    if (planOpen) {
+      const rows = hrs.map((h, i) => `<tr><td>${h.label}</td>${per.map(p => { const v = p.vals[i]; return v == null ? '<td class="z">·</td>' : `<td class="${v >= 4 ? 'r' : v >= 1.5 ? 'y' : v < 0.1 ? 'z' : ''}">${v < 0.1 ? '0' : v.toFixed(1).replace(/\.0$/, '')}</td>`; }).join('')}</tr>`).join('');
+      table = `<table class="cmp"><thead><tr><th>เวลา</th>${CMP.map(k => `<th>${MODELS[k].short}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
+    }
+    const note = per.some(p => p.partial) ? '<div class="st-msg">* บางชั่วโมงอยู่นอกช่วงของโมเดล</div>' : '';
+    body.innerHTML = `<div class="pl-tiles">${tiles}</div>${verdict}${note}<button class="pl-more" onclick="togglePlan()">${planOpen ? 'ปิดรายชั่วโมง ▲' : 'ดูรายชั่วโมง ▼'}</button>${table}`;
+  }
+
+  function renderAll() { buildMix(); renderTable(); renderBreaks(); renderPlan(); checkAlerts(); loadRadar(); }
+
+  async function loadAllData() {
+    const statusEl = document.getElementById('lastUpdated');
+    statusEl.textContent = 'กำลังอัปเดตข้อมูลสด...';
+    await refreshGpsIfNeeded();
+    loadStation();
+    const keys = Object.keys(MODELS);
+    const res = await Promise.allSettled(keys.map(fetchModel));
+    const failed = [];
+    res.forEach((r, i) => { if (r.status === 'fulfilled') store[keys[i]] = r.value; else failed.push(keys[i]); });
+
+    if (failed.length < keys.length) {
+      lastFetchTs = Date.now();
+      lsSet(CACHE_KEY, JSON.stringify({ ts: lastFetchTs, store, key: locKey() }));
+      const t = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      statusEl.textContent = `อัปเดต: ${t}` + (failed.length ? ` · ไม่พร้อมใช้งาน: ${failed.map(k => k.toUpperCase()).join(', ')}` : '');
+      renderAll();
+      return;
+    }
+    const parsed = safeParse(lsGet(CACHE_KEY));
+    if (parsed && parsed.store && parsed.key === locKey()) {
+      store = parsed.store;
+      lastFetchTs = parsed.ts;
+      statusEl.textContent = `ออฟไลน์ (บันทึกเมื่อ ${new Date(parsed.ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })})`;
+      renderAll();
+    } else {
+      statusEl.textContent = 'เชื่อมต่ออินเทอร์เน็ตไม่ได้';
+      document.getElementById('content').innerHTML = `<div class="loader">โหลดพยากรณ์ไม่ได้ ตรวจสอบการเชื่อมต่อแล้วกดรีเฟรช</div>`;
+    }
+  }
+
+  // ---------- local station (Weather Underground) ----------
+  const ST_KEY = 'th_bustan_weather_station';
+  let stationObs = null;   // { id, isBackup, temp, wind, gust, dir, rate, total, time }
+
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function getStCfg() { const c = safeParse(lsGet(ST_KEY)) || {};
+    
+    if (!c.main || c.main === 'IACRE5') c.main = 'IBUSTA11';
+    if (!c.backup) c.backup = 'ISHAVE3';
+    return c; }
+  function toggleSettings() {
+    const p = document.getElementById('setPanel');
+    const c = getStCfg();
+    document.getElementById('stMain').value = c.main || '';
+    document.getElementById('stBackup').value = c.backup || '';
+    document.getElementById('stKey').value = c.key || '';
+    p.classList.toggle('show');
+  }
+  function toggleStForm() { toggleSettings(); }
+  function saveStation() {
+    const c = {
+      main: document.getElementById('stMain').value.trim(),
+      backup: document.getElementById('stBackup').value.trim(),
+      key: document.getElementById('stKey').value.trim()
+    };
+    lsSet(ST_KEY, JSON.stringify(c));
+    document.getElementById('setPanel').classList.remove('show');
+    loadStation();
+  }
+
+  async function fetchObs(id, key) {
+    
+    const url = key
+      ? `https://api.weather.com/v2/pws/observations/current?stationId=${encodeURIComponent(id)}&format=json&units=m&numericPrecision=decimal&apiKey=${encodeURIComponent(key)}`
+      : RADAR_WORKER.replace(/\/$/, '') + '/station?id=' + encodeURIComponent(id) + '&t=' + Math.floor(Date.now() / 300000);
+    const res = await fetch(url);
+    if (res.status === 204) throw new Error('offline');            
+    if (!res.ok) throw new Error('http ' + res.status);
+    const o = (await res.json()).observations[0];
+    const ageMin = (Date.now() - new Date(o.obsTimeUtc).getTime()) / 60000;
+    if (ageMin > 60) throw new Error('stale');
+    return { id, temp: o.metric.temp, wind: o.metric.windSpeed, gust: o.metric.windGust,
+             dir: o.winddir, rate: o.metric.precipRate, total: o.metric.precipTotal, time: o.obsTimeLocal, raw: o };
+  }
+
+  async function loadStation() {
+    const c = getStCfg();
+    const body = document.getElementById('stBody');
+    const card = document.getElementById('stCard');
+    
+    if (!isHome() || (!c.key && !RADAR_WORKER) || (!c.main && !c.backup)) { stationObs = null; card.style.display = 'none'; return; }
+    let obs = null, mainErr = null;
+    if (c.main) { try { obs = await fetchObs(c.main, c.key); } catch (e) { mainErr = e.message; } }
+    if (!obs && c.backup) { try { obs = await fetchObs(c.backup, c.key); obs.isBackup = true; } catch (e) {} }
+    stationObs = obs;
+    card.style.display = obs ? 'block' : 'none';      
+    renderStation(mainErr);
+    renderBreaks();
+    renderPlan();
+  }
+
+  const ST_NAMES = { IBUSTA11: 'สถานีบุสตาน ฮากาลิล', ISHAVE3: 'สถานีชาเว ซิออน', IACRE5: 'สถานีอักโก' };
+  function stName(id) { return ST_NAMES[id] || ('สถานี ' + id); }
+  let stDetOpen = false;
+  function toggleStDet() { stDetOpen = !stDetOpen; renderStation(); }
+  
+  function stDetails(o) {
+    const r = o.raw || {}, m = r.metric || {};
+    const v = (x, u = '') => x == null || x === '' ? null : `<bdi dir="ltr">${Math.round(x * 10) / 10}${u.startsWith('°') || u === '%' ? u : ''}</bdi>${u && !u.startsWith('°') && u !== '%' ? ' ' + u.trim() : ''}`;
+    const same = x => x != null && Math.abs(x - m.temp) < 0.05;   
+    const rows = [
+      ['รหัสสถานี', `<bdi dir="ltr">${escapeHtml(o.id)}</bdi>`],
+      ['เวลาที่วัด', String(o.time).slice(11, 16)],
+      ['อุณหภูมิ', v(m.temp, '°')],
+      ['ความชื้น', v(r.humidity, '%')],
+      ['จุดน้ำค้าง', v(m.dewpt, '°')],
+      ['ดัชนีความร้อน', same(m.heatIndex) ? null : v(m.heatIndex, '°')],
+      ['อุณหภูมิที่รู้สึกเมื่อมีลม', same(m.windChill) ? null : v(m.windChill, '°')],
+      ['ลม', v(m.windSpeed, ' กม./ชม.')],
+      ['ลมกระโชก', v(m.windGust, ' กม./ชม.')],
+      ['ทิศลม', r.winddir == null ? null : `${degToCompassHe(r.winddir)} <bdi dir="ltr">${r.winddir}°</bdi>`],
+      ['ความกดอากาศ', v(m.pressure, ' มิลลิบาร์')],
+      ['ความแรงของฝน', v(m.precipRate, ' มม./ชม.')],
+      ['ฝนวันนี้', v(m.precipTotal, ' มม.')],
+      ['รังสีดวงอาทิตย์', v(r.solarRadiation, ' W/m²')],
+      ['UV', v(r.uv)],
+    ].filter(x => x[1] != null);
+    return `<table>${rows.map(([k, x]) => `<tr><td>${k}</td><td>${x}</td></tr>`).join('')}</table>
+      <a href="https://www.wunderground.com/dashboard/pws/${encodeURIComponent(o.id)}" target="_blank" rel="noopener">หน้าสถานีที่ Weather Underground ↗</a>`;
+  }
+  function renderStation(mainErr) {
+    const body = document.getElementById('stBody');
+    const title = document.getElementById('stTitle');
+    const o = stationObs;
+    if (!o) {
+      document.getElementById('stCard').style.display = 'none';
+      return;
+    }
+    const n = v => v == null ? '-' : (Math.round(v * 10) / 10);
+    title.textContent = `${stName(o.id)}${o.isBackup ? ' (สำรอง)' : ''} · ${String(o.time).slice(11, 16)}`;
+    const raining = (o.rate || 0) > 0;
+    const radarWet = !raining && obsRainNow() === 'เรดาร์ฝน';   
+    body.innerHTML = `
+      <div class="st-grid">
+        <div><b>${n(o.temp)}°</b><span>อุณหภูมิ</span></div>
+        <div><b>${Math.round(o.wind ?? 0)}/${Math.round(o.gust ?? 0)}</b><span>ลม/กระโชก ${degToCompassHe(o.dir)}</span></div>
+        <div class="${raining || radarWet ? 'st-rain-now' : ''}"><b>${raining ? n(o.rate) : radarWet ? 'เบา' : '0'}</b><span>${raining ? 'ฝนกำลังตก มม./ชม.' : radarWet ? 'ฝนเบาตามเรดาร์' : 'ตอนนี้ฝนไม่ตก'}</span></div>
+        <div><b>${n(o.total)}</b><span>ฝนวันนี้ มม.</span></div>
+      </div>
+      <button class="st-more" onclick="toggleStDet()">${stDetOpen ? 'ปิดรายละเอียด ▴' : 'รายละเอียดสถานี ▾'}</button>
+      <div class="st-det${stDetOpen ? ' show' : ''}">${stDetails(o)}</div>`;
+  }
+
+  // ---------- radar (RainViewer) ----------
+  let radar = null;          // { time, here, nearestKm, dir, trend }
+  let radarTs = 0;
+  function tileXY(lat, lon, z) {
+    const n = 2 ** z, latr = lat * Math.PI / 180;
+    const xt = (lon + 180) / 360 * n;
+    const yt = (1 - Math.log(Math.tan(latr) + 1 / Math.cos(latr)) / Math.PI) / 2 * n;
+    return { X: Math.floor(xt), Y: Math.floor(yt), px: Math.floor((xt - Math.floor(xt)) * 256), py: Math.floor((yt - Math.floor(yt)) * 256) };
+  }
+  
+  function isRainPx(d, i) {
+    const r = d[i], g = d[i + 1], b = d[i + 2], al = d[i + 3];
+    return al >= 100 && (Math.max(r, g, b) - Math.min(r, g, b)) >= 90;
+  }
+  function sampleRadar(host, path, t) {
+    return new Promise(resolve => {
+      const img = new Image(); img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        try {
+          const c = document.createElement('canvas'); c.width = c.height = 256;
+          const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+          const d = g.getImageData(0, 0, 256, 256).data;
+          const kmPx = 40075 * Math.cos(loc.lat * Math.PI / 180) / (256 * 128);
+          let here = false, best = Infinity, bdx = 0, bdy = 0;
+          const mask = new Uint8Array(256 * 256);
+          for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
+            const i = (y * 256 + x) * 4;
+            if (!isRainPx(d, i)) continue;
+            mask[y * 256 + x] = 1;
+            const dx = x - t.px, dy = y - t.py, dist = Math.hypot(dx, dy) * kmPx;
+            if (Math.hypot(dx, dy) * kmPx <= 1.5) here = true;
+            if (dist < best) { best = dist; bdx = dx; bdy = dy; }
+          }
+          resolve({ here, nearestKm: best, bdx, bdy, mask, kmPx });
+        } catch (e) { resolve(null); }
+      };
+      img.onerror = () => resolve(null);
+      img.src = `${host}${path}/256/7/${t.X}/${t.Y}/2/0_0.png`;
+    });
+  }
+  function dirHe(dx, dy) {
+    const deg = (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360;
+    return ['ทางเหนือ', 'ทางตะวันออกเฉียงเหนือ', 'ทางตะวันออก', 'ทางตะวันออกเฉียงใต้', 'ทางใต้', 'ทางตะวันตกเฉียงใต้', 'ทางตะวันตก', 'ทางตะวันตกเฉียงเหนือ'][Math.round(deg / 45) % 8];
+  }
+  async function loadRadar() {
+    try {
+      const ims = await loadImsRadar();
+      radar = ims || null; radarTs = Date.now(); renderBreaks(); renderPlan(); if (stationObs) renderStation(); return;
+    } catch (e) { radar = null; renderBreaks(); return; }
+    try {
+      const meta = await (await fetch('https://api.rainviewer.com/public/weather-maps.json')).json();
+      const past = meta.radar && meta.radar.past;
+      if (!past || !past.length) return;
+      const t = tileXY(loc.lat, loc.lon, 7);
+      const last = past[past.length - 1], prev = past[Math.max(0, past.length - 4)];
+      const [now, before] = await Promise.all([sampleRadar(meta.host, last.path, t), sampleRadar(meta.host, prev.path, t)]);
+      if (!now) return;
+      let trend = '';
+      if (before && isFinite(now.nearestKm) && isFinite(before.nearestKm)) {
+        const diff = now.nearestKm - before.nearestKm;
+        trend = diff < -2 ? 'กำลังเข้ามาใกล้' : diff > 2 ? 'กำลังห่างออกไป' : 'คงที่';
+      }
+      let etaMin = null;
+      if (before && isFinite(now.nearestKm) && isFinite(before.nearestKm)) {
+        const mins = (last.time - prev.time) / 60, speed = (before.nearestKm - now.nearestKm) / Math.max(mins, 1);
+        if (speed > 0.05) etaMin = now.nearestKm / speed;
+      }
+      const cast = before ? nowcast(before.mask, now.mask, t, (last.time - prev.time) / 60, now.kmPx) : null;
+      radar = { time: last.time * 1000, here: now.here, nearestKm: now.nearestKm, dir: dirHe(now.bdx, now.bdy), trend, etaMin, cast, src: 'RainViewer' };
+      radarTs = Date.now();
+      renderBreaks();
+    } catch (e) {}
+  }
+  
+  function nowcast(prevM, curM, t, dtMin, kmPx, W = 256, H = 256, S = 14, R = 70) {
+    const x0 = Math.max(S, t.px - R), x1 = Math.min(W - 1 - S, t.px + R);
+    const y0 = Math.max(S, t.py - R), y1 = Math.min(H - 1 - S, t.py + R);
+    let rainCur = 0;
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) rainCur += curM[y * W + x];
+    if (rainCur < 20) return { none: true };     
+    let best = -1, bx = 0, by = 0;
+    const st = S > 20 ? 2 : 1;
+    for (let dy = -S; dy <= S; dy += st) for (let dx = -S; dx <= S; dx += st) {
+      let hit = 0;
+      for (let y = y0; y <= y1; y += 2) for (let x = x0; x <= x1; x += 2)
+        if (curM[y * W + x] && prevM[(y - dy) * W + (x - dx)]) hit++;
+      if (hit > best || (hit === best && Math.hypot(dx, dy) < Math.hypot(bx, by))) { best = hit; bx = dx; by = dy; }
+    }
+    
+    let rainS = 0;
+    for (let y = y0; y <= y1; y += 2) for (let x = x0; x <= x1; x += 2) rainS += curM[y * W + x];
+    if (best < 0.25 * rainS || Math.max(Math.abs(bx), Math.abs(by)) >= S - st) return null;
+    const vx = bx / dtMin, vy = by / dtMin;    
+    const speedKmh = Math.hypot(vx, vy) * kmPx * 60;
+    const rr = Math.max(1, Math.round(1.5 / kmPx));
+    const wetAt = (k) => {                      
+      const sx = Math.round(t.px - vx * k), sy = Math.round(t.py - vy * k);
+      if (sx < rr || sy < rr || sx > W - 1 - rr || sy > H - 1 - rr) return null;
+      for (let y = sy - rr; y <= sy + rr; y++) for (let x = sx - rr; x <= sx + rr; x++)
+        if (Math.hypot(x - sx, y - sy) <= rr && curM[y * W + x]) return true;
+      return false;
+    };
+    const steps = [];
+    for (let k = 0; k <= 150; k += 5) steps.push({ k, wet: wetAt(k) });
+    return { steps, speedKmh };
+  }
+
+  
+  function runsToMask(runs, W, H) {
+    const m = new Uint8Array(W * H);
+    for (const r of runs) { const y = r[0]; for (let i = 1; i < r.length; i += 2) for (let x = r[i]; x <= r[i + 1]; x++) m[y * W + x] = 1; }
+    return m;
+  }
+  
+  var RADAR_WORKER = 'https://rain-radar.arik-rain.workers.dev';
+  
+  async function imgToRuns(url) {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('img ' + r.status);
+    const bmp = await createImageBitmap(await r.blob());
+    const W = bmp.width, H = bmp.height;
+    const cv = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(W, H) : Object.assign(document.createElement('canvas'), { width: W, height: H });
+    const cx = cv.getContext('2d', { willReadFrequently: true });
+    cx.drawImage(bmp, 0, 0);
+    const d = cx.getImageData(0, 0, W, H).data;
+    const runs = [];
+    for (let y = 0; y < H; y++) {
+      const row = [y]; let x0 = -1;
+      for (let x = 0; x < W; x++) {
+        const i = (y * W + x) * 4, a = d[i + 3];
+        const rain = a >= 128 && (Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2])) >= 60;
+        if (rain && x0 < 0) x0 = x;
+        else if (!rain && x0 >= 0) { row.push(x0, x - 1); x0 = -1; }
+      }
+      if (x0 >= 0) row.push(x0, W - 1);
+      if (row.length > 1) runs.push(row);
+    }
+    return { W, H, runs };
+  }
+  async function imsFromWorker() {
+    const r = await fetch(RADAR_WORKER.replace(/\/$/, '') + '/radar?t=' + Math.floor(Date.now() / 60000));
+    if (!r.ok) throw new Error('worker ' + r.status);
+    const j = await r.json();
+    if (Date.now() - new Date(j.time).getTime() > 20 * 60000) throw new Error('stale');
+    const [cur, prev] = await Promise.all([imgToRuns(j.img), j.prevImg ? imgToRuns(j.prevImg).catch(() => null) : null]);
+    const out = { bounds: j.bounds, w: cur.W, h: cur.H, time: j.time, runs: cur.runs, img: j.img };
+    if (prev && prev.W === cur.W && prev.H === cur.H) { out.prevTime = j.prevTime; out.prevRuns = prev.runs; }
+    return out;
+  }
+  async function loadImsRadar() {
+    let j = null;
+    if (RADAR_WORKER) { try { j = await imsFromWorker(); } catch (e) { j = null; } }
+    if (!j) {                                                     
+      const r = await fetch('https://raw.githubusercontent.com/arikrain-ram/rain-alert/data/radar.json?t=' + Math.floor(Date.now() / 60000));
+      if (!r.ok) return null;
+      j = await r.json();
+    }
+    const time = new Date(j.time).getTime();
+    if (Date.now() - time > 20 * 60000) return null;            
+    const B = j.bounds, W = j.w, H = j.h;
+    if (loc.lat > B.n || loc.lat < B.s || loc.lon > B.e || loc.lon < B.w) return null;
+    const merc = l => Math.log(Math.tan(Math.PI / 4 + l * Math.PI / 360));
+    const t = { px: Math.round((loc.lon - B.w) / (B.e - B.w) * W), py: Math.round((merc(B.n) - merc(loc.lat)) / (merc(B.n) - merc(B.s)) * H) };
+    const kmPx = (B.e - B.w) / W * 111.32 * Math.cos(loc.lat * Math.PI / 180);
+    const cur = runsToMask(j.runs, W, H);
+    const scan = (m) => {
+      let here = false, best = Infinity, bdx = 0, bdy = 0;
+      const R = Math.round(150 / kmPx);
+      for (let y = Math.max(0, t.py - R); y <= Math.min(H - 1, t.py + R); y++)
+        for (let x = Math.max(0, t.px - R); x <= Math.min(W - 1, t.px + R); x++) {
+          if (!m[y * W + x]) continue;
+          const dx = x - t.px, dy = y - t.py, dist = Math.hypot(dx, dy) * kmPx;
+          if (dist <= 1.5) here = true;
+          if (dist < best) { best = dist; bdx = dx; bdy = dy; }
+        }
+      return { here, nearestKm: best, bdx, bdy };
+    };
+    const now = scan(cur);
+    let trend = '', etaMin = null, cast = null;
+    if (j.prevRuns) {
+      const prevM = runsToMask(j.prevRuns, W, H);
+      const before = scan(prevM);
+      const mins = (time - new Date(j.prevTime).getTime()) / 60000;
+      if (isFinite(now.nearestKm) && isFinite(before.nearestKm)) {
+        const diff = now.nearestKm - before.nearestKm;
+        trend = diff < -2 ? 'กำลังเข้ามาใกล้' : diff > 2 ? 'กำลังห่างออกไป' : 'คงที่';
+        const speed = (before.nearestKm - now.nearestKm) / Math.max(mins, 1);
+        if (speed > 0.05) etaMin = now.nearestKm / speed;
+      }
+      
+      const S = Math.min(60, Math.round(70 / 60 * mins / kmPx));
+      cast = nowcast(prevM, cur, t, mins, kmPx, W, H, S, Math.round(45 / kmPx));
+    }
+    return { time, here: now.here, nearestKm: now.nearestKm, dir: dirHe(now.bdx, now.bdy), trend, etaMin, cast, src: 'กรมอุตุฯ อิสราเอล', img: j.img || null, bounds: B };
+  }
+
+  
+  
+  function radarMapHtml(size, spanKm, c = loc, ex = 0, ey = 0) {
+    const B = radar.bounds;
+    const kmPerWorldPx0 = 40075 * Math.cos(c.lat * Math.PI / 180) / 256;
+    let z = Math.round(Math.log2(kmPerWorldPx0 * size / spanKm));
+    z = Math.max(6, Math.min(11, z));
+    const n = 256 * Math.pow(2, z);
+    const gx = lon => (lon + 180) / 360 * n;
+    const gy = lat => (1 - Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) / Math.PI) / 2 * n;
+    const view = spanKm / (kmPerWorldPx0 / Math.pow(2, z));       
+    const k = size / view;
+    const L = gx(c.lon) - view * (0.5 + ex), T = gy(c.lat) - view * (0.5 + ey);
+    const VW = view * (1 + 2 * ex), VH = view * (1 + 2 * ey);
+    const pos = (x, y, w, h) => `left:${((x - L) * k).toFixed(1)}px;top:${((y - T) * k).toFixed(1)}px;width:${(w * k).toFixed(1)}px;height:${(h * k).toFixed(1)}px`;
+    let html = '';
+    for (let ty = Math.floor(T / 256); ty <= Math.floor((T + VH) / 256); ty++)
+      for (let tx = Math.floor(L / 256); tx <= Math.floor((L + VW) / 256); tx++)
+        html += `<img class="rm-tile" alt="" src="https://tile.openstreetmap.org/${z}/${tx}/${ty}.png" style="${pos(tx * 256, ty * 256, 256, 256)}">`;
+    const rx = gx(B.w), ry = gy(B.n);
+    html += `<img alt="" src="${radar.img}" style="${pos(rx, ry, gx(B.e) - rx, gy(B.s) - ry)};image-rendering:pixelated">`;
+    html += `<i class="rm-me" style="left:${((gx(loc.lon) - L) * k).toFixed(1)}px;top:${((gy(loc.lat) - T) * k).toFixed(1)}px"></i>`;
+    return `<div class="rmap" style="width:${size}px;height:${size}px"><div class="rm-in" style="position:absolute;left:${(-ex * size).toFixed(1)}px;top:${(-ey * size).toFixed(1)}px;width:${(VW * k).toFixed(1)}px;height:${(VH * k).toFixed(1)}px">${html}</div></div>`;
+  }
+  
+  const RM_EX = 0.6, RM_EY = 1.5;
+  let rmOff = { x: 0, y: 0 };
+  function fillRadarModal() {
+    const age = Math.max(0, Math.round((Date.now() - radar.time) / 60000));
+    document.getElementById('rmTitle').textContent = `เรดาร์ฝน ${hhmm(radar.time)} · ${age} นาทีที่แล้ว`;
+    const size = Math.round(Math.min(window.innerWidth * 0.94, 520) - 22);
+    const box = document.getElementById('rmMap');
+    box.innerHTML = radarMapHtml(size, 90, loc, RM_EX, RM_EY);
+    const map = box.querySelector('.rmap'), inner = box.querySelector('.rm-in');
+    const clamp = (v, m) => Math.max(-m, Math.min(m, v));
+    const apply = () => { inner.style.transform = `translate(${rmOff.x}px,${rmOff.y}px)`; };
+    apply();
+    let st = null;
+    map.addEventListener('pointerdown', e => { st = { x: e.clientX - rmOff.x, y: e.clientY - rmOff.y }; map.setPointerCapture(e.pointerId); });
+    map.addEventListener('pointermove', e => { if (!st) return; rmOff = { x: clamp(e.clientX - st.x, RM_EX * size), y: clamp(e.clientY - st.y, RM_EY * size) }; apply(); });
+    const end = () => { st = null; };
+    map.addEventListener('pointerup', end); map.addEventListener('pointercancel', end);
+  }
+  function openRadar(ev) {
+    ev.stopPropagation();
+    if (!(radar && radar.img && Date.now() - radar.time < 30 * 60000)) return true;   
+    ev.preventDefault();
+    rmOff = { x: 0, y: 0 };
+    fillRadarModal();
+    document.getElementById('radarModal').classList.add('show');
+    return false;
+  }
+  function closeRadar() { document.getElementById('radarModal').classList.remove('show'); }
+
+  
+  function nearMissMin() {
+    const key = 'nearMiss', id = loc.lat.toFixed(3) + ',' + loc.lon.toFixed(3);
+    let st = null;
+    try { st = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
+    if (!st || st.id !== id || radar.time - st.last > 25 * 60000) st = { id, since: radar.time };
+    st.last = radar.time;
+    try { localStorage.setItem(key, JSON.stringify(st)); } catch (e) {}
+    return (radar.time - st.since) / 60000;
+  }
+  
+  function castSummary() {
+    if (!radar || !radar.cast) return null;
+    const c = radar.cast;
+    if (c.none) return { text: 'เรดาร์: ไม่มีฝนในบริเวณนี้ใน 2 ชั่วโมงข้างหน้า', cells: null };
+    const lag = (Date.now() - radar.time) / 60000;
+    const pts = c.steps.filter(s => s.wet !== null).map(s => ({ m: s.k - lag, wet: s.wet })).filter(s => s.m >= -5 && s.m <= 120);
+    if (pts.length < 4) return null;
+    const nowWet = !!radar.here;   
+    const fmt = m => m < 5 ? 'ตอนนี้' : `ในอีก ~${Math.round(m / 5) * 5} นาที`;
+    let text, seg = null;
+    const mkSeg = (from, to, kind) => { const f = Math.max(0, Math.round(from / 5)), t = Math.min(24, Math.round((to ?? 120) / 5)); if (t > f) seg = { f, t, kind, min: Math.round(((to ?? 120) - from) / 5) * 5, open: to == null }; };
+    if (nowWet) {
+      const stop = pts.find(p => p.m > 0 && !p.wet);
+      if (!stop) text = 'เรดาร์: ฝนกำลังตก และจะตกต่ออย่างน้อย 2 ชั่วโมง';
+      else {
+        const back = pts.find(p => p.m > stop.m && p.wet);
+        mkSeg(stop.m, back ? back.m : null, 'dry');
+        text = `เรดาร์: ฝนกำลังตก · จะหยุด${stop.m < 5 ? 'ในไม่กี่นาทีนี้' : fmt(stop.m)}` + (back ? ` นาน ~${Math.max(5, Math.round((back.m - stop.m) / 5) * 5)} นาที` : ' · หลังจากนั้นไม่มีฝนถึง 2 ชั่วโมง');
+      }
+    } else {
+      const start = pts.find(p => p.m > 0 && p.wet);
+      if (!start) text = 'เรดาร์: ตอนนี้ไม่มีฝน และไม่คาดว่าจะมีฝนใน 2 ชั่วโมงข้างหน้า';
+      else {
+        const stop = pts.find(p => p.m > start.m && !p.wet);
+        mkSeg(start.m, stop ? stop.m : null, 'wet');
+        text = `เรดาร์: ตอนนี้ไม่มีฝน · ฝนจะกลับมาตก${start.m < 5 ? 'ในไม่กี่นาทีนี้' : fmt(start.m)}` + (stop ? ` นาน ~${Math.max(5, Math.round((stop.m - start.m) / 5) * 5)} นาที` : '');
+        
+        if (start.m <= 30 && radar.nearestKm <= 6 && nearMissMin() >= 20) {
+          seg = null;
+          text = `เรดาร์: มีฝนอยู่ใกล้ ${Math.max(1, Math.round(radar.nearestKm))} กม. ${radar.dir} · ไม่แน่ว่าจะมาถึง`;
+        }
+      }
+    }
+    const cells = [];
+    for (let m = 0; m < 120; m += 5) {
+      const p = pts.reduce((a, b) => Math.abs(b.m - m) < Math.abs(a.m - m) ? b : a);
+      cells.push(Math.abs(p.m - m) <= 5 ? p.wet : null);
+    }
+    cells[0] = nowWet;   
+    return { text, cells, seg, speed: Math.round(c.speedKmh) };
+  }
+  
+  function castHtml() {
+    const cs = castSummary();
+    if (!cs || !cs.cells) return '';
+    const bar = `<div class="cast-bar">${cs.cells.map((w, i) => `<i class="${w === true ? 'w' : w === false ? 'd' : 'n'}${i === 0 ? ' now' : ''}"></i>`).join('')}</div>`;
+    const s = cs.seg;
+    const seg = s ? `<div class="cast-seg"><span class="${s.kind}" style="grid-column:${s.f + 1} / ${s.t + 1}">${s.kind === 'dry' ? 'ไม่มีฝน' : 'ฝนตก'} ${s.open ? '' : '~'}${s.min}${s.open ? '+' : ''} นาที</span></div>` : '';
+    return `<div class="cast-wrap"><div class="cast-h">คาดการณ์จากเรดาร์ 2 ชั่วโมงข้างหน้า</div>${bar}${seg}
+      <div class="cast-axis"><span style="left:0">ตอนนี้</span><span style="left:25%"><bdi>+30</bdi></span><span style="left:50%"><bdi>+60</bdi></span><span style="left:75%"><bdi>+90</bdi></span><span><bdi>+120</bdi> นาที</span></div></div>`;
+  }
+
+  function radarLine() {
+    if (radar.here) return 'ฝนอยู่เหนือตำแหน่งนี้';
+    if (!isFinite(radar.nearestKm) || radar.nearestKm > 120) return 'ไม่มีฝนในบริเวณนี้';
+    if (radar.nearestKm > 25) return '';   
+    return `ฝนที่ใกล้ที่สุด ${Math.round(radar.nearestKm)} กม. ${radar.dir}${radar.trend ? ' · ' + radar.trend : ''}`;
+  }
+
+  // ---------- location ----------
+  function locKey() { return `${loc.lat.toFixed(3)},${loc.lon.toFixed(3)}`; }
+  function isHome() { return Math.abs(loc.lat - HOME.lat) < 0.03 && Math.abs(loc.lon - HOME.lon) < 0.03; }
+  function getPlaces() {
+    const p = safeParse(lsGet(PLACES_KEY));
+    return Array.isArray(p) && p.length ? p : [{ ...HOME }];
+  }
+  function savePlace(pl) {
+    const list = getPlaces().filter(x => !(Math.abs(x.lat - pl.lat) < 0.01 && Math.abs(x.lon - pl.lon) < 0.01));
+    list.unshift({ name: pl.name, lat: pl.lat, lon: pl.lon });
+    lsSet(PLACES_KEY, JSON.stringify(list.slice(0, 8)));
+  }
+  function deletePlace(i, ev) {
+    ev.stopPropagation();
+    const list = getPlaces(); list.splice(i, 1);
+    lsSet(PLACES_KEY, JSON.stringify(list.length ? list : [{ ...HOME }]));
+    renderSaved();
+  }
+  function renderLocUi() {
+    document.getElementById('locName').innerHTML = gpsMode
+      ? `📍 ตำแหน่งของฉัน - GPS<small style="display:block;font-weight:500">${escapeHtml(loc.name)}</small>`
+      : '📍 ' + escapeHtml(loc.name);
+  }
+  function renderSaved() {
+    const el = document.getElementById('locSaved');
+    el.innerHTML = `<div class="loc-item ${gpsMode ? 'cur' : ''}" onclick="toggleLocPanel(); useGps()"><span>◎ ตำแหน่งของฉัน - GPS</span></div>` + getPlaces().map((p, i) => `
+      <div class="loc-item ${!gpsMode && Math.abs(p.lat - loc.lat) < 0.01 && Math.abs(p.lon - loc.lon) < 0.01 ? 'cur' : ''}" data-i="${i}">
+        <span>${escapeHtml(p.name)}</span>
+        <button class="loc-del" onclick="deletePlace(${i}, event)" title="ลบ">✕</button>
+      </div>`).join('');
+    el.querySelectorAll('.loc-item[data-i]').forEach(n => n.addEventListener('click', () => {
+      const p = getPlaces()[Number(n.dataset.i)]; setLocation(p, false);
+    }));
+  }
+  function toggleLocPanel() {
+    const p = document.getElementById('locPanel');
+    p.classList.toggle('show');
+    if (p.classList.contains('show')) { renderSaved(); document.getElementById('locShareMsg').textContent = ''; }
+  }
+  function setLocation(pl, gps) {
+    loc = { name: pl.name, lat: Number(pl.lat), lon: Number(pl.lon) };
+    gpsMode = !!gps;
+    lsSet(LOC_KEY, JSON.stringify({ ...loc, gps: gpsMode }));
+    if (!gps) savePlace(loc);
+    store = { blend: null, ecmwf: null, icon: null, gfs: null };
+    radar = null; radarTs = 0;
+    expandedDay = null;
+    document.getElementById('locPanel').classList.remove('show');
+    document.getElementById('locResults').innerHTML = '';
+    document.getElementById('locSearch').value = '';
+    document.getElementById('content').innerHTML = `<div class="loader">กำลังโหลดพยากรณ์สำหรับ ${escapeHtml(loc.name)}...</div>`;
+    renderLocUi();
+    loadAllData();
+  }
+
+  let searchTimer = null;
+  
+  async function geoSearch(q) {
+    const nom = async (extra) => {
+      const r = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=6&accept-language=th,en${extra}`);
+      const j = await r.json();
+      return j.map(x => {
+        const parts = x.display_name.split(',').map(t => t.trim());
+        return { name: x.name || parts[0], sub: parts.slice(1, 3).join(', '), lat: +x.lat, lon: +x.lon };
+      });
+    };
+    try {
+      let res = await nom('&countrycodes=il');
+      if (!res.length) res = await nom('');
+      if (res.length) return res;
+    } catch (e) {}
+    const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=en&format=json`);
+    const j = await r.json();
+    return (j.results || []).map(p => ({ name: p.name, sub: [p.admin1, p.country].filter(Boolean).join(', '), lat: p.latitude, lon: p.longitude }));
+  }
+
+  function searchPlaces(q) {
+    clearTimeout(searchTimer);
+    const out = document.getElementById('locResults');
+    if (!q || q.trim().length < 2) { out.innerHTML = ''; return; }
+    searchTimer = setTimeout(async () => {
+      try {
+        const res = await geoSearch(q.trim());
+        if (!res.length) { out.innerHTML = `<div class="loc-item"><small>ไม่พบ ลองสะกดแบบอื่น (ภาษาอังกฤษ)</small></div>`; return; }
+        out.innerHTML = res.map((p, i) => `<div class="loc-item" data-i="${i}"><span>${escapeHtml(p.name)}</span><small>${escapeHtml(p.sub)}</small></div>`).join('');
+        out.querySelectorAll('.loc-item').forEach(n => n.addEventListener('click', () => {
+          const p = res[Number(n.dataset.i)];
+          setLocation({ name: p.name, lat: p.lat, lon: p.lon }, false);
+        }));
+      } catch (e) { out.innerHTML = `<div class="loc-item"><small>ค้นหาไม่ได้ในขณะนี้ ไม่มีการเชื่อมต่อ</small></div>`; }
+    }, 700);
+  }
+
+  async function reverseName(lat, lon) {
+    try {
+      const r = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&zoom=14&accept-language=th,en`);
+      const j = await r.json();
+      const a = j.address || {};
+      const n = a.village || a.town || a.city || a.hamlet || a.suburb || a.municipality;
+      if (n) return n;
+    } catch (e) {}
+    try {
+      const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`);
+      const j = await r.json();
+      return j.city || j.locality || null;
+    } catch (e) { return null; }
+  }
+
+  function getPosition() {
+    return new Promise((resolve, reject) => {
+      if (!navigator.geolocation) return reject(new Error('no geo'));
+      navigator.geolocation.getCurrentPosition(p => resolve(p.coords), reject, { enableHighAccuracy: false, timeout: 15000, maximumAge: 5 * 60 * 1000 });
+    });
+  }
+
+  async function useGps() {
+    const btn = document.querySelector('.loc-gps');
+    btn.textContent = '…';
+    try {
+      const c = await getPosition();
+      const name = (await reverseName(c.latitude, c.longitude)) || 'ตำแหน่งของฉัน';
+      setLocation({ name, lat: c.latitude, lon: c.longitude }, true);
+    } catch (e) {
+      alertBannerText('หาตำแหน่งไม่พบ กรุณาอนุญาตให้เบราว์เซอร์เข้าถึงตำแหน่ง');
+    } finally { btn.textContent = '◎'; }
+  }
+
+  
+  async function refreshGpsIfNeeded() {
+    if (!gpsMode) return;
+    try {
+      const c = await getPosition();
+      const moved = Math.hypot((c.latitude - loc.lat) * 111, (c.longitude - loc.lon) * 93) > 3;
+      if (moved) {
+        const name = (await reverseName(c.latitude, c.longitude)) || 'ตำแหน่งของฉัน';
+        loc = { name, lat: c.latitude, lon: c.longitude };
+        lsSet(LOC_KEY, JSON.stringify({ ...loc, gps: true }));
+        renderLocUi();
+      }
+    } catch (e) {}
+  }
+
+  function alertBannerText(t) {
+    document.getElementById('alertText').textContent = t;
+    document.getElementById('alertBanner').classList.add('show');
+  }
+
+  async function shareLoc() {
+    const url = `${location.origin}${location.pathname}?lat=${loc.lat.toFixed(3)}&lon=${loc.lon.toFixed(3)}&name=${encodeURIComponent(loc.name)}`;
+    const msg = document.getElementById('locShareMsg');
+    try { await navigator.clipboard.writeText(url); msg.textContent = 'คัดลอกแล้ว ✓'; }
+    catch (e) { msg.textContent = url; }
+  }
+
+  function initLocation() {
+    const q = new URLSearchParams(location.search);
+    if (q.get('lat') && q.get('lon') && !isNaN(+q.get('lat')) && !isNaN(+q.get('lon'))) {
+      loc = { name: (q.get('name') || 'สถานที่ที่แชร์มา').slice(0, 40), lat: +q.get('lat'), lon: +q.get('lon') };
+      gpsMode = false;
+      savePlace(loc);
+      lsSet(LOC_KEY, JSON.stringify({ ...loc, gps: false }));
+      history.replaceState(null, '', location.pathname);
+    } else {
+      const s = safeParse(lsGet(LOC_KEY));
+      if (s && typeof s.lat === 'number' && typeof s.lon === 'number') {
+        loc = { name: s.name || 'สถานที่', lat: s.lat, lon: s.lon }; gpsMode = !!s.gps;
+      }
+    }
+    renderLocUi();
+  }
+
+  (function init() {
+    if (new URLSearchParams(location.search).has('widget')) {
+      document.body.classList.add('wdg');
+      document.body.addEventListener('click', () => { location.href = location.pathname; });
+      setInterval(() => location.reload(), 10 * 60 * 1000);
+    }
+    checkVersion();
+    initLocation();
+    loadSettings();
+    const parsed = safeParse(lsGet(CACHE_KEY));
+    if (parsed && parsed.store && parsed.key === locKey()) { store = parsed.store; lastFetchTs = parsed.ts || 0; buildMix(); renderTable(); renderBreaks(); renderPlan(); }
+    loadAllData();
+    setInterval(() => { renderBreaks(); checkAlerts(); if (Date.now() - radarTs > (RADAR_WORKER ? 1 : 10) * 60000 - 5000) loadRadar(); }, 60 * 1000);        
+    setInterval(loadAllData, 30 * 60 * 1000);                                  
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        checkVersion();
+        
+        if (Date.now() - lastFetchTs > 5 * 60 * 1000) loadAllData(); else { renderBreaks(); checkAlerts(); if (Date.now() - radarTs > 60 * 1000) loadRadar(); }
+      }
+    });
+  })();
+</script>
+<script>
+// Register service worker (required for PWA install)
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
+// --- Install banner logic ---
+(function(){
+  const banner = document.getElementById('installBanner');
+  const btn = document.getElementById('installBtn');
+  const msg = document.getElementById('installMsg');
+  let deferredPrompt = null;
+
+  // Don't show if already installed (standalone) or dismissed recently
+  if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) return;
+  if (localStorage.getItem('th_installDismissed')) return;
+
+  // Detect in-app browser (WhatsApp, Facebook, Instagram, etc.)
+  const ua = navigator.userAgent || '';
+  const inApp = /FBAN|FBAV|Instagram|Line\/|WhatsApp|Snapchat|Twitter/i.test(ua);
+  const isIos = /iPhone|iPad|iPod/i.test(ua) && !window.MSStream;
+  const isSamsung = /SamsungBrowser/i.test(ua);
+
+  // Listen for Chrome's install prompt
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault();
+    deferredPrompt = e;
+    msg.textContent = 'เปิดได้เร็วจากหน้าจอหลัก ไม่ต้องค้นหาในเบราว์เซอร์';
+    btn.style.display = '';
+    banner.style.display = '';
+  });
+
+  // If no prompt fired after 2s, show manual instructions
+  setTimeout(function(){
+    if (deferredPrompt) return; // already handled
+    if (inApp) {
+      msg.innerHTML = 'คุณเปิดจากเบราว์เซอร์ภายในแอป (เช่น WhatsApp, LINE)<br>กด <b>⋮</b> ด้านบน → <b>"เปิดใน Chrome"</b><br>แล้วกด <b>⋮</b> → <b>"เพิ่มลงในหน้าจอหลัก"</b>';
+      btn.style.display = 'none';
+      banner.style.display = '';
+    } else if (isIos) {
+      msg.innerHTML = 'กด <b>⎙</b> (แชร์) ด้านล่าง → <b>"เพิ่มไปยังหน้าจอโฮม"</b>';
+      btn.style.display = 'none';
+      banner.style.display = '';
+    } else if (isSamsung) {
+      msg.innerHTML = 'กด <b>☰</b> ด้านล่าง → <b>"เพิ่มลงในหน้าจอหลัก"</b>';
+      btn.style.display = 'none';
+      banner.style.display = '';
+    }
+  }, 2500);
+
+  window.doInstall = function(){
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function(r){
+      deferredPrompt = null;
+      banner.style.display = 'none';
+    });
+  };
+
+  window.dismissInstall = function(){
+    banner.style.display = 'none';
+    localStorage.setItem('th_installDismissed', '1');
+  };
+})();
+</script>
+</body>
+</html>
