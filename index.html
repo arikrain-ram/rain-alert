@@ -496,11 +496,11 @@
     </ul>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.87 · 25/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.88 · 27/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.87';
+  const APP_VERSION = '4.88';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -721,6 +721,9 @@
       slots.push({ start, end, wet: mm >= WET_MM, p });
     }
     if (!slots.length) return null;
+    // 4.88: תקופה של פחות מ-2 מ"מ היא "ללא גשם" במדרג, ולכן לא פותחת ולא סוגרת הפוגה
+    const small = rainPeriods(data, nowTs).per.filter(p => p.mm < 2);
+    for (const s of slots) if (small.some(p => s.start >= p.start && s.end <= p.end)) s.wet = false;
 
     // איחוד שעות רצופות לרצפים יבשים/גשומים
     const runs = [];
@@ -786,16 +789,15 @@
   // 4.86: כמות מעוגלת לעשירית לפני הדירוג, כדי שהמילה תתאים למספר המוצג ("2 מ"מ · יבש", "6 · טפטופים קלים")
   function mmRound(v) { return v == null ? v : Math.round(v * 10 + 1e-6) / 10; }
   function rainWord(mm) { return mm >= 15 ? 'גשם חזק' : mm >= 6 ? 'גשם' : mm >= 4 ? 'טפטופים קלים' : 'טפטוף קל'; }
-  function forecastSummary48(nowTs, quiet) {
-    const src = store.mix || store.blend, h = src && src.hourly, dly = src && src.daily;
-    if (!h) return '';
+  // תקופות הגשם בחציון (96 שעות קדימה), עם הכמות המתוקנת ליום. מקור אחד לשורות 24/48 ולהפוגות
+  function rainPeriods(src, nowTs) {
+    const h = src.hourly, dly = src.daily;
     const hrs = [];
     for (let j = 0; j < h.time.length; j++) {
       const end = parseLocal(h.time[j]).getTime();
       if (end <= nowTs || end > nowTs + 96 * HOUR) continue;   // 4.77: עד 48 ש׳ עודפות, כדי שתקופה שחוצה את גבול 48 השעות לא תיחתך באמצע
       hrs.push({ start: end - HOUR, end, mm: h.precipitation[j] ?? 0, day: h.time[j].slice(0, 10) });
     }
-    if (!hrs.length) return '';
 
     // מקדם תיקון ליום: יחס בין precipitation_sum יומי (כמו בטבלה) לסכום חציוני שעתי
     // פותר את הפער שנוצר כי median(סכומים יומיים) > sum(medians שעתיים)
@@ -819,6 +821,13 @@
       else per.push({ start: x.start, end: x.end, mm: corrMm(x), peak: corrMm(x) });
     }
     for (const p of per) p.mm = mmRound(p.mm);
+    return { hrs, corrMm, per };
+  }
+  function forecastSummary48(nowTs, quiet) {
+    const src = store.mix || store.blend, h = src && src.hourly;
+    if (!h) return '';
+    const { hrs, corrMm, per } = rainPeriods(src, nowTs);
+    if (!hrs.length) return '';
     // 4.76: תקופה שמתחילה לפני הגבול (24/48 ש') ונמשכת אחריו נספרת עד סופה – כדי שהכרטיס יתאים לטבלה היומית
     const edge = hz => { const lim = nowTs + hz * HOUR, p = per.find(q => q.start < lim && q.end > lim); return p ? p.end : lim; };
     const end24 = edge(24), end48 = edge(48);
