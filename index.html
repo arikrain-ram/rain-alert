@@ -496,11 +496,11 @@
     </ul>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.88 · 27/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.89 · 28/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.88';
+  const APP_VERSION = '4.89';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -829,7 +829,7 @@
     const { hrs, corrMm, per } = rainPeriods(src, nowTs);
     if (!hrs.length) return '';
     // 4.76: תקופה שמתחילה לפני הגבול (24/48 ש') ונמשכת אחריו נספרת עד סופה – כדי שהכרטיס יתאים לטבלה היומית
-    const edge = hz => { const lim = nowTs + hz * HOUR, p = per.find(q => q.start < lim && q.end > lim); return p ? p.end : lim; };
+    const edge = hz => { const lim = nowTs + hz * HOUR, p = per.find(q => q.mm >= 2 && q.start < lim && q.end > lim); return p ? p.end : lim; };   // 4.89: רק תקופה של 2 מ"מ+ מאריכה (פחות = ללא גשם, כמו בהפוגות)
     const end24 = edge(24), end48 = edge(48);
     const big = per.filter(p => p.mm >= 2 && p.start < end48);   // 4.72: פחות מ-2 מ"מ זה לא אפילו טפטוף (אריק)
     const when = t => `<bdi>${dayLabel(t, nowTs)}${hhmm(t)}</bdi>`;
