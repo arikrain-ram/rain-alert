@@ -567,7 +567,7 @@ html,body{overflow-x:hidden}
     <div>
       <div class="header-title">מדריך הכרזות ברידג׳</div>
     </div>
-    <span class="header-badge">v2.1</span>
+    <span class="header-badge">v2.2</span>
     <div class="header-search">
       <input type="text" id="globalSearch" placeholder="חיפוש גלובלי..." oninput="globalSearchFn(this.value)" autocomplete="off">
       <span class="search-ico">🔍</span>
@@ -2322,8 +2322,8 @@ html,body{overflow-x:hidden}
         <tr><td class="bid">1NT</td><td class="pts-badge">6–10</td><td>—</td><td><button class="combo-btn" onclick="openComboModal('Semi-Forcing 1NT')">Semi-Forcing</button>: פותח חייב לענות</td></tr>
         <tr><td class="bid">2 במייג׳ור</td><td class="pts-badge">6–9</td><td>3+</td><td>תמיכה פשוטה (3 קלפים מספיק!)</td></tr>
         <tr><td class="bid">Limit Raise (3)</td><td class="pts-badge">10–12</td><td>3+</td><td>הזמנה — פותח יחליט</td></tr>
-        <tr><td class="bid bid-c">3♣ Bergen</td><td class="pts-badge">10–12</td><td>4+</td><td><button class="combo-btn" onclick="openComboModal('Bergen Raises')">Bergen</button> Raise חזקה</td></tr>
-        <tr><td class="bid bid-d">3♦ Bergen</td><td class="pts-badge">7–9</td><td>4+</td><td><button class="combo-btn" onclick="openComboModal('Bergen Raises')">Bergen</button> Raise חלשה</td></tr>
+        <tr><td class="bid bid-c">3♣ Bergen</td><td class="pts-badge">7–9</td><td>4+</td><td><button class="combo-btn" onclick="openComboModal('Bergen Raises')">Bergen</button> Raise חלשה (קונסטרוקטיבית)</td></tr>
+        <tr><td class="bid bid-d">3♦ Bergen</td><td class="pts-badge">10–12</td><td>4+</td><td><button class="combo-btn" onclick="openComboModal('Bergen Raises')">Bergen</button> Raise חזקה (Limit)</td></tr>
         <tr><td class="bid bid-nt">2NT Jacoby</td><td class="pts-badge">13+</td><td>4+</td><td><button class="combo-btn" onclick="openComboModal('Jacoby 2NT')">Jacoby 2NT</button> — GF</td></tr>
         <tr><td class="bid">4M (מנע)</td><td class="pts-badge">0–6</td><td>5+</td><td>מנע — מפריע ליריב, לא Game Force</td></tr>
         <tr><td><button class="combo-btn" onclick="openComboModal('Splinter')">Splinter</button></td><td class="pts-badge">10–12</td><td>4+</td><td><button class="combo-btn" onclick="openComboModal('Splinter')">Splinter</button> — קפיצה + Singleton/Void</td></tr>
@@ -2510,10 +2510,10 @@ const rounds = [
 
 const combos = [
   { name:'Stayman', bid:'2♣', pts:'8+', when:'אחרי 1NT',
-    body:'📍 פתחת 1NT. למשיב 8+ נקודות ורביעייה ב-♥ או ♠ — מכריז 2♣ לחפש fit 4-4 במייג׳ור.\nפותח עונה: 2♥=יש לב | 2♠=יש ספייד בלבד | 2♦=אין מייג׳ור.\n💡 Garbage Stayman: עם 0–7 + 3-3 במייג׳ורים — 2♣ ו-Pass על כל תשובה.\n⚠️ אסור אחרי OC ימין.' },
+    body:'📍 פתחת 1NT. למשיב 8+ נקודות ורביעייה ב-♥ או ♠ — מכריז 2♣ לחפש fit 4-4 במייג׳ור.\n🎯 למה: חוזה במייג׳ור עם התאמה 4-4 עדיף על 3NT. 8–9 נקודות=הזמנה, 10+=משחק מלא.\nפותח עונה: 2♥=יש לב | 2♠=יש ספייד בלבד | 2♦=אין מייג׳ור.\n💡 Garbage Stayman: עם 0–7 + 3-3 במייג׳ורים — 2♣ ו-Pass על כל תשובה.\n⚠️ אסור אחרי OC ימין.' },
 
   { name:'Transfer', bid:'2♦/2♥', pts:'0+', when:'אחרי 1NT',
-    body:'📍 פתחת 1NT. למשיב 5+ קלפי מייג׳ור — מכריז Transfer כדי שאתה (הפותח, היד החזקה) תהיה הכרוז.\n2♦=העברה ל-♥ | 2♥=העברה ל-♠. הפותח תמיד מציית.\n💡 Super Accept: עם 4+ בסדרת ה-Transfer + 17 נקודות — קפוץ לגובה 3.\n⚠️ אחרי Transfer — משיב: Pass=חלש | 2NT=8–9 | 3NT=10+ | 4M=10++ 6 קלפים.' },
+    body:'📍 פתחת 1NT. למשיב 5+ קלפי מייג׳ור — מכריז Transfer כדי שאתה (הפותח, היד החזקה) תהיה הכרוז.\n🎯 למה: היד החזקה נשארת מוסתרת — הכרוז הוא הפותח, והיריבים רואים רק את היד החלשה.\n2♦=העברה ל-♥ | 2♥=העברה ל-♠. הפותח תמיד מציית.\n💡 Super Accept: עם 4+ בסדרת ה-Transfer + 17 נקודות — קפוץ לגובה 3.\n⚠️ אחרי Transfer — משיב: Pass=חלש | 2NT=8–9 | 3NT=10+ | 4M=10++ 6 קלפים.' },
 
   { name:'Puppet Stayman', bid:'3♣', pts:'10+', when:'אחרי 1NT/2NT',
     body:'📍 פתחת 1NT/2NT. למשיב 10+ נקודות — מכריז 3♣ לחפש fit 5-3 (לא רק 4-4).\nפותח עונה: 3♦=יש 4 אין 5 | 3♥=יש 5 לב | 3♠=יש 5 ספייד | 3NT=אין מייג׳ור.\nאחרי 3♦: משיב 3♥=יש לי 4♠ | 3♠=יש לי 4♥ | 4♣=4-4 | 3NT=אין מייג׳ור.\n💡 "Puppet" = הפותח (היד החזקה) תמיד הכרוז.' },
@@ -2522,16 +2522,16 @@ const combos = [
     body:'📍 שותפך פתח 1♥/1♠. יש לך 12+ נקודות ו-4+ תמיכה — Game Force!\nמכריז 2NT ומבקש מהפותח לתאר ידו.\nפותח עונה: 3X חדשה=Singleton/Void+חזק | 4X חדשה=Singleton/Void+חלש | 3NT=חזק+מאוזן | 3M=בינוני | 4M=מינימום.\n💡 המטרה: לזהות 33+ נקודות לסלאם קטן.' },
 
   { name:'Bergen Raises', bid:'3♣/3♦', pts:'7–12', when:'אחרי 1♥/1♠',
-    body:'📍 שותפך פתח 1♥/1♠. יש לך 4+ קלפים תואמים — Bergen מאפשר לתאר חוזקך בדיוק.\n3♣=7–9 נקודות (קונסטרוקטיבית) | 3♦=10–12 נקודות (Limit Raise) | 3M=0–5 מנע חסימתי.\n💡 Modified Bergen (חלק מהשחקנים): 3♣=Limit, 3♦=קונסטרוקטיבית — סכם עם שותפך!\n⚠️ תקף רק עם שיטת 5 קלפים.' },
+    body:'📍 שותפך פתח 1♥/1♠. יש לך 4+ קלפים תואמים — Bergen מאפשר לתאר חוזקך בדיוק.\n🎯 למה: מבדיל בין שלוש רמות חוזק עם התאמה, כדי שהפותח יידע אם ללכת ל-Game.\n3♣=7–9 נקודות (קונסטרוקטיבית) | 3♦=10–12 נקודות (Limit Raise) | 3M=0–5 מנע חסימתי.\n💡 Modified Bergen (חלק מהשחקנים): 3♣=Limit, 3♦=קונסטרוקטיבית — סכם עם שותפך!\n⚠️ תקף רק עם שיטת 5 קלפים.' },
 
   { name:'Takeout Double', bid:'Dbl', pts:'12+', when:'אחרי פתיחת יריב',
-    body:'📍 יריב פתח. יש לך 12+ נקודות עם קוצר (≤2) בסדרת היריב ו-3+ קלפים בשלוש האחרות.\nאתה מכריז DBL — מבקש משותפך להכריז את סדרתו הארוכה.\n⚡ שותפך חייב להכריז גם עם 0 נקודות!\nשותף עונה: 0–8=סדרה נמוכה | 9–11=קפיצה | 12+=Cue-Bid (GF) | 7–10=1NT עם עוצר.' },
+    body:'📍 יריב פתח. יש לך 12+ נקודות עם קוצר (≤2) בסדרת היריב ו-3+ קלפים בשלוש האחרות.\nאתה מכריז DBL — מבקש משותפך להכריז את סדרתו הארוכה.\n🎯 למה: אין לך סדרה משלך — הדאבל מבקש משותפך לבחור סדרה (הוא לא עונשי).\n⚡ שותפך חייב להכריז גם עם 0 נקודות!\nשותף עונה: 0–8=סדרה נמוכה | 9–11=קפיצה | 12+=Cue-Bid (GF) | 7–10=1NT עם עוצר.' },
 
   { name:'Michaels', bid:'2X', pts:'8+', when:'אחרי פתיחת יריב',
     body:'📍 יריב פתח. יש לך שתי סדרות של 5+ קלפים — הכריז את סדרת היריב להראות שתיהן בבת אחת.\nאחרי מיינור: מראה ♥+♠. אחרי ♥: מראה ♠+מיינור. אחרי ♠: מראה ♥+מיינור.\nשותף: 2NT=שאל איזה מיינור | 3M/4M=בחר מייג׳ור.\n💡 8–11=מנעי | 12–15=בינוני | 16+=DBL תחילה.' },
 
   { name:'Splinter', bid:'4X/3♠', pts:'10–17', when:'לאחר פתיחה + התאמה',
-    body:'📍 יש לך 4+ תמיכה לשותף + Void/Singleton בסדרה מסוימת — קפיצה לגובה 4 מראה שניהם.\nדוגמה: אחרי 1♠ → 4♦ = 4+ ♠ + Singleton/Void ב-♦.\nב-♠: תמיד גובה 3 (לא 4)!\nפותח שואל: "הנקודות שלי בסדרת הקוצר מועילות?" אם כן → חקור 4NT RKCB.' },
+    body:'📍 יש לך 4+ תמיכה לשותף + Void/Singleton בסדרה מסוימת — קפיצה לגובה 4 מראה שניהם.\n🎯 למה: הפותח מבין מיד אם הקוצר מתאים לסלאם — חוסך כמה סיבובי הכרזה.\nדוגמה: אחרי 1♠ → 4♦ = 4+ ♠ + Singleton/Void ב-♦.\nב-♠: תמיד גובה 3 (לא 4)!\nפותח שואל: "הנקודות שלי בסדרת הקוצר מועילות?" אם כן → חקור 4NT RKCB.' },
 
   { name:'Weak Two', bid:'2♥/♠/♦', pts:'6–10', when:'פתיחה',
     body:'📍 יש לך 6 קלפים איכותיים עם 2+ מכובדים גבוהים, ללא 4 קלפים במייג׳ור שני.\nמכריז 2♥/2♠/2♦ — מנע: מפריע ליריבים ומספר לשותף על ידך.\nשותף: Pass=חלש | 2NT=Ogust (שאלה) | 3M=הזמנה | 4M=Game.\n⚠️ עם 11+ נקודות + 6 קלפים → פתח בגובה 1 (לא Weak Two)!' },
@@ -2543,13 +2543,13 @@ const combos = [
     body:'📍 סיכמתם שליט ורוצה לדעת כמה מפתחות יש לשותפך (4 אסים + מלך השליט).\nשיטת 1430 (נפוצה בישראל): 5♣=1/4 | 5♦=0/3 | 5♥=2 ללא מלכה | 5♠=2 עם מלכה.\n5NT=שאלת מלכים. הכרזה מעל 5M=שאלת מלכה.\n⚠️ חובה לסכם שליט לפני 4NT! 0314 בארה"ב=הפוך — סכם עם שותפך.' },
 
   { name:'Reverse', bid:'2X גבוה', pts:'15–17', when:'Rebid פותח',
-    body:'📍 פתחת סדרה אחת, המשיב ענה — עכשיו אתה מכריז סדרה חדשה בגובה 2 שגבוהה מהראשונה. זה Reverse!\nדורש: 5+ קלפים בסדרה 1, 4+ בסדרה 2, 15+ נקודות.\nדוגמה: 1♦–תשובה–2♥ = 5♦+4♥+15–17. 1♥–תשובה–2♦ = לא Reverse (♦ נמוכה מ-♥).\n⚠️ Reverse הוא Forcing — שותפך חייב לענות שוב!' },
+    body:'📍 פתחת סדרה אחת, המשיב ענה — עכשיו אתה מכריז סדרה חדשה בגובה 2 שגבוהה מהראשונה. זה Reverse!\n🎯 למה: הכרזה בגובה 2 בסדרה גבוהה מראה יד חזקה — לכן היא מחייבת.\nדורש: 5+ קלפים בסדרה 1, 4+ בסדרה 2, 15+ נקודות.\nדוגמה: 1♦–תשובה–2♥ = 5♦+4♥+15–17. 1♥–תשובה–2♦ = לא Reverse (♦ נמוכה מ-♥).\n⚠️ Reverse הוא Forcing — שותפך חייב לענות שוב!' },
 
   { name:'Check-Back Stayman', bid:'2♣', pts:'11+', when:'אחרי Rebid NT',
-    body:'📍 פתחת, המשיב ענה במייג׳ור, הכרזת 1NT בסיבוב שני — עכשיו המשיב מכריז 2♣ מלאכותי.\nשואל: "יש לך 3 קלפים בסדרתי? יש לך 4 במייג׳ור השני?"\nאתה עונה: 2♦=אין | 2♥/2♠=יש 3 קלפים | 3♥/3♠=יש 4 קלפים+מקסימום.\n⚠️ CBS דורש 11+ נקודות — עם פחות: Pass ישיר.' },
+    body:'📍 פתחת, המשיב ענה במייג׳ור, הכרזת 1NT בסיבוב שני — עכשיו המשיב מכריז 2♣ מלאכותי.\n🎯 למה: מחפש התאמת מייג׳ור שעוד לא נמצאה, לפני שמסתפקים ב-NT.\nשואל: "יש לך 3 קלפים בסדרתי? יש לך 4 במייג׳ור השני?"\nאתה עונה: 2♦=אין | 2♥/2♠=יש 3 קלפים | 3♥/3♠=יש 4 קלפים+מקסימום.\n⚠️ CBS דורש 11+ נקודות — עם פחות: Pass ישיר.' },
 
   { name:'Negative Double', bid:'Dbl', pts:'7+', when:'אחרי OC על פתיחת שותפנו',
-    body:'📍 שותפך פתח, יריב עשה Overcall — ואתה רוצה להכריז מייג׳ור אבל אין לך 5 קלפים לOC.\nמכריז DBL = "אני מחפש מייג׳ור, אין לי 5 קלפים".\nאחרי OC בגובה 1: 7+ נקודות. אחרי גובה 2: 8+ נקודות.\n💡 Responsive Double: אחרי TUD ויריב מכריז → DBL=מחפש את המייג׳ור הנוסף.' },
+    body:'📍 שותפך פתח, יריב עשה Overcall — ואתה רוצה להכריז מייג׳ור אבל אין לך 5 קלפים לOC.\n🎯 למה: מציל מ-Pass כשיש ערכים ואין סדרה טבעית להכריז.\nמכריז DBL = "אני מחפש מייג׳ור, אין לי 5 קלפים".\nאחרי OC בגובה 1: 7+ נקודות. אחרי גובה 2: 8+ נקודות.\n💡 Responsive Double: אחרי TUD ויריב מכריז → DBL=מחפש את המייג׳ור הנוסף.' },
 
   { name:'Unusual 2NT', bid:'2NT', pts:'8–14', when:'אחרי פתיחת יריב',
     body:'📍 יריב פתח. יש לך 5+ קלאב ו-5+ יהלום — מכריז 2NT (לא NT אמיתי!) להראות שתי מיינורים.\n8–11=מנעי | 12–14=חיפוש Game | 15+=DBL תחילה, לא Unusual!\nשותף עונה: 3♣=עדיף קלאב | 3♦=עדיף יהלום | 4♣/4♦=Game Force.\n💡 שילוב: Unusual=מיינורים, Michaels=מייג׳ורים — יחד מכסים כל יד דו-סדרתית.' },
@@ -2643,8 +2643,8 @@ function showCombo(name) {
   document.querySelectorAll('.combo-tile').forEach(t => {
     t.classList.toggle('sel', t.querySelector('.combo-tile-name').textContent===name);
   });
-  const bodyLines = c.body.split('\n').map(l => l.startsWith('💡') || l.startsWith('⚠️') || l.startsWith('⚡')
-    ? `<div class="info ${l.startsWith('⚠️')?'info-orange':l.startsWith('⚡')?'info-red':'info-gold'}">${l}</div>`
+  const bodyLines = c.body.split('\n').map(l => l.startsWith('💡') || l.startsWith('⚠️') || l.startsWith('⚡') || l.startsWith('🎯')
+    ? `<div class="info ${l.startsWith('⚠️')?'info-orange':l.startsWith('⚡')?'info-red':l.startsWith('🎯')?'info-green':'info-gold'}">${l}</div>`
     : `<p>${l}</p>`).join('');
   document.getElementById('comboDetail').innerHTML = `
     <div class="combo-detail">
@@ -2731,6 +2731,7 @@ const modalCombos = {
     bid: '2♣', pts: '8+', when: 'אחרי 1NT',
     sections: [
       { type:'info', cls:'info-blue', text:'<strong>הסיטואציה:</strong> שותפך פתח 1NT. יש לך 8+ נקודות ורביעייה ב-♥ או ב-♠ (או שניהם). <strong>אתה מכריז 2♣</strong> כדי לבדוק אם יש לפותח רביעייה תואמת — כי 4-4 בסדרה עדיף לרוב על 3NT.' },
+      { type:'info', cls:'info-green', text:'🎯 <strong>למה:</strong> חוזה במייג׳ור עם התאמה 4-4 עדיף על 3NT. 8–9 נקודות=הזמנה, 10+=משחק מלא.' },
       { type:'title', text:'מה הפותח עונה לך?' },
       { type:'table', rows:[
         ['2♥','יש לי 4+ קלפי לב (ואולי גם 4 ספייד)'],
@@ -2850,6 +2851,7 @@ const modalCombos = {
     bid: '3♣ / 3♦', pts: '7–12', when: 'אחרי 1♥ / 1♠',
     sections: [
       { type:'info', cls:'info-blue', text:'<strong>הסיטואציה:</strong> שותפך פתח 1♥ או 1♠. יש לך 4+ קלפים תואמים. Bergen מאפשר לך לתאר בדיוק את חוזקך — במקום "2 במייג׳ור" הכללי.' },
+      { type:'info', cls:'info-green', text:'🎯 <strong>למה:</strong> מבדיל בין שלוש רמות חוזק עם התאמה, כדי שהפותח יידע אם ללכת ל-Game.' },
       { type:'title', text:'הכרזות Bergen לפי חוזק' },
       { type:'table', rows:[
         ['2M','6–9 נקודות, 3 קלפים','תמיכה רגילה — לא Bergen'],
@@ -2896,6 +2898,7 @@ const modalCombos = {
     bid: '4X / 3♠', pts: '10–17', when: 'לאחר פתיחה + התאמה',
     sections: [
       { type:'info', cls:'info-blue', text:'<strong>הסיטואציה:</strong> יש לך 4+ קלפים תואמים לשותף + Void או Singleton בסדרה מסוימת. <strong>קפיצה לגובה 4 בסדרה החדשה</strong> (או 3 בספייד) מראה את שניהם בבת אחת — הזמנה לחקור סלאם.' },
+      { type:'info', cls:'info-green', text:'🎯 <strong>למה:</strong> הפותח מבין מיד אם הקוצר מתאים לסלאם — חוסך כמה סיבובי הכרזה.' },
       { type:'title', text:'דוגמאות Splinter' },
       { type:'table', rows:[
         ['1♠ – 4♦','4+ קלפי ♠ + Singleton/Void ב-♦'],
@@ -2923,6 +2926,7 @@ const modalCombos = {
     bid: '2X גבוה', pts: '15–17', when: 'Rebid הפותח',
     sections: [
       { type:'info', cls:'info-blue', text:'<strong>הסיטואציה:</strong> פתחת בסדרה אחת, המשיב ענה, ועכשיו <strong>אתה מכריז סדרה חדשה בגובה 2 שגבוהה מהסדרה הראשונה</strong>. זה נקרא Reverse — ומחייב 15+ נקודות!' },
+      { type:'info', cls:'info-green', text:'🎯 <strong>למה:</strong> הכרזה בגובה 2 בסדרה גבוהה מראה יד חזקה — לכן היא מחייבת.' },
       { type:'title', text:'למה צריך 15+?' },
       { type:'info', cls:'info-green', text:'כשאתה מכריז Reverse, אתה מכריח את המשיב לגובה 3 אם הוא מעדיף את סדרתך הראשונה. לכן חייבים 15+ להצדיק את זה.' },
       { type:'title', text:'נכון ולא נכון' },
@@ -3047,6 +3051,7 @@ const modalCombos = {
     bid: '2♣ (CBS)', pts: '11+', when: 'אחרי Rebid NT של הפותח',
     sections: [
       { type:'info', cls:'info-blue', text:'<strong>הסיטואציה:</strong> פתחת, המשיב ענה בסדרה, ואתה הכרזת NT בסיבוב שני. עכשיו המשיב מכריז <strong>2♣ מלאכותי</strong> — שואל: "יש לך 3 קלפים בסדרתי? יש לך 4 קלפים במייג׳ור השני?"' },
+      { type:'info', cls:'info-green', text:'🎯 <strong>למה:</strong> מחפש התאמת מייג׳ור שעוד לא נמצאה, לפני שמסתפקים ב-NT.' },
       { type:'title', text:'מתי המשיב משתמש ב-CBS?' },
       { type:'table', rows:[
         ['1X – 1♥ – 1NT','2♣ CBS: חפש 3♥ אצל הפותח, או 4♠'],
@@ -3187,8 +3192,8 @@ function openComboModal2(name) {
   document.getElementById('modalTitle').textContent = name;
   document.getElementById('modalTags').innerHTML =
     `<span class="tag tag-c">${c.bid}</span><span class="tag tag-m">${c.pts} נק׳</span><span class="tag tag-w">${c.when}</span>`;
-  const bodyLines = c.body.split('\n').map(l => l.startsWith('💡') || l.startsWith('⚠️') || l.startsWith('⚡')
-    ? `<div class="info ${l.startsWith('⚠️')?'info-orange':l.startsWith('⚡')?'info-red':'info-gold'}" style="margin:6px 0">${l}</div>`
+  const bodyLines = c.body.split('\n').map(l => l.startsWith('💡') || l.startsWith('⚠️') || l.startsWith('⚡') || l.startsWith('🎯')
+    ? `<div class="info ${l.startsWith('⚠️')?'info-orange':l.startsWith('⚡')?'info-red':l.startsWith('🎯')?'info-green':'info-gold'}" style="margin:6px 0">${l}</div>`
     : `<p style="margin:4px 0;font-size:12.5px;color:var(--text2)">${l}</p>`).join('');
   document.getElementById('modalBody').innerHTML = bodyLines;
   document.getElementById('comboModal').style.display = 'block';
