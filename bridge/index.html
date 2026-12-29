@@ -551,6 +551,17 @@ p { font-size: 12.5px; line-height: 1.7; margin: 4px 0; color: var(--text2); }
 html,body{overflow-x:hidden}
 .plain-box{margin:10px 0;padding:10px 12px;border-radius:10px;background:var(--gold-bg);border-right:3px solid var(--gold);font-size:13.5px;line-height:1.6;color:var(--text)}
 .plain-mem{font-weight:800;color:var(--blue)}
+
+/* ── SEATS LEGEND ── */
+.seats-legend { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin: 0 0 14px; }
+.seats-title { font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+.seats-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.seat { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 16px; font-size: 13px; font-weight: 700; }
+.seat b { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: rgba(0,0,0,.12); font-size: 11px; }
+.seat-we { background: var(--accent-light); color: #1c3d6a; }
+.seat-opp { background: var(--orange-light); color: #6a3500; }
+.seat-arrow { color: var(--text3); font-size: 13px; }
+.seats-note { font-size: 12px; color: var(--text2); margin-top: 8px; line-height: 1.6; }
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -567,7 +578,7 @@ html,body{overflow-x:hidden}
     <div>
       <div class="header-title">מדריך הכרזות ברידג׳</div>
     </div>
-    <span class="header-badge">v2.2</span>
+    <span class="header-badge">v2.3</span>
     <div class="header-search">
       <input type="text" id="globalSearch" placeholder="חיפוש גלובלי..." oninput="globalSearchFn(this.value)" autocomplete="off">
       <span class="search-ico">🔍</span>
@@ -589,6 +600,16 @@ html,body{overflow-x:hidden}
 <div id="pg_0_0" class="page active">
 <div class="start-banner"><span>חדש בברידג' או רוצה לרענן? התחל כאן.</span><button onclick="showRound(6)">למתחילים</button></div>
 <div class="content">
+  <div class="seats-legend">
+    <div class="seats-title">מי זה מי? סדר ההכרזה סביב השולחן</div>
+    <div class="seats-row">
+      <span class="seat seat-we"><b>1</b>הפותח</span><span class="seat-arrow">←</span>
+      <span class="seat seat-opp"><b>2</b>יריב א</span><span class="seat-arrow">←</span>
+      <span class="seat seat-we"><b>3</b>המשיב</span><span class="seat-arrow">←</span>
+      <span class="seat seat-opp"><b>4</b>יריב ב</span>
+    </div>
+    <div class="seats-note">הפותח והמשיב הם זוג אחד. יריב א ויריב ב הם הזוג השני. יריב א יושב משמאל לפותח, והוא זה שמתערב אחרי הפתיחה. באפליקציה כל ההכרזות מתוארות לפי המושבים האלה.</div>
+  </div>
   <!-- ═══ חלונית חיפוש ראשית ═══ -->
   <div class="home-search-panel">
     <div class="home-search-title">
@@ -854,7 +875,7 @@ html,body{overflow-x:hidden}
   <div class="card">
     <div class="card-head" onclick="tog(this)">
       <span class="card-head-icon">🔄</span>
-      <span class="card-head-title">תגובות לאחר Overcall של השותף</span>
+      <span class="card-head-title">תגובות של יריב ב לאחר Overcall של יריב א</span>
       <span class="card-chevron">▼</span>
     </div>
     <div class="card-body">
@@ -864,7 +885,7 @@ html,body{overflow-x:hidden}
         <tr><td class="bid">תמיכה רגילה</td><td class="pts-badge">6–10</td><td>3 קלפים בסדרה</td></tr>
         <tr><td class="bid">קפיצה בסדרה</td><td class="pts-badge">11–12</td><td>הזמנה</td></tr>
         <tr><td class="bid">Cue-Bid</td><td class="pts-badge">11+</td><td>חזק ביותר — אין עוצר ב-NT</td></tr>
-        <tr><td class="bid bid-nt">1NT</td><td class="pts-badge">9–12</td><td>עוצר בסדרת היריב</td></tr>
+        <tr><td class="bid bid-nt">1NT</td><td class="pts-badge">9–12</td><td>עוצר בסדרת הפותח</td></tr>
         <tr><td class="bid bid-nt">2NT</td><td class="pts-badge">13–14</td><td>עוצר חזק</td></tr>
       </table></div>
     </div>
@@ -878,7 +899,7 @@ html,body{overflow-x:hidden}
   <div class="card">
     <div class="card-head open" onclick="tog(this)">
       <span class="card-head-icon">🎯</span>
-      <span class="card-head-title">Overcall — לאחר פתיחת יריב</span>
+      <span class="card-head-title">Overcall של יריב א — לאחר פתיחת הפותח</span>
       <span class="card-chevron">▼</span>
     </div>
     <div class="card-body open">
@@ -898,13 +919,13 @@ html,body{overflow-x:hidden}
       <span class="card-head-title">Takeout Double (TUD)</span>
       <span class="card-chevron">▼</span>
     </div>
-    <div class="card-meta">דאבל הוצאה | השותף חייב להכריז גם עם 0 נקודות!
+    <div class="card-meta">דאבל הוצאה | יריב ב חייב להכריז גם עם 0 נקודות!
     </div>
     <div class="card-body open">
-      <div class="info info-gold">מבקש מהשותף להכריז סדרתו — פרט לסדרת היריב. <strong>חובה להכריז!</strong></div>
+      <div class="info info-gold">מבקש מיריב ב להכריז סדרתו — פרט לסדרת הפותח. <strong>חובה להכריז!</strong></div>
       <div class="tbl-scroll"><table class="tbl">
         <tr><th>תנאי</th><th>פרטים</th></tr>
-        <tr><td><strong>12–16 נק"ג</strong></td><td>קוצר (≤2) בסדרת היריב + 3–4 בכל האחרות</td></tr>
+        <tr><td><strong>12–16 נק"ג</strong></td><td>קוצר (≤2) בסדרת הפותח + 3–4 בכל האחרות</td></tr>
         <tr><td><strong>17+ נק"ג</strong></td><td>אפשרי עם כל יד</td></tr>
       </table></div>
       <h3>תשובות ל-TUD</h3>
@@ -943,13 +964,13 @@ html,body{overflow-x:hidden}
       <span class="card-chevron">▼</span>
     </div>
     <div class="card-body">
-      <div class="info info-blue">לאחר OC יריב על פתיחת שותפנו — מחפש מייג׳ור במקום להכריז ישירות</div>
+      <div class="info info-blue">לאחר OC של יריב א על פתיחת הפותח — המשיב מחפש מייג׳ור במקום להכריז ישירות</div>
       <div class="tbl-scroll"><table class="tbl">
         <tr><th>גובה OC</th><th>נקודות</th><th>תנאי</th></tr>
         <tr><td>גובה 1</td><td class="pts-badge">7+</td><td>ללא 5 קלפים, מחפש מייג׳ור</td></tr>
         <tr><td>גובה 2</td><td class="pts-badge">8+</td><td>כנ"ל</td></tr>
       </table></div>
-      <div class="info info-gold">💡 עדכון: Responsive Double — לאחר TUD, שותפנו עונה ויריב מכריז → DBL = מחפש את המייג׳ור הנוסף.</div>
+      <div class="info info-gold">💡 עדכון: Responsive Double — לאחר TUD של יריב א, המשיב עונה ויריב ב מכריז → DBL = מחפש את המייג׳ור הנוסף.</div>
     </div>
   </div>
 
@@ -960,7 +981,7 @@ html,body{overflow-x:hidden}
       <span class="card-chevron">▼</span>
     </div>
     <div class="card-body">
-      <div class="info info-blue">2NT לאחר פתיחת יריב = 5+♣ ו-5+♦. יד בין 8-14 נקודות (לא ניתן לפתוח NT רגיל)</div>
+      <div class="info info-blue">2NT של יריב א לאחר פתיחת הפותח = 5+♣ ו-5+♦. יד בין 8-14 נקודות (לא ניתן לפתוח NT רגיל)</div>
       <div class="tbl-scroll"><table class="tbl">
         <tr><th>נקודות</th><th>כיוון</th></tr>
         <tr><td class="pts-badge">8–11</td><td>יד חלשה מנעית — להפריע</td></tr>
@@ -1412,7 +1433,7 @@ html,body{overflow-x:hidden}
     <div class="card-body open">
       <div class="info info-blue"><strong>הנוסחה:</strong> נק"ג + מספר קלפי ♠ בידך ≥ 15 → פותחים במושב 4</div>
       <h3>למה דווקא ספייד?</h3>
-      <div class="info info-blue">כשאתה במושב 4 ויריביך מתחרים — ♠ הוא כלי התחרות הגבוה. ללא ♠ ארוך, הם יגנבו את החוזה מעליך.</div>
+      <div class="info info-blue">כשאתה הפותח במושב 4 ויריב א ויריב ב מתחרים — ♠ הוא כלי התחרות הגבוה. ללא ♠ ארוך, הם יגנבו את החוזה מעליך.</div>
       <h3>דוגמאות</h3>
       <div class="tbl-scroll"><table class="tbl">
         <tr><th>היד</th><th>נק"ג + ♠</th><th>החלטה</th></tr>
@@ -1493,7 +1514,7 @@ html,body{overflow-x:hidden}
       </table></div>
       <h3>דוגמה</h3>
       <div class="info info-green">
-        לנו 9 קלפי ♥ (5+4). ליריב 8 קלפי ♠ (5+3). סה"כ = 17.<br>
+        לנו (הפותח והמשיב) 9 קלפי ♥ (5+4). ליריב א ויריב ב 8 קלפי ♠ (5+3). סה"כ = 17.<br>
         → אנחנו צריכים להכריז 3♥. הם לא כדאי מעל 2♠.
       </div>
       <div class="info info-gold">💡 מקור: Vernes (1966), פופולרי ע"י Larry Cohen — "To Bid or Not to Bid".</div>
@@ -1533,7 +1554,7 @@ html,body{overflow-x:hidden}
     <tr><td>פתיחה</td><td class="bid bid-nt">2NT</td><td class="pts-badge">20–22</td><td>מאוזן חזק</td></tr>
     <tr><td>פתיחה</td><td class="bid">Weak 2</td><td class="pts-badge">6–10</td><td>6 קלפים</td></tr>
     <tr><td>פתיחה</td><td class="bid bid-c">2♣</td><td class="pts-badge">23+</td><td>חזקה מאוד</td></tr>
-    <tr><td>התערבות</td><td class="bid">TUD</td><td class="pts-badge">12+</td><td>קוצר בסדרת יריב</td></tr>
+    <tr><td>התערבות</td><td class="bid">TUD</td><td class="pts-badge">12+</td><td>קוצר בסדרת הפותח</td></tr>
     <tr><td>התערבות</td><td class="bid">OC גובה 1</td><td class="pts-badge">9–16</td><td>5+ קלפים</td></tr>
     <tr><td>התערבות</td><td><button class="combo-btn" onclick="openComboModal('Michaels')">Michaels</button></td><td class="pts-badge">8+</td><td>5-5 בשתיים</td></tr>
     <tr><td>משיב (NT)</td><td><button class="combo-btn" onclick="openComboModal('Stayman')">2♣ Stayman</button></td><td class="pts-badge">8+</td><td>חיפוש 4 במייג׳ור</td></tr>
@@ -1767,7 +1788,7 @@ html,body{overflow-x:hidden}
         <tr><td>המשיב הוא Passed Hand</td><td>חייב להיות עם Pass קודם — אחרת לא דרורי!</td></tr>
         <tr><td>הפותח פתח 1♥ או 1♠</td><td>במושב שלישי או רביעי בלבד</td></tr>
         <tr><td>למשיב 10–11 נקודות</td><td>+ 3+ קלפים בסדרת המייג׳ור של הפותח</td></tr>
-        <tr><td>אין התערבות יריב</td><td>אם יריב עשה OC/DBL — דרורי מבוטל!</td></tr>
+        <tr><td>אין התערבות של יריב א</td><td>אם יריב א עשה OC/DBL — דרורי מבוטל!</td></tr>
       </table></div>
       <div class="example-box">📋 <strong>דוגמה:</strong> כולם Pass → פותח (מושב 3): <span class="bid-s">♠</span>KJ974 <span class="bid-h">♥</span>AQ3 <span class="bid-d">♦</span>72 <span class="bid-c">♣</span>853 — 10 נקודות, פתח 1♠ טקטית. המשיב עם <span class="bid-s">♠</span>Q86 <span class="bid-h">♥</span>K54 <span class="bid-d">♦</span>AJ3 <span class="bid-c">♣</span>J1042 (11 נקודות, 3 ספייד) → מכריז 2♣ דרורי.</div>
     </div>
@@ -1879,7 +1900,7 @@ html,body{overflow-x:hidden}
       <div class="tbl-scroll"><table class="tbl">
         <tr><th>מצב</th><th>כלל</th></tr>
         <tr><td>המשיב לא הכריז Pass קודם</td><td>❌ לא דרורי! 2♣ = קלאב טבעי</td></tr>
-        <tr><td>יריב עשה Overcall/Double</td><td>❌ דרורי מבוטל ברוב הגרסאות</td></tr>
+        <tr><td>יריב א עשה Overcall/Double</td><td>❌ דרורי מבוטל ברוב הגרסאות</td></tr>
         <tr><td>הפותח פתח במושב 1 או 2</td><td>❌ לא דרורי — רק מושב 3/4</td></tr>
         <tr><td>הפותח פתח במיינור (1♣/1♦)</td><td>❌ דרורי חל רק על מייג׳ור (1♥/1♠)</td></tr>
         <tr><td>למשיב 12+ נקודות</td><td>❌ לא דרורי — Passed Hand עם 12+ זה נדיר, אבל אם קיים → Jacoby/Splinter</td></tr>
@@ -1908,7 +1929,7 @@ html,body{overflow-x:hidden}
         <tr><td class="bid">Big DBL</td><td class="pts-badge">17–21</td><td>יד חזקה מאוד</td></tr>
         <tr><td><button class="combo-btn" onclick="openComboModal('Cue-Bid')">Cue-Bid</button></td><td class="pts-badge">22+</td><td>יד חזקה ביותר</td></tr>
       </table></div>
-      <div class="info info-gold">הערה: הנקודות בסוגריים = ערך איזון (Balancing) — כשיריבים עצרו בגובה נמוך.</div>
+      <div class="info info-gold">הערה: הנקודות בסוגריים = ערך איזון (Balancing) — כשיריב א ויריב ב עצרו בגובה נמוך.</div>
     </div>
   </div>
 </div>
@@ -2021,7 +2042,7 @@ html,body{overflow-x:hidden}
       <span class="card-chevron">▼</span>
     </div>
     <div class="card-body">
-      <div class="info info-blue">השותף פתח בסדרה (1♣/1♦/1♥/1♠). אתה המשיב. קודם נקודות, אחר כך התאמה, ואז כל השאר.</div>
+      <div class="info info-blue">הפותח פתח בסדרה (1♣/1♦/1♥/1♠). אתה המשיב. קודם נקודות, אחר כך התאמה, ואז כל השאר.</div>
       <ol class="deep-ol">
         <li><strong>0–5 נקודות:</strong> Pass.</li>
         <li><strong>יש התאמה</strong> (3+ קלפים בסדרת מייג׳ור של הפותח):
@@ -2063,15 +2084,15 @@ html,body{overflow-x:hidden}
   <div class="card">
     <div class="card-head" onclick="tog(this)">
       <span class="card-head-icon">🛡️</span>
-      <span class="card-head-title">היריב פתח לפני: מה אפשר לעשות</span>
+      <span class="card-head-title">הפותח פתח לפניך (אתה יריב א): מה אפשר לעשות</span>
       <span class="card-chevron">▼</span>
     </div>
     <div class="card-body">
       <div class="tbl-scroll"><table class="tbl">
         <tr><th>יד</th><th>הכרזה</th></tr>
         <tr><td>5+ קלפים ו-9–16 נק׳</td><td>התערבות סדרה (Overcall), בגובה 1 כשאפשר</td></tr>
-        <tr><td>יד מאוזנת 15–17 עם עצירה בסדרת היריב</td><td>1NT</td></tr>
-        <tr><td>12+ נק׳ וקוצר בסדרת היריב, 3+ בכל השאר</td><td>כפל קריאה (Takeout Double)</td></tr>
+        <tr><td>יד מאוזנת 15–17 עם עצירה בסדרת הפותח</td><td>1NT</td></tr>
+        <tr><td>12+ נק׳ וקוצר בסדרת הפותח, 3+ בכל השאר</td><td>כפל קריאה (Takeout Double)</td></tr>
         <tr><td>5-5 בשתי סדרות</td><td>Michaels או Unusual 2NT</td></tr>
         <tr><td>פחות מ-9 נק׳ בלי יד מיוחדת</td><td>Pass</td></tr>
       </table></div>
@@ -2130,7 +2151,7 @@ html,body{overflow-x:hidden}
 <div id="pg_8_0" class="page">
   <div class="card"><div class="card-head open" onclick="tog(this)"><span class="card-head-icon">🔝</span><span class="card-head-title">Smolen ו-Texas Transfer</span><span class="card-chevron">▼</span></div>
   <div class="card-body open">
-    <div class="info info-blue"><strong>הסיטואציה:</strong> השותף פתח 1NT. יש לך 5 קלפים במייג'ור אחד ו-4 בשני, וכוח למשחק (10+). Stayman רגיל לא מספיק, כי לא ברור מי יהיה הכרוז.</div>
+    <div class="info info-blue"><strong>הסיטואציה:</strong> הפותח פתח 1NT. אתה המשיב ויש לך 5 קלפים במייג'ור אחד ו-4 בשני, וכוח למשחק (10+). Stayman רגיל לא מספיק, כי לא ברור מי יהיה הכרוז.</div>
     <h3><button class="combo-btn" onclick="openComboModal('Smolen')">Smolen</button></h3>
     <ol class="deep-ol">
       <li>אתה מכריז 2♣ (Stayman). הפותח עונה 2♦: אין לו מייג'ור של 4 קלפים.</li>
@@ -2158,20 +2179,20 @@ html,body{overflow-x:hidden}
 </div>
 
 <div id="pg_8_1" class="page">
-  <div class="card"><div class="card-head open" onclick="tog(this)"><span class="card-head-icon">🛡️</span><span class="card-head-title">הגנה כשהיריב פתח 1NT</span><span class="card-chevron">▼</span></div>
+  <div class="card"><div class="card-head open" onclick="tog(this)"><span class="card-head-icon">🛡️</span><span class="card-head-title">הגנה כשהפותח פתח 1NT</span><span class="card-chevron">▼</span></div>
   <div class="card-body open">
-    <div class="info info-blue">היריב מימינך פתח 1NT (15–17). אתה בכוונה להפריע לו. הכלי הנפוץ הוא Landy או Cappelletti, ויש גם DONT.</div>
+    <div class="info info-blue">הפותח, היושב מימינך, פתח 1NT (15–17). אתה יריב א ורוצה להפריע לו. הכלי הנפוץ הוא Landy או Cappelletti, ויש גם DONT.</div>
     <h3><button class="combo-btn" onclick="openComboModal('Cappelletti')">Cappelletti</button></h3>
     <div class="tbl-scroll"><table class="tbl"><tr><th>הכרזה</th><th>משמעות</th></tr>
       <tr><td>כפל</td><td>לעונשין (יד חזקה)</td></tr>
-      <tr><td>2♣</td><td>יד חד-סדרתית: סדרה אחת ארוכה (השותף מכריז 2♦ ומתקן)</td></tr>
+      <tr><td>2♣</td><td>יד חד-סדרתית: סדרה אחת ארוכה (יריב ב מכריז 2♦ ומתקן)</td></tr>
       <tr><td>2♦</td><td>שני המייג'ורים</td></tr>
       <tr><td>2♥</td><td>לב + מינור</td></tr>
       <tr><td>2♠</td><td>ספייד + מינור</td></tr>
       <tr><td>2NT</td><td>שני המינורים</td></tr></table></div>
     <h3><button class="combo-btn" onclick="openComboModal('DONT')">DONT</button></h3>
     <div class="tbl-scroll"><table class="tbl"><tr><th>הכרזה</th><th>משמעות</th></tr>
-      <tr><td>כפל</td><td>סדרה אחת (השותף מכריז 2♣ ואתה מתקן)</td></tr>
+      <tr><td>כפל</td><td>סדרה אחת (יריב ב מכריז 2♣ ואתה מתקן)</td></tr>
       <tr><td>2♣</td><td>קלאב + סדרה גבוהה יותר</td></tr>
       <tr><td>2♦</td><td>יהלום + מייג'ור</td></tr>
       <tr><td>2♥</td><td>לב + ספייד</td></tr>
@@ -2179,9 +2200,9 @@ html,body{overflow-x:hidden}
     <div class="info info-gold">Landy (2♣ = שני המייג'ורים) כבר נמצא בכרטיס ההגנה. כשבוחרים שיטה, כולם משחקים אותה. כדאי לבדוק מה הזוג שלך משחק.</div>
   </div></div>
 
-  <div class="card"><div class="card-head" onclick="tog(this)"><span class="card-head-icon">🪜</span><span class="card-head-title">Lebensohl: כשהיריב מתערב על 1NT של השותף</span><span class="card-chevron">▼</span></div>
+  <div class="card"><div class="card-head" onclick="tog(this)"><span class="card-head-icon">🪜</span><span class="card-head-title">Lebensohl: כש-יריב א מתערב על 1NT של הפותח</span><span class="card-chevron">▼</span></div>
   <div class="card-body">
-    <div class="info info-blue"><strong>הסיטואציה:</strong> אתה פתחת 1NT והיריב משמאלך התערב בסדרה (למשל 2♥). השותף שלך צריך לתאר יד חלשה או חזקה, ואין לו הרבה מקום.</div>
+    <div class="info info-blue"><strong>הסיטואציה:</strong> הפותח פתח 1NT ויריב א התערב בסדרה (למשל 2♥). המשיב צריך לתאר יד חלשה או חזקה, ואין לו הרבה מקום.</div>
     <div class="tbl-scroll"><table class="tbl"><tr><th>הכרזת המשיב</th><th>משמעות</th></tr>
       <tr><td>סדרה חדשה בגובה 2</td><td>חלשה, לשחק (5+ קלפים)</td></tr>
       <tr><td>סדרה חדשה בגובה 3</td><td>מחייבת משחק (5+ קלפים)</td></tr>
@@ -2211,10 +2232,10 @@ html,body{overflow-x:hidden}
   <div class="card"><div class="card-head open" onclick="tog(this)"><span class="card-head-icon">⚔️</span><span class="card-head-title">תחרות והחלטות</span><span class="card-chevron">▼</span></div>
   <div class="card-body open">
     <ol class="deep-ol">
-      <li><strong>כפל לעונשין:</strong> כשהיריב הכריז גבוה ויש לך 4 קלפים בשליט שלו עם מכובדים, ואתה מאמין שנפיל אותו.</li>
+      <li><strong>כפל לעונשין:</strong> כשיריב א או ב הכריז גבוה ויש לך 4 קלפים בשליט שלו עם מכובדים, ואתה מאמין שנפיל אותו.</li>
       <li><strong>Redouble:</strong> אחרי כפל על שותפך או עליך, מראה 10+ נקודות.</li>
-      <li><strong>הקרבה:</strong> מכריזים גבוה כדי למנוע חוזה משחק של היריב, אם ההפסד שלנו קטן מהניקוד שלהם.</li>
-      <li><strong>סיבוב שלישי:</strong> אחרי ששני הצדדים הכריזו והיריב עצר בגובה נמוך, תחרה עם התאמה. עם LOTT: 9 שליטים = גובה 3.</li>
+      <li><strong>הקרבה:</strong> מכריזים גבוה כדי למנוע חוזה משחק של יריב א או ב, אם ההפסד שלנו קטן מהניקוד שלהם.</li>
+      <li><strong>סיבוב שלישי:</strong> אחרי ששני הצדדים הכריזו ויריב א או ב עצר בגובה נמוך, תחרה עם התאמה. עם LOTT: 9 שליטים = גובה 3.</li>
     </ol>
   </div></div>
   <div class="card"><div class="card-head" onclick="tog(this)"><span class="card-head-icon">🧾</span><span class="card-head-title">ניקוד</span><span class="card-chevron">▼</span></div>
@@ -2325,7 +2346,7 @@ html,body{overflow-x:hidden}
         <tr><td class="bid bid-c">3♣ Bergen</td><td class="pts-badge">7–9</td><td>4+</td><td><button class="combo-btn" onclick="openComboModal('Bergen Raises')">Bergen</button> Raise חלשה (קונסטרוקטיבית)</td></tr>
         <tr><td class="bid bid-d">3♦ Bergen</td><td class="pts-badge">10–12</td><td>4+</td><td><button class="combo-btn" onclick="openComboModal('Bergen Raises')">Bergen</button> Raise חזקה (Limit)</td></tr>
         <tr><td class="bid bid-nt">2NT Jacoby</td><td class="pts-badge">13+</td><td>4+</td><td><button class="combo-btn" onclick="openComboModal('Jacoby 2NT')">Jacoby 2NT</button> — GF</td></tr>
-        <tr><td class="bid">4M (מנע)</td><td class="pts-badge">0–6</td><td>5+</td><td>מנע — מפריע ליריב, לא Game Force</td></tr>
+        <tr><td class="bid">4M (מנע)</td><td class="pts-badge">0–6</td><td>5+</td><td>מנע — מפריע ליריב ב, לא Game Force</td></tr>
         <tr><td><button class="combo-btn" onclick="openComboModal('Splinter')">Splinter</button></td><td class="pts-badge">10–12</td><td>4+</td><td><button class="combo-btn" onclick="openComboModal('Splinter')">Splinter</button> — קפיצה + Singleton/Void</td></tr>
       </table></div>
     </div>
@@ -2405,12 +2426,12 @@ html,body{overflow-x:hidden}
       <span class="card-chevron">▼</span>
     </div>
     <div class="card-body open">
-      <div class="info info-blue">אחרי פתיחה שלנו + תגובה של המשיב בסדרה חדשה + OC יריב → <strong>DBL = 3 קלפים בסדרת המשיב</strong></div>
+      <div class="info info-blue">אחרי פתיחת הפותח + תגובה של המשיב בסדרה חדשה + OC של יריב ב → <strong>DBL = 3 קלפים בסדרת המשיב</strong></div>
       <div class="tbl-scroll"><table class="tbl">
         <tr><th>הכרזה</th><th>משמעות</th></tr>
         <tr><td><button class="combo-btn" onclick="openComboModal('Support Double')">DBL (Support Double)</button></td><td>בדיוק 3 קלפים בסדרת המשיב</td></tr>
         <tr><td class="bid">2 בסדרת המשיב</td><td>4 קלפים בסדרת המשיב (ללא DBL)</td></tr>
-        <tr><td class="bid">Redouble</td><td>Support Redouble: 3 קלפים (כשיריב הכפיל)</td></tr>
+        <tr><td class="bid">Redouble</td><td>Support Redouble: 3 קלפים (כשיריב ב הכפיל)</td></tr>
       </table></div>
       <div class="info info-green">✅ <strong>היתרון:</strong> המשיב יודע בדיוק אם יש fit 5-3 (3+5) או רק fit 4-3 — ויכול לקבוע גובה נכון.</div>
       <div class="info info-gold">💡 מקור: מהמכלול הישראלי + Michael Lawrence "The Complete Book on Support Doubles"</div>
@@ -2436,8 +2457,8 @@ html,body{overflow-x:hidden}
         <div class="bid-arrow">←</div>
         <div class="bid-box">1♥</div>
       </div>
-      <p style="margin-top:8px">DBL כאן = "רצינו להכריז 3♥ (הזמנה) אבל יריב תפס את הגובה" → DBL = הזמנה ל-Game.</p>
-      <div class="info info-orange">⚠️ רלוונטי רק כש-3♥ הפשוט זמין אבל יריב "גנב" אותו עם ♣/♦.</div>
+      <p style="margin-top:8px">DBL כאן = "רצינו להכריז 3♥ (הזמנה) אבל יריב ב תפס את הגובה" → DBL = הזמנה ל-Game.</p>
+      <div class="info info-orange">⚠️ רלוונטי רק כש-3♥ הפשוט זמין אבל יריב ב "גנב" אותו עם ♣/♦.</div>
     </div>
   </div>
 
@@ -2496,7 +2517,7 @@ html,body{overflow-x:hidden}
 
 <script>
 const rounds = [
-  { label: '1️⃣ סיבוב ראשון', subs: ['הפותח', 'המשיב', 'יריבים', '5 קלפים NT'] },
+  { label: '1️⃣ סיבוב ראשון', subs: ['הפותח', 'המשיב', 'יריב א / יריב ב', '5 קלפים NT'] },
   { label: '2️⃣ סיבוב שני', subs: ['Rebid פותח', 'משיב ס׳2', 'Stayman/Transfer', 'תגובות מתקדמות'] },
   { label: '🏆 סלאם', subs: ['יסודות', 'RKCB + Fit'] },
   { label: '🃏 קומבינציות', subs: ['חיפוש', 'Bergen', 'Jacoby 2NT', 'Weak+Ogust'] },
@@ -2510,10 +2531,10 @@ const rounds = [
 
 const combos = [
   { name:'Stayman', bid:'2♣', pts:'8+', when:'אחרי 1NT',
-    body:'📍 פתחת 1NT. למשיב 8+ נקודות ורביעייה ב-♥ או ♠ — מכריז 2♣ לחפש fit 4-4 במייג׳ור.\n🎯 למה: חוזה במייג׳ור עם התאמה 4-4 עדיף על 3NT. 8–9 נקודות=הזמנה, 10+=משחק מלא.\nפותח עונה: 2♥=יש לב | 2♠=יש ספייד בלבד | 2♦=אין מייג׳ור.\n💡 Garbage Stayman: עם 0–7 + 3-3 במייג׳ורים — 2♣ ו-Pass על כל תשובה.\n⚠️ אסור אחרי OC ימין.' },
+    body:'📍 פתחת 1NT. למשיב 8+ נקודות ורביעייה ב-♥ או ♠ — מכריז 2♣ לחפש fit 4-4 במייג׳ור.\n🎯 למה: חוזה במייג׳ור עם התאמה 4-4 עדיף על 3NT. 8–9 נקודות=הזמנה, 10+=משחק מלא.\nפותח עונה: 2♥=יש לב | 2♠=יש ספייד בלבד | 2♦=אין מייג׳ור.\n💡 Garbage Stayman: עם 0–7 + 3-3 במייג׳ורים — 2♣ ו-Pass על כל תשובה.\n⚠️ אסור אחרי התערבות של יריב א.' },
 
   { name:'Transfer', bid:'2♦/2♥', pts:'0+', when:'אחרי 1NT',
-    body:'📍 פתחת 1NT. למשיב 5+ קלפי מייג׳ור — מכריז Transfer כדי שאתה (הפותח, היד החזקה) תהיה הכרוז.\n🎯 למה: היד החזקה נשארת מוסתרת — הכרוז הוא הפותח, והיריבים רואים רק את היד החלשה.\n2♦=העברה ל-♥ | 2♥=העברה ל-♠. הפותח תמיד מציית.\n💡 Super Accept: עם 4+ בסדרת ה-Transfer + 17 נקודות — קפוץ לגובה 3.\n⚠️ אחרי Transfer — משיב: Pass=חלש | 2NT=8–9 | 3NT=10+ | 4M=10++ 6 קלפים.' },
+    body:'📍 פתחת 1NT. למשיב 5+ קלפי מייג׳ור — מכריז Transfer כדי שאתה (הפותח, היד החזקה) תהיה הכרוז.\n🎯 למה: היד החזקה נשארת מוסתרת — הכרוז הוא הפותח, ויריב א ויריב ב רואים רק את היד החלשה.\n2♦=העברה ל-♥ | 2♥=העברה ל-♠. הפותח תמיד מציית.\n💡 Super Accept: עם 4+ בסדרת ה-Transfer + 17 נקודות — קפוץ לגובה 3.\n⚠️ אחרי Transfer — משיב: Pass=חלש | 2NT=8–9 | 3NT=10+ | 4M=10++ 6 קלפים.' },
 
   { name:'Puppet Stayman', bid:'3♣', pts:'10+', when:'אחרי 1NT/2NT',
     body:'📍 פתחת 1NT/2NT. למשיב 10+ נקודות — מכריז 3♣ לחפש fit 5-3 (לא רק 4-4).\nפותח עונה: 3♦=יש 4 אין 5 | 3♥=יש 5 לב | 3♠=יש 5 ספייד | 3NT=אין מייג׳ור.\nאחרי 3♦: משיב 3♥=יש לי 4♠ | 3♠=יש לי 4♥ | 4♣=4-4 | 3NT=אין מייג׳ור.\n💡 "Puppet" = הפותח (היד החזקה) תמיד הכרוז.' },
@@ -2524,20 +2545,20 @@ const combos = [
   { name:'Bergen Raises', bid:'3♣/3♦', pts:'7–12', when:'אחרי 1♥/1♠',
     body:'📍 שותפך פתח 1♥/1♠. יש לך 4+ קלפים תואמים — Bergen מאפשר לתאר חוזקך בדיוק.\n🎯 למה: מבדיל בין שלוש רמות חוזק עם התאמה, כדי שהפותח יידע אם ללכת ל-Game.\n3♣=7–9 נקודות (קונסטרוקטיבית) | 3♦=10–12 נקודות (Limit Raise) | 3M=0–5 מנע חסימתי.\n💡 Modified Bergen (חלק מהשחקנים): 3♣=Limit, 3♦=קונסטרוקטיבית — סכם עם שותפך!\n⚠️ תקף רק עם שיטת 5 קלפים.' },
 
-  { name:'Takeout Double', bid:'Dbl', pts:'12+', when:'אחרי פתיחת יריב',
-    body:'📍 יריב פתח. יש לך 12+ נקודות עם קוצר (≤2) בסדרת היריב ו-3+ קלפים בשלוש האחרות.\nאתה מכריז DBL — מבקש משותפך להכריז את סדרתו הארוכה.\n🎯 למה: אין לך סדרה משלך — הדאבל מבקש משותפך לבחור סדרה (הוא לא עונשי).\n⚡ שותפך חייב להכריז גם עם 0 נקודות!\nשותף עונה: 0–8=סדרה נמוכה | 9–11=קפיצה | 12+=Cue-Bid (GF) | 7–10=1NT עם עוצר.' },
+  { name:'Takeout Double', bid:'Dbl', pts:'12+', when:'אחרי פתיחת הפותח',
+    body:'📍 הפותח פתח, ואתה יריב א. יש לך 12+ נקודות עם קוצר (≤2) בסדרת הפותח ו-3+ קלפים בשלוש האחרות.\nאתה מכריז DBL — מבקש מיריב ב להכריז את סדרתו הארוכה.\n🎯 למה: אין לך סדרה משלך — הדאבל מבקש מיריב ב לבחור סדרה (הוא לא עונשי).\n⚡ יריב ב חייב להכריז גם עם 0 נקודות!\nיריב ב עונה: 0–8=סדרה נמוכה | 9–11=קפיצה | 12+=Cue-Bid (GF) | 7–10=1NT עם עוצר.' },
 
-  { name:'Michaels', bid:'2X', pts:'8+', when:'אחרי פתיחת יריב',
-    body:'📍 יריב פתח. יש לך שתי סדרות של 5+ קלפים — הכריז את סדרת היריב להראות שתיהן בבת אחת.\nאחרי מיינור: מראה ♥+♠. אחרי ♥: מראה ♠+מיינור. אחרי ♠: מראה ♥+מיינור.\nשותף: 2NT=שאל איזה מיינור | 3M/4M=בחר מייג׳ור.\n💡 8–11=מנעי | 12–15=בינוני | 16+=DBL תחילה.' },
+  { name:'Michaels', bid:'2X', pts:'8+', when:'אחרי פתיחת הפותח',
+    body:'📍 הפותח פתח, ואתה יריב א. יש לך שתי סדרות של 5+ קלפים — הכריז את סדרת הפותח להראות שתיהן בבת אחת.\nאחרי מיינור: מראה ♥+♠. אחרי ♥: מראה ♠+מיינור. אחרי ♠: מראה ♥+מיינור.\nיריב ב: 2NT=שאל איזה מיינור | 3M/4M=בחר מייג׳ור.\n💡 8–11=מנעי | 12–15=בינוני | 16+=DBL תחילה.' },
 
   { name:'Splinter', bid:'4X/3♠', pts:'10–17', when:'לאחר פתיחה + התאמה',
-    body:'📍 יש לך 4+ תמיכה לשותף + Void/Singleton בסדרה מסוימת — קפיצה לגובה 4 מראה שניהם.\n🎯 למה: הפותח מבין מיד אם הקוצר מתאים לסלאם — חוסך כמה סיבובי הכרזה.\nדוגמה: אחרי 1♠ → 4♦ = 4+ ♠ + Singleton/Void ב-♦.\nב-♠: תמיד גובה 3 (לא 4)!\nפותח שואל: "הנקודות שלי בסדרת הקוצר מועילות?" אם כן → חקור 4NT RKCB.' },
+    body:'📍 אתה המשיב: יש לך 4+ תמיכה בסדרת הפותח + Void/Singleton בסדרה מסוימת — קפיצה לגובה 4 מראה שניהם.\n🎯 למה: הפותח מבין מיד אם הקוצר מתאים לסלאם — חוסך כמה סיבובי הכרזה.\nדוגמה: אחרי 1♠ → 4♦ = 4+ ♠ + Singleton/Void ב-♦.\nב-♠: תמיד גובה 3 (לא 4)!\nהפותח שואל: "הנקודות שלי בסדרת הקוצר מועילות?" אם כן → חקור 4NT RKCB.' },
 
   { name:'Weak Two', bid:'2♥/♠/♦', pts:'6–10', when:'פתיחה',
-    body:'📍 יש לך 6 קלפים איכותיים עם 2+ מכובדים גבוהים, ללא 4 קלפים במייג׳ור שני.\nמכריז 2♥/2♠/2♦ — מנע: מפריע ליריבים ומספר לשותף על ידך.\nשותף: Pass=חלש | 2NT=Ogust (שאלה) | 3M=הזמנה | 4M=Game.\n⚠️ עם 11+ נקודות + 6 קלפים → פתח בגובה 1 (לא Weak Two)!' },
+    body:'📍 יש לך 6 קלפים איכותיים עם 2+ מכובדים גבוהים, ללא 4 קלפים במייג׳ור שני.\nמכריז 2♥/2♠/2♦ — מנע: מפריע ליריב א ויריב ב ומספר למשיב על ידך.\nהמשיב: Pass=חלש | 2NT=Ogust (שאלה) | 3M=הזמנה | 4M=Game.\n⚠️ עם 11+ נקודות + 6 קלפים → פתח בגובה 1 (לא Weak Two)!' },
 
   { name:'Ogust', bid:'2NT', pts:'—', when:'תשובה ל-Weak Two',
-    body:'📍 שותפך פתח Weak Two. אתה מחזיק יד שמתעניינת ב-Game — מכריז 2NT לשאול על איכות ידו.\nשותף עונה: 3♣=חלש+סדרה חלשה | 3♦=חלש+סדרה טובה | 3♥=חזק+סדרה חלשה | 3♠=חזק+סדרה טובה | 3NT=A-K-Q בסדרה.\n💡 "חלש"=6–8 נקודות, "חזק"=8–10 נקודות.' },
+    body:'📍 הפותח פתח Weak Two. אתה המשיב ומחזיק יד שמתעניינת ב-Game — מכריז 2NT לשאול על איכות ידו.\nהפותח עונה: 3♣=חלש+סדרה חלשה | 3♦=חלש+סדרה טובה | 3♥=חזק+סדרה חלשה | 3♠=חזק+סדרה טובה | 3NT=A-K-Q בסדרה.\n💡 "חלש"=6–8 נקודות, "חזק"=8–10 נקודות.' },
 
   { name:'RKCB (4NT)', bid:'4NT', pts:'—', when:'לקראת סלאם',
     body:'📍 סיכמתם שליט ורוצה לדעת כמה מפתחות יש לשותפך (4 אסים + מלך השליט).\nשיטת 1430 (נפוצה בישראל): 5♣=1/4 | 5♦=0/3 | 5♥=2 ללא מלכה | 5♠=2 עם מלכה.\n5NT=שאלת מלכים. הכרזה מעל 5M=שאלת מלכה.\n⚠️ חובה לסכם שליט לפני 4NT! 0314 בארה"ב=הפוך — סכם עם שותפך.' },
@@ -2549,10 +2570,10 @@ const combos = [
     body:'📍 פתחת, המשיב ענה במייג׳ור, הכרזת 1NT בסיבוב שני — עכשיו המשיב מכריז 2♣ מלאכותי.\n🎯 למה: מחפש התאמת מייג׳ור שעוד לא נמצאה, לפני שמסתפקים ב-NT.\nשואל: "יש לך 3 קלפים בסדרתי? יש לך 4 במייג׳ור השני?"\nאתה עונה: 2♦=אין | 2♥/2♠=יש 3 קלפים | 3♥/3♠=יש 4 קלפים+מקסימום.\n⚠️ CBS דורש 11+ נקודות — עם פחות: Pass ישיר.' },
 
   { name:'Negative Double', bid:'Dbl', pts:'7+', when:'אחרי OC על פתיחת שותפנו',
-    body:'📍 שותפך פתח, יריב עשה Overcall — ואתה רוצה להכריז מייג׳ור אבל אין לך 5 קלפים לOC.\n🎯 למה: מציל מ-Pass כשיש ערכים ואין סדרה טבעית להכריז.\nמכריז DBL = "אני מחפש מייג׳ור, אין לי 5 קלפים".\nאחרי OC בגובה 1: 7+ נקודות. אחרי גובה 2: 8+ נקודות.\n💡 Responsive Double: אחרי TUD ויריב מכריז → DBL=מחפש את המייג׳ור הנוסף.' },
+    body:'📍 הפותח פתח, יריב א עשה Overcall — ואתה המשיב ורוצה להכריז מייג׳ור אבל אין לך 5 קלפים לOC.\n🎯 למה: מציל מ-Pass כשיש ערכים ואין סדרה טבעית להכריז.\nמכריז DBL = "אני מחפש מייג׳ור, אין לי 5 קלפים".\nאחרי OC בגובה 1: 7+ נקודות. אחרי גובה 2: 8+ נקודות.\n💡 Responsive Double: אחרי TUD של יריב א ותגובת המשיב, ויריב ב מכריז → DBL=מחפש את המייג׳ור הנוסף.' },
 
-  { name:'Unusual 2NT', bid:'2NT', pts:'8–14', when:'אחרי פתיחת יריב',
-    body:'📍 יריב פתח. יש לך 5+ קלאב ו-5+ יהלום — מכריז 2NT (לא NT אמיתי!) להראות שתי מיינורים.\n8–11=מנעי | 12–14=חיפוש Game | 15+=DBL תחילה, לא Unusual!\nשותף עונה: 3♣=עדיף קלאב | 3♦=עדיף יהלום | 4♣/4♦=Game Force.\n💡 שילוב: Unusual=מיינורים, Michaels=מייג׳ורים — יחד מכסים כל יד דו-סדרתית.' },
+  { name:'Unusual 2NT', bid:'2NT', pts:'8–14', when:'אחרי פתיחת הפותח',
+    body:'📍 הפותח פתח, ואתה יריב א. יש לך 5+ קלאב ו-5+ יהלום — מכריז 2NT (לא NT אמיתי!) להראות שתי מיינורים.\n8–11=מנעי | 12–14=חיפוש Game | 15+=DBL תחילה, לא Unusual!\nיריב ב עונה: 3♣=עדיף קלאב | 3♦=עדיף יהלום | 4♣/4♦=Game Force.\n💡 שילוב: Unusual=מיינורים, Michaels=מייג׳ורים — יחד מכסים כל יד דו-סדרתית.' },
 
   { name:'Limit Raise', bid:'3M', pts:'10–12', when:'אחרי 1♥/1♠',
     body:'📍 שותפך פתח 1♥/1♠. יש לך 10–12 נקודות ו-3 קלפים תואמים — הזמנה ל-Game.\nמכריז 3M = "יש לי 10–12, האם תרצה להמשיך ל-Game?"\nהפותח: Pass עם מינימום (12–13) | 4M עם 14+.\n💡 עם 4+ קלפי תמיכה ו-10–11: עדיף Bergen 3♦ (יותר מדויק).' },
@@ -2561,13 +2582,13 @@ const combos = [
     body:'📍 סיכמתם שליט עם שותפך ורוצים לחקור סלאם — לפני 4NT RKCB.\nמכריז סדרה חדשה מתחת ל-Slam = "יש לי שליטה בסדרה הזו" (A/Void = First Control, K/Singleton = Second Control).\nחשוב: תמיד First Control לפני Second! פסיחה על סדרה = אין שליטה.\n💡 דוגמה: 1♠–4♦(Splinter)–4♥(Control!)–4NT(RKCB).' },
 
   { name:'LOTT', bid:'—', pts:'—', when:'תחרות',
-    body:'📍 בתחרות תחרותית — כמה גבוה להכריז? LOTT עוזר להחליט.\nכלל: סך לקיחות שני הצדדים ≈ סך שליטים בשתי הסדרות הטובות.\n9 שליטים=גובה 3 | 10 שליטים=גובה 4.\nדוגמה: לנו 9♥ (5+4), ליריב 8♠ (5+3) → אנחנו 3♥, הם לא מעל 2♠.\n⚠️ כלי עזר, לא חוק מוחלט — עם "extras" תהיה אגרסיבי יותר.' },
+    body:'📍 בתחרות תחרותית — כמה גבוה להכריז? LOTT עוזר להחליט.\nכלל: סך לקיחות שני הצדדים ≈ סך שליטים בשתי הסדרות הטובות.\n9 שליטים=גובה 3 | 10 שליטים=גובה 4.\nדוגמה: לנו 9♥ (5+4), ליריב א ויריב ב 8♠ (5+3) → אנחנו 3♥, הם לא מעל 2♠.\n⚠️ כלי עזר, לא חוק מוחלט — עם "extras" תהיה אגרסיבי יותר.' },
 
   { name:'Minor Transfer', bid:'2♠', pts:'0+', when:'אחרי 1NT',
     body:'📍 שותפך פתח 1NT. יש לך 6+ קלפי קלאב חלשים ורוצה לעצור ב-3♣ (לא ב-1NT).\nמכריז 2♠ (לא ספייד!) — מבקש מהפותח לומר 3♣.\nאחרי 3♣: Pass=חלש | 3♦=העברה ל-♦ | 3NT=Game.\n⚠️ לא כל הזוגות משחקים את זה — סכם עם שותפך מראש.' },
 
   { name:'Drury', bid:'2♣', pts:'10–11', when:'אחרי פתיחה מושב 3/4',
-    body:'📍 הסיטואציה: שני יריבים פסו → הפותח (מושב 3) פתח 1♥ או 1♠ — אפשרי גם עם יד קלה (10–11 נקודות) כדי לתפוס הכרזה.\nהמשיב (מושב 4, גם Passed Hand) עם 10–11 נקודות ו-3+ תמיכה — לא יכול לקפוץ ל-3♥/3♠ ישר (מסוכן!). לכן מכריז 2♣ ושואל: "פתיחה אמיתית?"\n💡 Reverse Drury (הנפוץ): פותח עונה 2♥/2♠=קלה (עצור!) | 2♦=מלאה 12+ (המשך ל-Game).\n⚠️ Standard Drury (מקורי, הפוך!): 2♦=קלה | 2♥/2♠=מלאה.\n❌ מבוטל אם יריב התערב! תקף רק ל-Passed Hand!' },
+    body:'📍 הסיטואציה: הפותח (מושב 3 או 4) פתח 1♥ או 1♠ אחרי שהמשיב כבר פסס (Passed Hand) — אפשרי גם עם יד קלה (10–11 נקודות) כדי לתפוס הכרזה.\nהמשיב (Passed Hand) עם 10–11 נקודות ו-3+ תמיכה — לא יכול לקפוץ ל-3♥/3♠ ישר (מסוכן!). לכן מכריז 2♣ ושואל: "פתיחה אמיתית?"\n💡 Reverse Drury (הנפוץ): הפותח עונה 2♥/2♠=קלה (עצור!) | 2♦=מלאה 12+ (המשך ל-Game).\n⚠️ Standard Drury (מקורי, הפוך!): 2♦=קלה | 2♥/2♠=מלאה.\n❌ מבוטל אם יריב א התערב! תקף רק ל-Passed Hand!' },
 ];
 
 
@@ -2749,7 +2770,7 @@ const modalCombos = {
       ]},
       { type:'flow', steps:['1NT','←','2♣','←','2♥/♠/♦','←','Pass / 3NT / 4M'] },
       { type:'info', cls:'info-gold', text:'💡 <strong>Garbage Stayman:</strong> עם יד חלשה מאוד (0–7) ו-3+ קלפים בשני המייג׳ורים — מכריז 2♣ ועוצר ב-Pass על כל תשובה. מוצא fit תמיד!' },
-      { type:'info', cls:'info-red', text:'❌ אל תשתמש ב-Stayman אם יריב מימינך עשה Overcall — במקרה זה Cue-Bid שואל במקומו.' },
+      { type:'info', cls:'info-red', text:'❌ אל תשתמש ב-Stayman אם יריב א התערב (Overcall) — במקרה זה Cue-Bid שואל במקומו.' },
     ]
   },
 
@@ -2855,9 +2876,9 @@ const modalCombos = {
       { type:'title', text:'הכרזות Bergen לפי חוזק' },
       { type:'table', rows:[
         ['2M','6–9 נקודות, 3 קלפים','תמיכה רגילה — לא Bergen'],
-        ['3♣','7–9 נקודות, 4+ קלפים','Bergen קונסטרוקטיבית — מוסיף לחץ על יריבים'],
+        ['3♣','7–9 נקודות, 4+ קלפים','Bergen קונסטרוקטיבית — מוסיף לחץ על יריב א ויריב ב'],
         ['3♦','10–12 נקודות, 4+ קלפים','Bergen Limit Raise — מזמין ל-Game'],
-        ['3M','0–5 נקודות, 4+ קלפים','Bergen מנע חסימתי — מפריע ליריב'],
+        ['3M','0–5 נקודות, 4+ קלפים','Bergen מנע חסימתי — מפריע ליריב ב'],
         ['2NT','12+ נקודות, 4+ קלפים','Jacoby 2NT — Game Force'],
       ]},
       { type:'title', text:'מה הפותח עושה עם Bergen?' },
@@ -2897,7 +2918,7 @@ const modalCombos = {
   'Splinter': {
     bid: '4X / 3♠', pts: '10–17', when: 'לאחר פתיחה + התאמה',
     sections: [
-      { type:'info', cls:'info-blue', text:'<strong>הסיטואציה:</strong> יש לך 4+ קלפים תואמים לשותף + Void או Singleton בסדרה מסוימת. <strong>קפיצה לגובה 4 בסדרה החדשה</strong> (או 3 בספייד) מראה את שניהם בבת אחת — הזמנה לחקור סלאם.' },
+      { type:'info', cls:'info-blue', text:'<strong>הסיטואציה:</strong> אתה המשיב ויש לך 4+ קלפים תואמים לפותח + Void או Singleton בסדרה מסוימת. <strong>קפיצה לגובה 4 בסדרה החדשה</strong> (או 3 בספייד) מראה את שניהם בבת אחת — הזמנה לחקור סלאם.' },
       { type:'info', cls:'info-green', text:'🎯 <strong>למה:</strong> הפותח מבין מיד אם הקוצר מתאים לסלאם — חוסך כמה סיבובי הכרזה.' },
       { type:'title', text:'דוגמאות Splinter' },
       { type:'table', rows:[
@@ -2976,9 +2997,9 @@ const modalCombos = {
   // ═══════════════════════════════════════
 
   'Michaels': {
-    bid: '2X (סדרת יריב)', pts: '8+', when: 'אחרי פתיחת יריב',
+    bid: '2X (סדרת הפותח)', pts: '8+', when: 'אחרי פתיחת הפותח',
     sections: [
-      { type:'info', cls:'info-blue', text:'<strong>הסיטואציה:</strong> יריב פתח ויש לך שתי סדרות של 5+ קלפים. במקום שתי הכרזות נפרדות — <strong>הכריז את סדרת היריב</strong> כדי לראות את שתי סדרותיך בהכרזה אחת.' },
+      { type:'info', cls:'info-blue', text:'<strong>הסיטואציה:</strong> הפותח פתח ואתה יריב א עם שתי סדרות של 5+ קלפים. במקום שתי הכרזות נפרדות — <strong>הכריז את סדרת הפותח</strong> כדי לראות את שתי סדרותיך בהכרזה אחת.' },
       { type:'title', text:'מה מראה כל Michaels?' },
       { type:'table', rows:[
         ['אחרי 1♣ → 2♣','5+ ♥ ו-5+ ♠ (שני המייג׳ורים)'],
@@ -2993,15 +3014,15 @@ const modalCombos = {
         ['4♥ / 4♠','Game ישיר במייג׳ור'],
         ['Pass','יד חלשה מאוד'],
       ]},
-      { type:'flow', steps:['1♥ (יריב)','←','2♥ (Michaels)','←','2NT/3♠/4♠'] },
+      { type:'flow', steps:['1♥ (הפותח)','←','2♥ (Michaels)','←','2NT/3♠/4♠'] },
       { type:'info', cls:'info-gold', text:'💡 <strong>חוזק:</strong> 8–11 = מנעי. 12–15 = בינוני. 16+ = DBL תחילה ואז הכרז — אל תגדיל Michaels עם יד חזקה מדי.' },
     ]
   },
 
   'Unusual 2NT': {
-    bid: '2NT', pts: '8–14', when: 'אחרי פתיחת יריב',
+    bid: '2NT', pts: '8–14', when: 'אחרי פתיחת הפותח',
     sections: [
-      { type:'info', cls:'info-blue', text:'<strong>הסיטואציה:</strong> יריב פתח ויש לך 5+ קלאב ו-5+ יהלום. <strong>הכריז 2NT</strong> — לא NT אמיתי! מראה שתי סדרות מיינור.' },
+      { type:'info', cls:'info-blue', text:'<strong>הסיטואציה:</strong> הפותח פתח ואתה יריב א עם 5+ קלאב ו-5+ יהלום. <strong>הכריז 2NT</strong> — לא NT אמיתי! מראה שתי סדרות מיינור.' },
       { type:'title', text:'חוזק הידך ומשמעות' },
       { type:'table', rows:[
         ['8–11 נקודות','יד מנעית — להפריע ולמצוא fit זול'],
@@ -3015,17 +3036,17 @@ const modalCombos = {
         ['4♣ / 4♦','Game Force עם Fit חזק'],
         ['Pass','❌ אסור — חייב לבחור סדרה!'],
       ]},
-      { type:'flow', steps:['1♥ (יריב)','←','2NT (Unusual)','←','3♣ / 3♦'] },
+      { type:'flow', steps:['1♥ (הפותח)','←','2NT (Unusual)','←','3♣ / 3♦'] },
       { type:'info', cls:'info-gold', text:'💡 <strong>שילוב עם Michaels:</strong> Unusual 2NT = מיינורים. Michaels = מייג׳ורים (או מייג׳ור+מיינור). יחד מכסים כל יד דו-סדרתית.' },
     ]
   },
 
   'Cue-Bid': {
-    bid: 'סדרת יריב', pts: '11+', when: 'מצבים שונים',
+    bid: 'סדרת הפותח', pts: '11+', when: 'מצבים שונים',
     sections: [
-      { type:'info', cls:'info-blue', text:'<strong>הסיטואציה:</strong> Cue-Bid = הכרזת סדרת היריב. קיימים שני שימושים שונים לחלוטין — חשוב לא לבלבל ביניהם:' },
+      { type:'info', cls:'info-blue', text:'<strong>הסיטואציה:</strong> Cue-Bid = הכרזת סדרת הפותח. קיימים שני שימושים שונים לחלוטין — חשוב לא לבלבל ביניהם:' },
       { type:'title', text:'1. Cue-Bid תחרותי — אחרי OC של שותפך' },
-      { type:'info', cls:'info-green', text:'<strong>הסיטואציה:</strong> שותפך עשה Overcall ויריב הכריז. יש לך 11+ נקודות ו-3+ קלפי תמיכה לשותף. <strong>הכרז את סדרת היריב</strong> — זה Force לסיבוב, ואומר "יש לי כוח, בחר את הגובה הנכון".' },
+      { type:'info', cls:'info-green', text:'<strong>הסיטואציה:</strong> יריב א (שותפך) עשה Overcall על פתיחת הפותח. אתה יריב ב: יש לך 11+ נקודות ו-3+ קלפי תמיכה ביריב א. <strong>הכרז את סדרת הפותח</strong> — זה Force לסיבוב, ואומר "יש לי כוח, בחר את הגובה הנכון".' },
       { type:'table', rows:[
         ['11–12 נקודות','Cue-Bid — הזמנה ל-Game'],
         ['13+ נקודות','Cue-Bid — Game Force'],
@@ -3078,14 +3099,14 @@ const modalCombos = {
   'Drury': {
     bid: '2♣', pts: '10–11', when: 'אחרי פתיחה מושב 3/4',
     sections: [
-      { type:'info', cls:'info-blue', text:'<strong>הסיטואציה — צד הפותח:</strong> שחקן 1 ושחקן 2 הכריזו Pass. <strong>אתה</strong> (מושב 3) מכריז 1♥ או 1♠ — אפשרי גם עם יד קלה של 10–11 נקודות, כי שני יריבים כבר פסו ורוצה לתפוס את ההכרזה.' },
+      { type:'info', cls:'info-blue', text:'<strong>הסיטואציה — צד הפותח:</strong> המשיב כבר פסס (Passed Hand) וגם יריב ב פסס. <strong>אתה הפותח</strong> (מושב 3) ומכריז 1♥ או 1♠ — אפשרי גם עם יד קלה של 10–11 נקודות, כי כבר פסו שניים ואתה רוצה לתפוס את ההכרזה.' },
       { type:'info', cls:'info-green', text:'<strong>הסיטואציה — צד המשיב:</strong> שותפך (מושב 4, גם Passed Hand) מחזיק 10–11 נקודות ו-3+ קלפים תואמים. הוא רוצה להזמין ל-Game — אך אם יקפוץ ישר ל-3♥/3♠ (Limit Raise רגיל) ואתה פתחת קל — תרדו! <strong>הפתרון: הוא מכריז 2♣ (דרורי)</strong> ושואל אותך: "האם פתחת באמת?"' },
       { type:'title', text:'תנאים חובה לשימוש בדרורי' },
       { type:'table', rows:[
         ['אתה','חייב להיות Passed Hand — כבר הכרזת Pass לפני!'],
         ['שותפך','פתח 1♥/1♠ במושב 3 או 4 בלבד'],
         ['ידך','10–11 נקודות + 3+ קלפים בסדרת שותפך'],
-        ['יריב','אם יריב עשה OC/DBL — דרורי מבוטל! הכריז רגיל'],
+        ['יריב א','אם יריב א עשה OC/DBL — דרורי מבוטל! הכריז רגיל'],
       ]},
       { type:'title', text:'מה שותפך עונה לך? (Reverse Drury — הנפוץ כיום)' },
       { type:'table', rows:[
@@ -3096,9 +3117,9 @@ const modalCombos = {
       ]},
       { type:'title', text:'מה אתה עושה אחרי תשובת שותפך?' },
       { type:'table', rows:[
-        ['שותף: 2♥/2♠ (קלה)','Pass — עוצרים בבטוח בגובה 2'],
-        ['שותף: 2♦ (מלאה 12+)','2♥/2♠ (מינימום) | 3♥/3♠ (הזמנה) | 4♥/4♠ (Game)'],
-        ['שותף: קפיצה (14–15)','Game ישיר — 4♥/4♠'],
+        ['הפותח: 2♥/2♠ (קלה)','Pass — עוצרים בבטוח בגובה 2'],
+        ['הפותח: 2♦ (מלאה 12+)','2♥/2♠ (מינימום) | 3♥/3♠ (הזמנה) | 4♥/4♠ (Game)'],
+        ['הפותח: קפיצה (14–15)','Game ישיר — 4♥/4♠'],
       ]},
       { type:'flow', steps:['Pass','←','1♠ (מושב 3)','←','2♣ (דרורי)','←','2♦ = מלאה!','←','4♠ Game'] },
       { type:'flow', steps:['Pass','←','1♠ (מושב 3)','←','2♣ (דרורי)','←','2♠ = קלה','←','Pass!'] },
@@ -3133,21 +3154,21 @@ const modalCombos = {
   },
 
   'Support Double': {
-    bid: 'DBL', pts: '12+', when: 'אחרי תגובת משיב + OC יריב',
+    bid: 'DBL', pts: '12+', when: 'אחרי תגובת המשיב + OC של יריב ב',
     sections: [
-      { type:'info', cls:'info-blue', text:'<strong>הסיטואציה:</strong> פתחת, המשיב ענה בסדרה חדשה, ויריב עשה Overcall. רוצה לתמוך בסדרת המשיב אך <strong>חשוב לך להבחין בין 3 קלפים ל-4 קלפים</strong> — כי זה משנה את רמת הגובה שאפשר לשחק.' },
+      { type:'info', cls:'info-blue', text:'<strong>הסיטואציה:</strong> פתחת, המשיב ענה בסדרה חדשה, ויריב ב עשה Overcall. רוצה לתמוך בסדרת המשיב אך <strong>חשוב לך להבחין בין 3 קלפים ל-4 קלפים</strong> — כי זה משנה את רמת הגובה שאפשר לשחק.' },
       { type:'title', text:'ההבחנה הקריטית' },
       { type:'table', rows:[
         ['DBL (Support Double)','בדיוק 3 קלפים בסדרת המשיב'],
         ['2M ישיר (ללא DBL)','4+ קלפים בסדרת המשיב'],
-        ['Redouble','3 קלפים כשיריב הכפיל (במקום OC)'],
+        ['Redouble','3 קלפים כשיריב ב הכפיל (במקום OC)'],
       ]},
       { type:'title', text:'דוגמה מלאה' },
       { type:'table', rows:[
         ['1♣ – 1♥ – 1♠(OC) – DBL','פותח: יש לי בדיוק 3 קלפי ♥'],
         ['1♣ – 1♥ – 1♠(OC) – 2♥','פותח: יש לי 4+ קלפי ♥'],
       ]},
-      { type:'flow', steps:['1♣','←','1♥','←','1♠ (OC יריב)','←','DBL = 3♥ בדיוק'] },
+      { type:'flow', steps:['1♣','←','1♥','←','1♠ (OC יריב ב)','←','DBL = 3♥ בדיוק'] },
       { type:'info', cls:'info-green', text:'✅ <strong>למה חשוב?</strong> עם Fit 5-3 (5 קלפי המשיב + 3 אצלך) ניתן לחתוך ולקבל לקיחה נוספת. עם 4-3 — יש Fit 4-3 שמחייב גובה שונה.' },
       { type:'info', cls:'info-gold', text:'💡 מקור: Michael Lawrence — "The Complete Book on Support Doubles".' },
     ]
@@ -3327,7 +3348,7 @@ const S='<span class="bid-s">♠</span>',H='<span class="bid-h">♥</span>',D='<
 const deepDive = {
 
 'Stayman': dd({
- table:'אתה המשיב, והשותף פתח 1NT: 15–17 נקודות, יד מאוזנת, בלי חמישייה במייג׳ור. אתה רוצה לדעת אם יש לו רביעייה במייג׳ור שמתאימה לרביעייה שלך.',
+ table:'אתה המשיב, והפותח פתח 1NT: 15–17 נקודות, יד מאוזנת, בלי חמישייה במייג׳ור. אתה רוצה לדעת אם יש לו רביעייה במייג׳ור שמתאימה לרביעייה שלך.',
  why:'התאמה 4-4 במייג׳ור נותנת בדרך כלל לקיחה אחת יותר מ-3NT, כי אפשר לחתוך ולהימנע מריצה של סדרה יריבה. 2♣ הוא שאלה, לא הצעה לשחק קלאב.',
  steps:['ספור נקודות: צריך 8 ומעלה (בלי כוח למשחק, בדרך כלל לא שואלים).','בדוק שיש לך רביעייה בלב או בספייד, או בשתיהן.','הכרז 2♣.','הפותח עונה: 2♦ = אין רביעייה במייג׳ור. 2♥ = יש רביעיית לב. 2♠ = יש רביעיית ספייד ואין לב.','עם התאמה: 8–9 נק׳ מזמין (3 בסדרה), 10+ מכריז משחק (4 בסדרה). בלי התאמה: 2NT הזמנה עם 8–9, 3NT עם 10+.'],
  flow:['1NT','Pass','2♣','Pass','2♦','Pass','2NT'],
@@ -3337,7 +3358,7 @@ const deepDive = {
 
 'Jacoby Transfer ♥': dd({
  table:'שותפך פתח 1NT. יש לך 5 קלפי לב ומעלה, עם כל כמות נקודות. אתה רוצה שהפותח יהיה הכרוז.',
- why:'היד החזקה נשארת מוסתרת, והיריב מוביל אל ידו של הפותח ולא אל היד של המשיב. בנוסף, למשיב נשארת עוד הכרזה לתאר את כוחו.',
+ why:'היד החזקה נשארת מוסתרת, ויריב א מוביל אל ידו של הפותח ולא אל היד של המשיב. בנוסף, למשיב נשארת עוד הכרזה לתאר את כוחו.',
  steps:['יש לך 5+ לב. הכרז 2♦ (סדרה אחת מתחת ללב).','הפותח חייב לענות 2♥. עם 4 קלפי לב ו-17 נק׳ אפשר 3♥ (Super Accept).','אתה ממשיך: Pass (חלש), 2NT (8–9 עם חמישייה), 3NT (10+ ובחירה לפותח בין NT ללב), 4♥ (6 לב ומשחק).'],
  flow:['1NT','Pass','2♦','Pass','2♥','Pass','Pass'],
  hand:'משיב: '+S+'Q4 '+H+'J10865 '+D+'97 '+C+'8542 (3 נק׳, 5 לב). 2♦, הפותח 2♥, המשיב Pass. החוזה 2♥ נשחק על ידי הפותח.',
@@ -3354,7 +3375,7 @@ const deepDive = {
 }),
 
 'Transfer': dd({
- table:'בכל העברה מכריזים סדרה אחת מתחת למה שרוצים, והשותף מתקן אחת למעלה.',
+ table:'בכל העברה מכריזים סדרה אחת מתחת למה שרוצים, והפותח מתקן אחת למעלה.',
  why:'היד החזקה (הפותח) הופכת לכרוז והיד החלשה נחשפת על השולחן.',
  steps:['2♦ = העברה ללב. 2♥ = העברה לספייד.','הפותח עונה בסדרה המבוקשת בלי הסתייגות.','אחרי התיקון המשיב מכריז מחדש לפי הכוח.'],
  mistakes:['להעביר בלי חמישייה.','לשכוח להכריז שוב כשיש כוח למשחק.']
@@ -3407,9 +3428,9 @@ const deepDive = {
 }),
 
 'Reverse': dd({
- table:'פתחת בסדרה אחת, השותף ענה, ואתה מכריז סדרה חדשה ברמה 2 שגבוהה מהראשונה. זה מראה 17+ נקודות.',
+ table:'פתחת בסדרה אחת, המשיב ענה, ואתה מכריז סדרה חדשה ברמה 2 שגבוהה מהראשונה. זה מראה 17+ נקודות.',
  why:'המשיב חייב לדעת שהפותח חזק, אחרת הוא עלול לעצור בגובה 2.',
- steps:['פתח 1♦ עם 5 יהלום ו-4 לב.','אחרי תשובת השותף 1♠, הכרז 2♥.','השותף חייב להמשיך (הכרזה מחייבת סבב).'],
+ steps:['פתח 1♦ עם 5 יהלום ו-4 לב.','אחרי תשובת המשיב 1♠, הכרז 2♥.','המשיב חייב להמשיך (הכרזה מחייבת סבב).'],
  flow:['1♦','Pass','1♠','Pass','2♥'],
  hand:'פותח: '+S+'A3 '+H+'KQJ4 '+D+'AK1085 '+C+'62 (17). אחרי 1♦-1♠ הוא מכריז 2♥.',
  mistakes:['לבלבל בין Reverse לבין קפיצה.']
@@ -3423,18 +3444,18 @@ const deepDive = {
 }),
 
 'Michaels': dd({
- table:'יריב פתח 1X, ואתה מכריז את סדרת הפתיחה שלו ברמה 2 (Cue). זה מראה שתי סדרות.',
+ table:'הפותח פתח 1X, ואתה (יריב א) מכריז את סדרת הפתיחה שלו ברמה 2 (Cue). זה מראה שתי סדרות.',
  why:'מראה 5-5 בלי להכפיל.',
- steps:['מול פתיחה במינור: Cue = שני המייג׳ורים.','מול פתיחה במייג׳ור: Cue = המייג׳ור השני ומינור.','השותף בוחר.'],
- hand:'יריב פתח 1♣. אתה: '+S+'KJ853 '+H+'AQ962 '+D+'84 '+C+'7 (10 נק׳, 5-5). מכריז 2♣.',
+ steps:['מול פתיחה במינור: Cue = שני המייג׳ורים.','מול פתיחה במייג׳ור: Cue = המייג׳ור השני ומינור.','יריב ב בוחר.'],
+ hand:'הפותח פתח 1♣. אתה (יריב א): '+S+'KJ853 '+H+'AQ962 '+D+'84 '+C+'7 (10 נק׳, 5-5). מכריז 2♣.',
  mistakes:['להכריז בלי 5-5.']
 }),
 
 'Unusual 2NT': dd({
- table:'יריב פתח 1♠ או 1♥ ואתה מכריז 2NT: שני המינורים (5-5).',
- why:'מראה חלוקה קיצונית שמקשה על היריב.',
- steps:['2NT מראה שני מינורים.','השותף בוחר מינור לפי אורך.'],
- hand:'יריב פתח 1♠. אתה: '+S+'4 '+H+'83 '+D+'KQ1075 '+C+'AJ1085 (10 נק׳). מכריז 2NT.',
+ table:'הפותח פתח 1♠ או 1♥ ואתה (יריב א) מכריז 2NT: שני המינורים (5-5).',
+ why:'מראה חלוקה קיצונית שמקשה על הפותח והמשיב.',
+ steps:['2NT מראה שני מינורים.','יריב ב בוחר מינור לפי אורך.'],
+ hand:'הפותח פתח 1♠. אתה (יריב א): '+S+'4 '+H+'83 '+D+'KQ1075 '+C+'AJ1085 (10 נק׳). מכריז 2NT.',
  mistakes:['להכריז עם יד מאוזנת.']
 }),
 
@@ -3446,7 +3467,7 @@ const deepDive = {
 }),
 
 'Check-Back Stayman': dd({
- table:'פתחת 1♦, השותף ענה 1♠, ואתה הכרזת 1NT. עכשיו המשיב מכריז 2♣ כדי לשאול אם יש התאמה.',
+ table:'פתחת 1♦, המשיב ענה 1♠, ואתה הכרזת 1NT. עכשיו המשיב מכריז 2♣ כדי לשאול אם יש התאמה.',
  why:'1NT לא אומר האם יש לפותח 3 קלפים בסדרה של המשיב.',
  steps:['2♣ שואל.','2♦ = אין התאמה. 2♥ = 4 לב. 2♠ = 3 ספייד.','המשיב ממשיך לפי התשובה.'],
  hand:'משיב: '+S+'KQJ84 '+H+'A3 '+D+'1042 '+C+'J92 (11 נק׳, 5 ספייד). 1♦-1♠-1NT ואז 2♣.',
@@ -3454,10 +3475,10 @@ const deepDive = {
 }),
 
 'Drury': dd({
- table:'פתחת במושב 3 או 4 בסדרת מייג׳ור אחרי שכולם פסו, והשותף (שפסס) עונה 2♣: Drury. הוא מראה 10–11 נקודות ו-3+ קלפים תומכים.',
- why:'שותף שכבר פסס לא יכול להיות חזק, ולכן Drury מאפשר להזמין למשחק.',
+ table:'פתחת במושב 3 או 4 בסדרת מייג׳ור אחרי שכולם פסו, והמשיב (שפסס) עונה 2♣: Drury. הוא מראה 10–11 נקודות ו-3+ קלפים תומכים.',
+ why:'המשיב שכבר פסס לא יכול להיות חזק, ולכן Drury מאפשר להזמין למשחק.',
  steps:['המשיב: 2♣.','הפותח: 2♦ אין עניין למשחק, 2M התאמה בלי משחק, או 3M הזמנה.'],
- mistakes:['להכריז Drury כשהשותף פתח במושב 1 או 2.']
+ mistakes:['להכריז Drury כשהפותח פתח במושב 1 או 2.']
 }),
 
 'Semi-Forcing 1NT': dd({
@@ -3468,23 +3489,23 @@ const deepDive = {
 }),
 
 'Support Double': dd({
- table:'שותפך פתח 1♣/1♦ ויריב נכנס לשיחה; אתה מכפיל כדי להראות 3 קלפים באותה סדרה.',
+ table:'פתחת 1♣/1♦, המשיב ענה בסדרה, ויריב ב נכנס לשיחה; אתה מכפיל כדי להראות 3 קלפים בסדרת המשיב.',
  why:'לא להעלות גובה.',
- steps:['כפל = 3 קלפים בסדרת הפותח.','2 בסדרה = 4 קלפים.'],
+ steps:['כפל = 3 קלפים בסדרת המשיב.','2 בסדרה = 4 קלפים.'],
  mistakes:['להכפיל עם 4 קלפים.']
 }),
 
 'Takeout Double': dd({
- table:'יריב פתח 1X ואתה מכפיל. כפל כזה אומר: שותף, בחר סדרה.',
- why:'מראה 12+ נקודות, קוצר בסדרת היריב ו-3+ קלפים בכל השאר.',
- steps:['יש לך קוצר בסדרת הפותח.','השותף חייב להכריז סדרה.','עם 0–8 נק׳ הוא מכריז בגובה הנמוך; 9–11 מזמין; 12+ למשחק.'],
- hand:'יריב פתח 1♥. אתה: '+S+'KJ63 '+H+'4 '+D+'AQ75 '+C+'K982 (13 נק׳, בודד לב). מכפיל.',
- mistakes:['להכפיל בלי קוצר בסדרה היריבה.']
+ table:'הפותח פתח 1X ואתה (יריב א) מכפיל. כפל כזה אומר: יריב ב, בחר סדרה.',
+ why:'מראה 12+ נקודות, קוצר בסדרת הפותח ו-3+ קלפים בכל השאר.',
+ steps:['יש לך קוצר בסדרת הפותח.','יריב ב חייב להכריז סדרה.','עם 0–8 נק׳ הוא מכריז בגובה הנמוך; 9–11 מזמין; 12+ למשחק.'],
+ hand:'הפותח פתח 1♥. אתה (יריב א): '+S+'KJ63 '+H+'4 '+D+'AQ75 '+C+'K982 (13 נק׳, בודד לב). מכפיל.',
+ mistakes:['להכפיל בלי קוצר בסדרת הפותח.']
 }),
 
 'Weak Two': dd({
  table:'פתיחה ב-2♥, 2♠ או 2♦: סדרה טובה של 6 קלפים ו-6–10 נקודות.',
- why:'חוסם את היריב.',
+ why:'חוסם את יריב א ויריב ב.',
  steps:['6 קלפים בסדרה עם 2 מכובדים גבוהים.','אין מייג׳ור אחר של 4 קלפים.','אין לך 11+ נקודות.'],
  hand:'פותח: '+S+'83 '+H+'KQJ952 '+D+'1074 '+C+'62 (6 נק׳). פותח 2♥.',
  mistakes:['לפתוח Weak Two עם 5 או 7 קלפים.']
@@ -3498,18 +3519,18 @@ const deepDive = {
 }),
 
 'Negative Double': dd({
- table:'שותפך פתח 1♣ או 1♦, יריב התערב בסדרה, ואתה מכפיל.',
+ table:'הפותח פתח 1♣ או 1♦, יריב א התערב בסדרה, ואתה (המשיב) מכפיל.',
  why:'אי אפשר להכריז סדרה חדשה בגובה 2 בלי 11 נקודות.',
  steps:['הכפל מראה 4 קלפים במייג׳ור שלא הוכרז.','6+ נק׳ בגובה 1, 8+ בגובה 2, 10+ בגובה 3.'],
- hand:'שותף פתח 1♣, יריב 1♥. אתה: '+S+'KJ85 '+H+'Q4 '+D+'K82 '+C+'9643 (9 נק׳). מכפיל.',
+ hand:'הפותח פתח 1♣, יריב א 1♥. אתה (המשיב): '+S+'KJ85 '+H+'Q4 '+D+'K82 '+C+'9643 (9 נק׳). מכפיל.',
  mistakes:['להכפיל על פתיחה בגובה 4.']
 }),
 
 'Limit Raise': dd({
- table:'שותפך פתח 1M ואתה קופץ ל-3M: 10–12 נקודות ו-3+ קלפים תומכים.',
+ table:'הפותח פתח 1M ואתה (המשיב) קופץ ל-3M: 10–12 נקודות ו-3+ קלפים תומכים.',
  why:'הזמנה למשחק בלי כוח לכפות.',
  steps:['3M.','הפותח עם 14+ מכריז 4M, אחרת Pass.'],
- hand:'שותף פתח 1♠. אתה: '+S+'KJ85 '+H+'A94 '+D+'Q73 '+C+'J62 (11 נק׳). מכריז 3♠.',
+ hand:'הפותח פתח 1♠. אתה (המשיב): '+S+'KJ85 '+H+'A94 '+D+'Q73 '+C+'J62 (11 נק׳). מכריז 3♠.',
  mistakes:['להכריז Limit Raise עם 13 נק׳.']
 }),
 
@@ -3539,15 +3560,15 @@ openComboModal = function(name){
 <script>
 Object.assign(deepDive,{
 'Support Double': dd({
- table:'אתה הפותח. פתחת 1♣/1♦/1♥, השותף ענה במייג׳ור (למשל 1♠), והיריב מימינך התערב. עכשיו תורך, ואתה רוצה לספר שיש לך תמיכה בסדרת השותף.',
+ table:'אתה הפותח. פתחת 1♣/1♦/1♥, המשיב ענה במייג׳ור (למשל 1♠), ויריב ב התערב. עכשיו תורך, ואתה רוצה לספר שיש לך תמיכה בסדרת המשיב.',
  why:'בלי הכלי הזה, הפותח עם 3 קלפים בסדרת המשיב לא יכול להראות זאת בלי להעלות גובה. הכפל חוסך מקום.',
- steps:['תנאי: פתחת, השותף ענה בסדרה, והיריב מימינך התערב בגובה נמוך (עד 2).','כפל = בדיוק 3 קלפים בסדרת השותף.','הכרזת הסדרה (למשל 2♠) = 4 קלפים תומכים.','אחרי הכפל השותף יודע שיש התאמה 5-3 ומחליט על הגובה.'],
- flow:['1♦','(1♥ יריב)','1♠','(2♥ יריב)','כפל'],
- hand:'אתה פתחת 1♦ עם '+S+'KJ7 '+H+'93 '+D+'AQ854 '+C+'K62 (13 נק׳). השותף ענה 1♠ והיריב התערב 2♥. הכפל מראה בדיוק 3 קלפי ספייד.',
+ steps:['תנאי: פתחת, המשיב ענה בסדרה, ויריב ב התערב בגובה נמוך (עד 2).','כפל = בדיוק 3 קלפים בסדרת המשיב.','הכרזת הסדרה (למשל 2♠) = 4 קלפים תומכים.','אחרי הכפל המשיב יודע שיש התאמה 5-3 ומחליט על הגובה.'],
+ flow:['1♦','(1♥ יריב א)','1♠','(2♥ יריב ב)','כפל'],
+ hand:'אתה פתחת 1♦ עם '+S+'KJ7 '+H+'93 '+D+'AQ854 '+C+'K62 (13 נק׳). המשיב ענה 1♠ ויריב ב התערב 2♥. הכפל מראה בדיוק 3 קלפי ספייד.',
  mistakes:['לבלבל עם כפל שלילי: כפל שלילי עושה המשיב, כפל תמיכה עושה הפותח.','להכפיל עם 4 קלפים תומכים: אז מכריזים את הסדרה.']
 }),
 'Semi-Forcing 1NT': dd({
- table:'השותף פתח 1♥ או 1♠, ויש לך 6–9 נקודות בלי התאמה (פחות מ-3 קלפים בסדרה) ובלי סדרה חדשה להכריז. אתה עונה 1NT.',
+ table:'הפותח פתח 1♥ או 1♠, ואתה המשיב עם 6–9 נקודות בלי התאמה (פחות מ-3 קלפים בסדרה) ובלי סדרה חדשה להכריז. אתה עונה 1NT.',
  why:'עם יד חלשה בלי התאמה אין הכרזה אחרת. 1NT נותן לפותח לבחור: לעצור או להמשיך.',
  steps:['המשיב: 1NT עם 6–9 (עד 10).','הפותח עם יד מאוזנת מינימלית (12–14) יכול לומר Pass.','אחרת הפותח מכריז שוב: סדרה שנייה, חזרה על הסדרה עם 6, או 2NT/3NT.','המשיב מתקן לפי הצורך: מעדיף את הסדרה הראשונה עם 2 קלפים, או מחזיר.'],
  flow:['1♠','Pass','1NT','Pass','2♣','Pass','2♠'],
@@ -3563,14 +3584,14 @@ Object.assign(deepDive,{
  mistakes:['להכריז Control Bid בלי התאמה מוסכמת.','להכריז בסדרה ארוכה ולהתכוון שהיא סדרה אמיתית.']
 }),
 'LOTT': dd({
- table:'שני הצדדים מכריזים בתחרות. השאלה: האם להמשיך להכריז בגובה 2 או 3, או להניח ליריב.',
+ table:'שני הצדדים מכריזים בתחרות. השאלה: האם להמשיך להכריז בגובה 2 או 3, או להניח ליריב א או ב.',
  why:'חוק סך הלקיחות: סך הלקיחות בשני הכיוונים בערך שווה לסך הקלפים בשליט של כל צד. הכלל הזה נותן הנחיה מתי להתחרות.',
- steps:['ספור את הקלפים בשליט שלך ושל השותף (למשל 9).','הוסף את אלה של היריב (למשל 8): סך הכול 17 לקיחות פוטנציאליות.','התחרה בגובה השווה למספר הקלפים בשליט שלכם: 9 קלפים = גובה 3 (9 לקיחות).','אם הסכום נמוך מ-17, היזהר.'],
- hand:'יש לכם 9 קלפי ♠ מול 8 קלפי ♥ של היריב. סך הכול 17 לקיחות. אם היריב מכריז 3♥, אתם מתחרים 3♠.',
+ steps:['ספור את הקלפים בשליט שלך ושל השותף (למשל 9).','הוסף את אלה של יריב א ויריב ב (למשל 8): סך הכול 17 לקיחות פוטנציאליות.','התחרה בגובה השווה למספר הקלפים בשליט שלכם: 9 קלפים = גובה 3 (9 לקיחות).','אם הסכום נמוך מ-17, היזהר.'],
+ hand:'יש לכם 9 קלפי ♠ מול 8 קלפי ♥ של יריב א ויריב ב. סך הכול 17 לקיחות. אם אחד מהם מכריז 3♥, אתם מתחרים 3♠.',
  mistakes:['להפעיל את החוק בלי התאמה ברורה.','להתעלם מנקודות ומחוץ-חלוקה: זה כלל אצבע, לא חוק מוחלט.']
 }),
 'Minor Transfer': dd({
- table:'השותף פתח 1NT, ויש לך סדרה ארוכה במינור (6+). אתה רוצה להעביר אליה או לבדוק 3NT.',
+ table:'הפותח פתח 1NT, ואתה המשיב עם סדרה ארוכה במינור (6+). אתה רוצה להעביר אליה או לבדוק 3NT.',
  why:'משחק במינור דורש 11 לקיחות, אז 3NT עדיף אם יש עצירות בכל הסדרות.',
  steps:['הכרז 2♠ כבקשה להעברה למינור (בשיטת הקורס).','הפותח עונה 3♣.','אתה: Pass עם קלאב חלש, 3♦ כדי להראות יהלום, או 3NT עם כוח.','הפותח מתקן לפי הצורך.'],
  flow:['1NT','Pass','2♠','Pass','3♣','Pass','3♦'],
@@ -3585,28 +3606,28 @@ Object.assign(deepDive,{
  mistakes:['להשתמש בזה עם 8+ נק׳: זה Stayman רגיל.']
 }),
 'Puppet Stayman': dd({
- table:'שותף פתח 2NT (20–22). אתה רוצה לדעת אם יש לו מייג׳ור של 4 או 5 קלפים.',
+ table:'הפותח פתח 2NT (20–22). אתה המשיב ורוצה לדעת אם יש לו מייג׳ור של 4 או 5 קלפים.',
  why:'אחרי 2NT אין מקום לבדוק בגובה 2. 3♣ שואל על שני האורכים.',
  steps:['הכרז 3♣.','3♦ = אין מייג׳ור בן 4+.','3♥ = חמישיית לב. 3♠ = חמישיית ספייד.','3NT = רביעייה בלי חמישייה.','המשיב ממשיך: 4M אם יש התאמה, אחרת 3NT.'],
  flow:['2NT','Pass','3♣','Pass','3♦','Pass','3NT'],
  mistakes:['לשכוח ש-3♦ לא שולל רביעייה שהמשיב מחפש בדרכים אחרות.']
 }),
 'Unusual 2NT': dd({
- table:'היריב מימינך פתח 1♥ או 1♠. אתה מכריז 2NT: שני המינורים, בדרך כלל 5-5.',
- why:'חוסם את היריב ומציע לשותף חוזה חלש במינור.',
- steps:['2NT מראה 5-5 במינורים, בכוח של 6–14.','השותף בוחר מינור לפי האורך.','עם יד חזקה, המשיב ממשיך בהכרזות גבוהות.'],
- hand:'יריב פתח 1♠. אתה: '+S+'4 '+H+'83 '+D+'KQ1075 '+C+'AJ1085 (10 נק׳). 2NT.',
+ table:'הפותח, מימינך, פתח 1♥ או 1♠. אתה (יריב א) מכריז 2NT: שני המינורים, בדרך כלל 5-5.',
+ why:'חוסם את הפותח והמשיב ומציע ליריב ב חוזה חלש במינור.',
+ steps:['2NT מראה 5-5 במינורים, בכוח של 6–14.','יריב ב בוחר מינור לפי האורך.','עם יד חזקה, יריב א ממשיך בהכרזות גבוהות.'],
+ hand:'הפותח פתח 1♠. אתה (יריב א): '+S+'4 '+H+'83 '+D+'KQ1075 '+C+'AJ1085 (10 נק׳). 2NT.',
  mistakes:['להכריז בלי 5-5.','להכריז מול פתיחה במינור (שם 2NT מראה אחרת).']
 }),
 'Michaels': dd({
- table:'היריב פתח 1X. אתה מכריז את סדרת הפתיחה שלו ברמה 2: זה מראה שתי סדרות 5-5.',
- why:'מוריד את היריב מהאוויר ונותן לשותף בחירה.',
- steps:['על 1♣ או 1♦: 2♣ או 2♦ = שני המייג׳ורים.','על 1♥: 2♥ = ספייד ומינור. על 1♠: 2♠ = לב ומינור.','השותף בוחר מייג׳ור, או 2NT לשאול על המינור.'],
- hand:'יריב פתח 1♣. אתה: '+S+'KJ853 '+H+'AQ962 '+D+'84 '+C+'7 (10 נק׳). 2♣.',
+ table:'הפותח פתח 1X. אתה (יריב א) מכריז את סדרת הפתיחה שלו ברמה 2: זה מראה שתי סדרות 5-5.',
+ why:'מוריד את הפותח מהאוויר ונותן ליריב ב בחירה.',
+ steps:['על 1♣ או 1♦: 2♣ או 2♦ = שני המייג׳ורים.','על 1♥: 2♥ = ספייד ומינור. על 1♠: 2♠ = לב ומינור.','יריב ב בוחר מייג׳ור, או 2NT לשאול על המינור.'],
+ hand:'הפותח פתח 1♣. אתה (יריב א): '+S+'KJ853 '+H+'AQ962 '+D+'84 '+C+'7 (10 נק׳). 2♣.',
  mistakes:['להכריז בלי חמישיות.']
 }),
 'Transfer': dd({
- table:'בכל העברה, מכריזים סדרה אחת מתחת לסדרה שרוצים, והשותף מתקן אחת למעלה.',
+ table:'בכל העברה, מכריזים סדרה אחת מתחת לסדרה שרוצים, והפותח מתקן אחת למעלה.',
  why:'כך היד החזקה הופכת לכרוז, והיד החלשה מוצגת על השולחן.',
  steps:['2♦ מבקש 2♥. 2♥ מבקש 2♠.','הפותח עונה בלי הסתייגות.','המשיב מכריז שוב לפי הכוח.'],
  mistakes:['להעביר בלי חמישייה.']
@@ -3630,24 +3651,24 @@ Object.assign(modalCombos,{
  {type:'table',rows:[['4♦','מבקש 4♥ מהפותח'],['4♥','מבקש 4♠ מהפותח']]},
  {type:'info',cls:'info-gold',text:'עם עניין בסלאם עושים העברה רגילה (2♦/2♥) ואחר כך ממשיכים.'}]},
 'Gerber':{bid:'4♣',pts:'—',when:'אחרי NT',sections:[
- {type:'info',cls:'info-blue',text:'<strong>הסיטואציה:</strong> הוכרז NT (למשל 1NT-4♣), ושואלים כמה אסים יש לשותף. אסור להתבלבל: 4♣ אחרי הכרזת סדרה אינו Gerber.'},
+ {type:'info',cls:'info-blue',text:'<strong>הסיטואציה:</strong> הוכרז NT (למשל 1NT-4♣), ושואלים כמה אסים יש לפותח. אסור להתבלבל: 4♣ אחרי הכרזת סדרה אינו Gerber.'},
  {type:'table',rows:[['4♦','0 או 4 אסים'],['4♥','1 אס'],['4♠','2 אסים'],['4NT','3 אסים'],['5♣ (אחרי התשובה)','שואל כמה מלכים']]}]},
-'Lebensohl':{bid:'2NT',pts:'—',when:'אחרי התערבות על 1NT שלנו',sections:[
- {type:'info',cls:'info-blue',text:'<strong>הסיטואציה:</strong> פתחת 1NT והיריב משמאלך התערב (למשל 2♥). השותף צריך דרך להבדיל בין יד חלשה (לשחק בגובה נמוך) ליד חזקה (משחק).'},
+'Lebensohl':{bid:'2NT',pts:'—',when:'אחרי התערבות יריב א על 1NT של הפותח',sections:[
+ {type:'info',cls:'info-blue',text:'<strong>הסיטואציה:</strong> הפותח פתח 1NT ויריב א התערב (למשל 2♥). המשיב צריך דרך להבדיל בין יד חלשה (לשחק בגובה נמוך) ליד חזקה (משחק).'},
  {type:'table',rows:[['סדרה חדשה בגובה 2','חלשה, לשחק'],['סדרה חדשה בגובה 3','מחייבת משחק'],['2NT','בקשה שהפותח יכריז 3♣, ואז המשיב מראה סדרה חלשה או עצירה']]},
- {type:'info',cls:'info-red',text:'דורש הסכמה מלאה עם השותף.'}]},
-'Cappelletti':{bid:'2♣-2NT',pts:'8+',when:'אחרי 1NT יריב',sections:[
- {type:'info',cls:'info-blue',text:'<strong>הסיטואציה:</strong> היריב מימינך פתח 1NT. אתה רוצה להפריע לו, ויש לך חלוקה.'},
+ {type:'info',cls:'info-red',text:'דורש הסכמה מלאה בין הפותח למשיב.'}]},
+'Cappelletti':{bid:'2♣-2NT',pts:'8+',when:'אחרי 1NT של הפותח',sections:[
+ {type:'info',cls:'info-blue',text:'<strong>הסיטואציה:</strong> הפותח, מימינך, פתח 1NT. אתה יריב א, רוצה להפריע לו, ויש לך חלוקה.'},
  {type:'table',rows:[['כפל','לעונשין'],['2♣','סדרה אחת ארוכה'],['2♦','שני המייג׳ורים'],['2♥','לב + מינור'],['2♠','ספייד + מינור'],['2NT','שני המינורים']]}]},
-'DONT':{bid:'כפל-2♠',pts:'8+',when:'אחרי 1NT יריב',sections:[
- {type:'info',cls:'info-blue',text:'<strong>הסיטואציה:</strong> היריב מימינך פתח 1NT. שיטה לתאר יד לא-מאוזנת בהכרזה נמוכה.'},
- {type:'table',rows:[['כפל','סדרה אחת (השותף מכריז 2♣ ואתה מתקן)'],['2♣','קלאב + סדרה גבוהה'],['2♦','יהלום + מייג׳ור'],['2♥','לב + ספייד'],['2♠','ספייד טבעי']]}]},
+'DONT':{bid:'כפל-2♠',pts:'8+',when:'אחרי 1NT של הפותח',sections:[
+ {type:'info',cls:'info-blue',text:'<strong>הסיטואציה:</strong> הפותח, מימינך, פתח 1NT. אתה יריב א. שיטה לתאר יד לא-מאוזנת בהכרזה נמוכה.'},
+ {type:'table',rows:[['כפל','סדרה אחת (יריב ב מכריז 2♣ ואתה מתקן)'],['2♣','קלאב + סדרה גבוהה'],['2♦','יהלום + מייג׳ור'],['2♥','לב + ספייד'],['2♠','ספייד טבעי']]}]},
 'FSF':{bid:'סדרה רביעית',pts:'12+',when:'אחרי 3 סדרות',sections:[
  {type:'info',cls:'info-blue',text:'<strong>הסיטואציה:</strong> הוכרזו שלוש סדרות שונות (1♦-1♠-2♣), והמשיב עם 12+ לא יודע לאן ללכת. הסדרה הרביעית (2♥) מלאכותית ומחייבת משחק.'},
  {type:'flow',steps:['1♦','1♠','2♣','2♥']},
  {type:'table',rows:[['הפותח עם עצירה בלב','2NT/3NT'],['הפותח עם תמיכה בספייד','מכריז אותה'],['אחרת','סדרה חוזרת']]}]},
 'Inverted Minors':{bid:'2♣/2♦',pts:'10+',when:'אחרי 1♣/1♦',sections:[
- {type:'info',cls:'info-blue',text:'<strong>הסיטואציה:</strong> השותף פתח 1♣ או 1♦, ויש לך תמיכה של 5+ קלפים במינור שלו.'},
+ {type:'info',cls:'info-blue',text:'<strong>הסיטואציה:</strong> הפותח פתח 1♣ או 1♦, ואתה המשיב עם תמיכה של 5+ קלפים במינור שלו.'},
  {type:'table',rows:[['2 במינור','10+ נק׳, מחייב'],['3 במינור','חלש, חוסם']]},
  {type:'info',cls:'info-orange',text:'הפוך מהמקובל. צריך הסכמה.'}]}
 });
@@ -3708,7 +3729,7 @@ const plainWords={
 'Stayman':['אני שואל את הפותח: יש לך 4 קלפים בלב או בספייד?','2♣ אחרי 1NT הוא שאלה, לא קלאב.'],
 'Jacoby Transfer ♥':['יש לי 5 לב. תכריז לב במקומי, כדי שאתה תשחק.','מכריזים 2♦ כדי לקבל 2♥.'],
 'Jacoby Transfer ♠':['יש לי 5 ספייד. תכריז ספייד במקומי, כדי שאתה תשחק.','מכריזים 2♥ כדי לקבל 2♠.'],
-'Transfer':['מבקשים מהשותף להכריז את הסדרה שלנו, כדי שהיד החזקה תהיה הכרוז.','סדרה אחת מתחת למה שרוצים.'],
+'Transfer':['מבקשים מהפותח להכריז את הסדרה שלנו, כדי שהיד החזקה תהיה הכרוז.','סדרה אחת מתחת למה שרוצים.'],
 'Minor Transfer':['יש לי סדרה ארוכה במינור. תעביר אותה אליך, או נלך ל-3NT.','2♠ מבקש 3♣ מהפותח.'],
 'Puppet Stayman':['אחרי 2NT: יש לך מייג׳ור של 4 או 5 קלפים?','3♣ שואל, והתשובה מגלה את האורך.'],
 'Garbage Stayman':['יד חלשה ולא יפה: 2♣ כדי לברוח מ-1NT לחוזה חלש טוב יותר.','Stayman בכוונה, בלי כוח.'],
@@ -3717,24 +3738,24 @@ const plainWords={
 'Splinter':['יש התאמה, ויש לי בודד או חוסר בסדרה שאני מכריז. קפיצה מוזרה היא סימן.','הקפיצה מגלה איפה הקצרות שלי.'],
 'Reverse':['הכרזתי סדרה שנייה גבוהה יותר ברמה 2: יש לי יד חזקה.','סדרה שנייה גבוהה = 17+.'],
 'RKCB (4NT)':['שואל כמה אסים יש לשותף (עם מלך השליט), לפני סלאם.','4NT בשליט מוסכם = שאלת אסים.'],
-'Michaels':['הכרזתי את הסדרה של היריב: יש לי שתי סדרות אחרות. בחר.','סדרת היריב = שתי סדרות.'],
+'Michaels':['הכרזתי את הסדרה של הפותח: יש לי שתי סדרות אחרות. בחר.','סדרת הפותח = שתי סדרות.'],
 'Unusual 2NT':['2NT נגד פתיחה במייג׳ור: יש לי שני מינורים, 5-5.','2NT = שני המינורים.'],
 'Cue-Bid':['אחרי שיש שליט: הכרזה בסדרה אחרת אומרת "יש לי אס או חוסר שם".','לא סדרה אמיתית, רק מידע.'],
 'Control Bid':['מראה איפה יש לי שליטה (אס או חוסר) בדרך לסלאם.','כמו Cue-Bid, בתוך החיפוש לסלאם.'],
 'Check-Back Stayman':['אחרי 1NT של הפותח, 2♣ שואל: יש לך 3 קלפים בסדרה שלי?','בדיקה אחרי שהפותח כבר דיבר.'],
-'Drury':['שותף פתח במושב 3/4 ואני עם 10–11 ותמיכה: 2♣ שואל אם הוא פתח חזק או חלש.','2♣ = אני מזמין, ספר אם פתחת קל.'],
+'Drury':['הפותח פתח במושב 3/4 ואני (המשיב) עם 10–11 ותמיכה: 2♣ שואל אם הוא פתח חזק או חלש.','2♣ = אני מזמין, ספר אם פתחת קל.'],
 'Semi-Forcing 1NT':['יד חלשה בלי התאמה: 1NT. הפותח יכול לעצור רק עם יד מאוזנת מינימלית.','1NT אחרי 1M = 6–9, לא פאס אוטומטי.'],
-'Support Double':['אני הפותח, יש לי בדיוק 3 קלפים בסדרה של השותף: כפל. עם 4 מכריזים את הסדרה.','כפל = 3 קלפים, הכרזה = 4.'],
-'Takeout Double':['כפל על פתיחת היריב אומר: שותף, בחר סדרה כלשהי (חוץ מהסדרה שלהם).','כפל = "בחר סדרה", לא לעונשין.'],
-'Weak Two':['פתיחה חלשה בגובה 2 עם סדרה ארוכה: חוסמת את היריבים.','6 קלפים, 6–10 נקודות.'],
-'Ogust':['שותף פתח Weak Two. אני שואל: כמה חזק אתה ואיך הסדרה שלך?','2NT = "ספר לי הכל".'],
-'Negative Double':['היריב התערב. כפל שלי אומר: יש לי מייג׳ור שלא הוכרז.','כפל שלילי = סדרות שלא נאמרו.'],
+'Support Double':['אני הפותח, יש לי בדיוק 3 קלפים בסדרה של המשיב: כפל. עם 4 מכריזים את הסדרה.','כפל = 3 קלפים, הכרזה = 4.'],
+'Takeout Double':['כפל על פתיחת הפותח אומר: יריב ב, בחר סדרה כלשהי (חוץ מהסדרה שלהם).','כפל = "בחר סדרה", לא לעונשין.'],
+'Weak Two':['פתיחה חלשה בגובה 2 עם סדרה ארוכה: חוסמת את יריב א ויריב ב.','6 קלפים, 6–10 נקודות.'],
+'Ogust':['הפותח פתח Weak Two. אני (המשיב) שואל: כמה חזק אתה ואיך הסדרה שלך?','2NT = "ספר לי הכל".'],
+'Negative Double':['יריב א התערב. כפל שלי אומר: יש לי מייג׳ור שלא הוכרז.','כפל שלילי = סדרות שלא נאמרו.'],
 'Limit Raise':['יש לי תמיכה ו-10–12: קפיצה ל-3 מזמינה למשחק.','3M = הזמנה, לא משחק.'],
 'LOTT':['מספר השליטים של שני הצדדים נותן גובה בטוח להתחרות.','9 שליטים = גובה 3.'],
 'Smolen':['אחרי Stayman בלי התאמה: מכריזים את המייג׳ור הקצר כדי לגלות את הארוך.','3♥ = 5 ספייד, 3♠ = 5 לב.'],
 'Texas Transfer':['6+ במייג׳ור ומשחק: 4♦ מעביר ל-4♥, 4♥ ל-4♠.','קפיצה להעברה בגובה 4.'],
 'Gerber':['4♣ אחרי NT שואל כמה אסים.','רק אחרי NT.'],
-'Lebensohl':['היריב התערב על 1NT שלנו: 2NT מבקש מהפותח 3♣, וזה מסדר אותנו.','2NT = "חכה" (העברה ל-3♣).'],
+'Lebensohl':['יריב א התערב על 1NT של הפותח: 2NT מבקש מהפותח 3♣, וזה מסדר אותנו.','2NT = "חכה" (העברה ל-3♣).'],
 'Cappelletti':['הגנה נגד 1NT: כל הכרזה בגובה 2 מתארת סוג יד.','2♣ = סדרה אחת, 2♦ = שני מייג׳ורים.'],
 'DONT':['הגנה נגד 1NT: כפל = סדרה אחת, שאר ההכרזות = שתי סדרות.','כפל = סדרה אחת.'],
 'FSF':['הסדרה הרביעית שלא נאמרה היא שאלה מחייבת, לא סדרה אמיתית.','סדרה רביעית = "ספר עוד".'],
