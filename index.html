@@ -303,6 +303,8 @@
     .now-card .bc-title { align-items: flex-start; }
     .hero-btn { flex: none; min-width: 72px; min-height: 60px; justify-content: center; gap: 1px; padding: 4px 8px; }
     .hero-btn small { font-size: 0.68rem; }
+    .hero-btn small.age { color: var(--red); font-size: 0.76rem; line-height: 1.15; text-align: center; white-space: nowrap; }
+    .hero-btn small.age span { display: block; }
     .hero-ic { flex: none; width: 56px; display: flex; justify-content: center; }
     .hero-ic svg { width: 56px; height: 56px; }
     /* 4.50: תמונת מכ"ם מוקטנת בכפתור, הגדלה בלחיצה */
@@ -496,11 +498,11 @@
     </ul>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.90 · 30/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.91 · 30/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.90';
+  const APP_VERSION = '4.91';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -1020,7 +1022,10 @@
     const rImg = radar && radar.img && now - radar.time < 30 * 60000;
     document.getElementById('radarIcon').innerHTML = rImg ? radarMapHtml(66, 34) : cloudsIcon(44);
     document.getElementById('radarLink').classList.toggle('has-map', !!rImg);
-    document.getElementById('radarCap').textContent = rImg ? 'מכ"ם ' + hhmm(radar.time) : 'מכ"ם עננים ↗';
+    // 4.91: באדום על הכפתור – גיל תמונת המכ"ם עצמה (לא מתי נמשכה), גם כשהיא ישנה מ-20 דק' ולא מוצגת
+    const cap = document.getElementById('radarCap');
+    cap.classList.toggle('age', !!radarSeen);
+    cap.innerHTML = radarSeen ? radarAgeText(now) : 'מכ"ם עננים ↗';
     if (document.getElementById('radarModal').classList.contains('show')) fillRadarModal();
     // 4.70: אין גשם במכ"ם (לא מעל, לא בצפי, לא עד 25 ק"מ) ולא בתחזית ל-24 שעות – שורה אחת פשוטה במקום חלון המכ"ם
     const quiet = quiet24(now);
@@ -1661,6 +1666,12 @@
   // ---------- radar (RainViewer) ----------
   let radar = null;          // { time, here, nearestKm, dir, trend }
   let radarTs = 0;
+  let radarSeen = 0;         // זמן הצילום של תמונת המכ"ם האחרונה שידועה, גם אם ישנה מדי להצגה
+  function radarAgeText(now) {
+    const m = Math.max(0, Math.round((now - radarSeen) / 60000));
+    const ago = m < 1 ? 'עכשיו' : m === 1 ? 'לפני דקה' : m < 60 ? `לפני ${m} דקות` : 'לפני יותר משעה';
+    return `<span>מכ"ם עודכן</span><span>${ago}</span>`;
+  }
   function tileXY(lat, lon, z) {
     const n = 2 ** z, latr = lat * Math.PI / 180;
     const xt = (lon + 180) / 360 * n;
@@ -1801,6 +1812,7 @@
     const r = await fetch(RADAR_WORKER.replace(/\/$/, '') + '/radar?t=' + Math.floor(Date.now() / 60000));
     if (!r.ok) throw new Error('worker ' + r.status);
     const j = await r.json();
+    radarSeen = Math.max(radarSeen, new Date(j.time).getTime() || 0);
     if (Date.now() - new Date(j.time).getTime() > 20 * 60000) throw new Error('stale');
     const [cur, prev] = await Promise.all([imgToRuns(j.img), j.prevImg ? imgToRuns(j.prevImg).catch(() => null) : null]);
     const out = { bounds: j.bounds, w: cur.W, h: cur.H, time: j.time, runs: cur.runs, img: j.img };
@@ -1816,6 +1828,7 @@
       j = await r.json();
     }
     const time = new Date(j.time).getTime();
+    radarSeen = Math.max(radarSeen, time || 0);
     if (Date.now() - time > 20 * 60000) return null;            // מעל 20 דק' – לא מציגים
     const B = j.bounds, W = j.w, H = j.h;
     if (loc.lat > B.n || loc.lat < B.s || loc.lon > B.e || loc.lon < B.w) return null;
