@@ -496,11 +496,11 @@
     </ul>
   </details>
 
-  <div class="status-bar" id="appVersion">גרסה 4.89 · 28/12/2026</div>
+  <div class="status-bar" id="appVersion">גרסה 4.90 · 30/12/2026</div>
   <div class="status-bar" id="noteBar">נתונים חיים: Open-Meteo · מכ"ם: השירות המטאורולוגי</div>
 
 <script>
-  const APP_VERSION = '4.89';
+  const APP_VERSION = '4.90';
   // בדיקת גרסה: אם באתר יש גרסה חדשה – טוען אותה מיד (עוקף זיכרון מטמון)
   async function checkVersion() {
     try {
@@ -1927,6 +1927,7 @@
     const pts = c.steps.filter(s => s.wet !== null).map(s => ({ m: s.k - lag, wet: s.wet })).filter(s => s.m >= -5 && s.m <= 120);
     if (pts.length < 4) return null;
     const nowWet = !!radar.here;   // מצב עכשיו = מה שהמכ"ם רואה בפועל; הצפי רק לעתיד
+    const stWet = !nowWet && obsRainNow() === 'התחנה';   // 4.90: התחנה מודדת גשם – לא כותבים "יבש עכשיו"
     const fmt = m => m < 5 ? 'עכשיו' : `בעוד ~${Math.round(m / 5) * 5} דק'`;
     let text, seg = null;
     const mkSeg = (from, to, kind) => { const f = Math.max(0, Math.round(from / 5)), t = Math.min(24, Math.round((to ?? 120) / 5)); if (t > f) seg = { f, t, kind, min: Math.round(((to ?? 120) - from) / 5) * 5, open: to == null }; };
@@ -1940,11 +1941,11 @@
       }
     } else {
       const start = pts.find(p => p.m > 0 && p.wet);
-      if (!start) text = 'צפי מכ"ם: יבש עכשיו, לא צפוי גשם בשעתיים הקרובות';
+      if (!start) text = stWet ? 'יורד עכשיו לפי התחנה · במכ"ם לא רואים גשם מעל המיקום' : 'צפי מכ"ם: יבש עכשיו, לא צפוי גשם בשעתיים הקרובות';
       else {
         const stop = pts.find(p => p.m > start.m && !p.wet);
         mkSeg(start.m, stop ? stop.m : null, 'wet');
-        text = `צפי מכ"ם: הפוגה עכשיו · הגשם יתחדש ${start.m < 5 ? 'בדקות הקרובות' : fmt(start.m)}` + (stop ? ` למשך ~${Math.max(5, Math.round((stop.m - start.m) / 5) * 5)} דק'` : '');
+        text = `${stWet ? 'יורד עכשיו לפי התחנה · צפי מכ"ם: גשם נוסף' : 'צפי מכ"ם: הפוגה עכשיו · הגשם יתחדש'} ${start.m < 5 ? 'בדקות הקרובות' : fmt(start.m)}` + (stop ? ` למשך ~${Math.max(5, Math.round((stop.m - start.m) / 5) * 5)} דק'` : '');
         // 4.68: גשם קרוב (עד 6 ק"מ) ש"מגיע" כבר 20 דק' ולא מגיע – כנראה חולף ליד המיקום. לא סופרים לאחור
         if (start.m <= 30 && radar.nearestKm <= 6 && nearMissMin() >= 20) {
           seg = null;

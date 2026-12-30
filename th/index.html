@@ -496,11 +496,11 @@
     </ul>
   </details>
 
-  <div class="status-bar" id="appVersion">เวอร์ชัน 4.89 · 28/12/2026</div>
+  <div class="status-bar" id="appVersion">เวอร์ชัน 4.90 · 30/12/2026</div>
   <div class="status-bar" id="noteBar">ข้อมูลสด: Open-Meteo · เรดาร์: กรมอุตุฯ อิสราเอล</div>
 
 <script>
-  const APP_VERSION = '4.89';
+  const APP_VERSION = '4.90';
   
   async function checkVersion() {
     try {
@@ -1927,6 +1927,7 @@
     const pts = c.steps.filter(s => s.wet !== null).map(s => ({ m: s.k - lag, wet: s.wet })).filter(s => s.m >= -5 && s.m <= 120);
     if (pts.length < 4) return null;
     const nowWet = !!radar.here;   
+    const stWet = !nowWet && obsRainNow() === 'สถานี';   
     const fmt = m => m < 5 ? 'ตอนนี้' : `ในอีก ~${Math.round(m / 5) * 5} นาที`;
     let text, seg = null;
     const mkSeg = (from, to, kind) => { const f = Math.max(0, Math.round(from / 5)), t = Math.min(24, Math.round((to ?? 120) / 5)); if (t > f) seg = { f, t, kind, min: Math.round(((to ?? 120) - from) / 5) * 5, open: to == null }; };
@@ -1940,11 +1941,11 @@
       }
     } else {
       const start = pts.find(p => p.m > 0 && p.wet);
-      if (!start) text = 'เรดาร์: ตอนนี้ไม่มีฝน และไม่คาดว่าจะมีฝนใน 2 ชั่วโมงข้างหน้า';
+      if (!start) text = stWet ? 'สถานีวัดได้ว่าฝนกำลังตก · เรดาร์ไม่พบฝนเหนือตำแหน่งนี้' : 'เรดาร์: ตอนนี้ไม่มีฝน และไม่คาดว่าจะมีฝนใน 2 ชั่วโมงข้างหน้า';
       else {
         const stop = pts.find(p => p.m > start.m && !p.wet);
         mkSeg(start.m, stop ? stop.m : null, 'wet');
-        text = `เรดาร์: ตอนนี้ไม่มีฝน · ฝนจะกลับมาตก${start.m < 5 ? 'ในไม่กี่นาทีนี้' : fmt(start.m)}` + (stop ? ` นาน ~${Math.max(5, Math.round((stop.m - start.m) / 5) * 5)} นาที` : '');
+        text = `${stWet ? 'สถานีวัดได้ว่าฝนกำลังตก · เรดาร์: จะมีฝนอีก' : 'เรดาร์: ตอนนี้ไม่มีฝน · ฝนจะกลับมาตก'} ${start.m < 5 ? 'ในไม่กี่นาทีนี้' : fmt(start.m)}` + (stop ? ` นาน ~${Math.max(5, Math.round((stop.m - start.m) / 5) * 5)} นาที` : '');
         
         if (start.m <= 30 && radar.nearestKm <= 6 && nearMissMin() >= 20) {
           seg = null;
